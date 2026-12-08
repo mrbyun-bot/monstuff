@@ -1,0 +1,37 @@
+# App Store Connect 준비: 번들 ID 등록 + 앱 기록 확인 (처음 한 번, 여러 번 실행해도 안전)
+# 필요한 비밀 값: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (아일랜드 러너와 같은 값)
+name: asc-setup
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 키 파일 만들기
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          for n in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -n "${!n}" ] || { echo "::error::비밀 값 $n 이(가) 비었습니다. docs/CI.md 1-1 을 보세요."; exit 1; }
+          done
+          KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          BODY=$(printf '%s' "$ASC_KEY_P8" | tr -d '\r' | sed -E 's/\\n/ /g; s/-----(BEGIN|END)[A-Z ]*-----//g' | tr -d ' \n\t')
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s\n' "$BODY" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          echo "KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+      - name: 번들 ID 등록·앱 기록 확인
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m pip install --quiet pyjwt cryptography
+          ASC_KEY_PATH="$KEY_PATH" python3 tools/asc_setup.py
+      - name: 정리
+        if: always()
+        run: rm -f "$KEY_PATH"

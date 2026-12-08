@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>찍몬 시제품</title>
+<meta name="claude:search" content="모바일 게임 찍몬의 시제품입니다. 집 안 물건 사진을 올리면 몬스터가 깨어나고, 자동 전투와 폭주 모드, 현관부터 내 방까지 방마다 큰 가구·가전 보스가 있는 우리집 탐험, 오늘의 미션, 원래 물건을 맞히는 퀴즈를 할 수 있습니다. 노랑과 남색의 통통한 만화풍 게임 화면이며 몬스터 수집 RPG와 비슷한 흐름입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 장난스럽고 통통한 모바일 게임. IDEA: 카메라 뷰파인더로 들여다본 우리집.
+   PICTURE: 몬스터 그림이 화면 주인공. COLOUR: 노랑 #FFC83D, 남색 #1B1F3B, 코랄 #FF6B5B, 크림 바탕, 전설은 금색.
+   TYPE: Black Han Sans 제목, Noto Sans KR 본문. LAYOUT: 폰 한 화면, 아래 탭 5개. */
+:root{color-scheme:light;--bg:#FFF6E3;--ink:#1B1F3B;--y:#FFC83D;--c:#FF6B5B;--sky:#3EC5F0;--mut:#5B6080;--gold:#F5B700}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#2a2f55;color:var(--ink);font:16px/1.5 'Noto Sans KR',sans-serif;overflow-x:clip}
+.ttl{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;letter-spacing:.5px}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn{min-height:50px;padding:0 12px;white-space:nowrap;border-radius:16px;background:var(--y);color:var(--ink);font-weight:900;font-size:16px;box-shadow:0 5px 0 #C9921A;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #C9921A}.btn.alt{background:#fff;box-shadow:0 5px 0 #D8CDB6}.btn.coral{background:var(--c);color:#fff;box-shadow:0 5px 0 #C9443A}.btn[disabled]{opacity:.45;pointer-events:none}
+.card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 4px 0 #EADFC8}
+.tag{display:inline-block;font-size:11px;font-weight:900;border-radius:8px;padding:2px 7px;background:#E9E4FF;color:#3C2F8F}.tag.l3{background:#DDF6E6;color:#16693A}.tag.l2{background:#E2F1FF;color:#1D5A93}.tag.l1{background:#EEE;color:#555}.tag.lg{background:linear-gradient(90deg,#FFE37A,#F5B700);color:#5A3B00}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;display:flex;flex-direction:column;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.scr{display:none;flex-direction:column;flex:1;padding:calc(14px + env(safe-area-inset-top)) 16px 18px;gap:12px}.scr.on{display:flex}
+.demo{margin:0 96px 0 0;padding:8px 12px;border-radius:12px;background:#FFE6A8;font-size:13px;color:#5a4300}
+.h2{margin:4px 0 0;font-size:30px;line-height:1.1}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--ink);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;color:#9AA0C8;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;min-height:50px;justify-content:center;border-radius:14px}
+nav button.on{color:var(--y)}nav .shot{background:var(--y);color:var(--ink);margin:-26px auto 0;width:68px;height:68px;border-radius:50%;box-shadow:0 0 0 6px var(--ink)}nav svg{width:24px;height:24px}
+</style>
+<div id="app">
+
+<!-- 홈 -->
+<style>
+#home{align-items:stretch;text-align:center;background:linear-gradient(rgba(255,246,227,.15) 0,rgba(255,246,227,.55) 120px,var(--bg) 300px) top/100% 100% no-repeat,url(bg/home.webp) top center/100% auto no-repeat,var(--bg)}
+#home{position:relative}.sndb{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 #EADFC8;z-index:2}.sndb svg{width:22px;height:22px}
+#home .logo{width:min(290px,76%);margin:6px auto 0;filter:drop-shadow(0 8px 14px rgba(27,31,59,.18));animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.peek{display:flex;justify-content:center;height:126px;align-items:flex-end}.peek img{height:100px;margin:0 -8px;filter:drop-shadow(0 6px 4px rgba(0,0,0,.18))}.peek img:nth-child(2){height:126px;z-index:1}
+.row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.free{display:inline-flex;gap:6px;align-items:center;padding:6px 14px;border-radius:999px;background:#fff;font-weight:700;font-size:14px}.free i{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block}.free i.used{background:#E3D9C4}
+.link{background:none;font-size:14px;font-weight:700;color:var(--mut);text-decoration:underline;min-height:44px}
+.mis{text-align:left}.mis h3{margin:0 0 6px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.mi{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #F0E8D6}.mi:first-of-type{border-top:0}
+.mi .ck{width:26px;height:26px;border-radius:50%;border:3px solid #E3D9C4;flex:none;display:grid;place-items:center}.mi.done .ck{background:#36C26B;border-color:#36C26B}
+.mi .ck svg{width:14px;height:14px;color:#fff}.mi p{margin:0;flex:1;font-size:15px;font-weight:700}.mi small{color:var(--mut);font-weight:700}
+.mi button{min-height:40px;font-size:14px;padding:0 12px;box-shadow:0 3px 0 #C9921A}
+</style>
+<section id="home" class="scr on">
+  <button id="sndBtn" class="sndb" onclick="App.toggleSnd()"></button><button id="langBtn" class="sndb" style="right:64px;font-weight:900;font-size:14px" onclick="App.toggleLang()" aria-label="Language">EN</button>
+  <div class="demo" id="demoNote" hidden></div>
+  <img class="logo" src="logo.webp" alt="찍몬">
+  <div class="peek" aria-hidden="true"><img src="m/toothbrush/idle.webp" alt=""><img src="m/mouse/idle.webp" alt=""><img src="m/remote/idle.webp" alt="" style="transform:scaleX(-1)"></div>
+  <button class="btn coral" style="font-size:19px" onclick="App.shoot()">사진 찍어서 몬스터 깨우기</button>
+  <div class="row"><div class="free" id="freeBox"></div><button class="link" onclick="App.odds()">확률 안내</button><button class="link" onclick="App.backup()">기록 옮기기</button></div>
+  <div class="card mis" id="misBox"></div>
+</section>
+
+<!-- 깨어나는 장면 -->
+<style>
+#awaken{align-items:center;gap:16px;background:linear-gradient(rgba(27,31,59,.35),rgba(27,31,59,.55)),url(bg/awaken.webp) center/cover no-repeat,#1B1F3B;color:#fff;text-align:center;overflow:hidden}
+.vf{position:relative;width:min(300px,80vw);aspect-ratio:1;margin-top:30px;border-radius:22px;overflow:hidden;background:#000}.vf img{width:100%;height:100%;object-fit:cover}
+.vf::before{content:"";position:absolute;inset:12px;z-index:2;pointer-events:none;--l:linear-gradient(var(--y),var(--y));background:var(--l) 0 0/34px 5px,var(--l) 0 0/5px 34px,var(--l) 100% 0/34px 5px,var(--l) 100% 0/5px 34px,var(--l) 0 100%/34px 5px,var(--l) 0 100%/5px 34px,var(--l) 100% 100%/34px 5px,var(--l) 100% 100%/5px 34px;background-repeat:no-repeat}
+.scan{position:absolute;left:0;right:0;height:60px;background:linear-gradient(transparent,rgba(62,197,240,.55),transparent);animation:scan 1.4s linear infinite;z-index:1}@keyframes scan{from{top:-60px}to{top:100%}}
+.vf.shake{animation:shk .12s linear infinite}@keyframes shk{25%{transform:translate(-4px,2px) rotate(-1deg)}75%{transform:translate(4px,-2px) rotate(1deg)}}
+#awStatus{font-size:18px;font-weight:700;min-height:28px}
+.bar{width:min(300px,80vw);height:12px;border-radius:9px;background:#2F3566;overflow:hidden}.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--y),var(--c));transition:width .4s}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20;transition:opacity .5s}#flash.on{opacity:1;transition:none}#flash.gold{background:#FFE37A}
+.reveal{display:none;flex-direction:column;align-items:center;gap:12px;width:100%}
+.stage{position:relative;width:100%;height:260px;display:grid;place-items:center}
+.rays{position:absolute;width:420px;height:420px;border-radius:50%;background:repeating-conic-gradient(rgba(255,200,61,.35) 0 10deg,transparent 10deg 20deg);animation:spin 12s linear infinite;mask:radial-gradient(circle,#000 30%,transparent 68%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 68%)}
+.rays.gold{background:repeating-conic-gradient(rgba(255,215,80,.8) 0 8deg,rgba(255,120,60,.25) 8deg 16deg);animation-duration:5s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stage img{position:relative;height:230px;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
+.legendglow{filter:drop-shadow(0 0 14px #FFD84D) drop-shadow(0 0 4px #fff)!important}
+@keyframes pop{from{transform:scale(.2) translateY(60px);opacity:0}}
+.mcard{width:100%;background:#fff;color:var(--ink);border-radius:20px;padding:16px;text-align:left}.mcard h3{margin:0;font-size:28px;line-height:1.1}
+.mcard .orig{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;margin:4px 0 10px;flex-wrap:wrap}.mcard .orig img{width:34px;height:34px;border-radius:8px;object-fit:cover}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:5px 10px;border-radius:999px;background:#F1ECFF;font-size:13px;font-weight:700}.chips span.sp{background:#FFE1DD;color:#B23A31}
+.stats{display:flex;gap:14px;font-weight:900;margin-bottom:10px}.stats small{color:var(--mut);font-weight:700;margin-right:4px}
+</style>
+<section id="awaken" class="scr">
+  <div class="vf" id="vf"><div class="scan"></div><img id="awPhoto" alt="찍은 사진"></div>
+  <div id="awStatus">물건을 살펴보는 중…</div>
+  <div class="bar"><b id="awBar"></b></div>
+  <div class="reveal" id="reveal">
+    <div class="stage"><div class="rays" id="rvRays"></div><img id="rvImg" alt=""></div>
+    <div class="mcard" id="rvCard"></div>
+    <div style="display:flex;gap:10px;width:100%"><button class="btn coral" style="flex:1" onclick="App.battle(App.last)">첫 전투!</button><button class="btn alt" style="flex:1" onclick="App.go('dex')">도감에 넣기</button></div>
+  </div>
+</section>
+
+<!-- 전투 -->
+<style>
+#battle{padding:calc(10px + env(safe-area-inset-top)) 0 14px;gap:10px}
+.hud{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.hp{background:#fff;border-radius:14px;padding:8px 10px}.hp b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp .g{height:10px;border-radius:6px;background:#EEE6D3;overflow:hidden;margin-top:4px}.hp .g i{display:block;height:100%;width:100%;background:#36C26B;transition:width .35s}.hp small{font-size:12px;color:var(--mut)}
+.arena{position:relative;height:330px;overflow:hidden;background:#FFE9C7 url(bg/living.webp) center/cover no-repeat}
+.arena[data-room=entrance]{background-image:url(bg/entrance.webp)}.arena[data-room=kitchen]{background-image:url(bg/kitchen.webp)}.arena[data-room=bathroom]{background-image:url(bg/bathroom.webp)}.arena[data-room=veranda]{background-image:url(bg/veranda.webp)}.arena[data-room=bedroom]{background-image:url(bg/bedroom.webp)}
+.ft{position:absolute;bottom:22px;width:46%;display:flex;justify-content:center;transition:transform .18s ease-out;z-index:2}
+.ft img{height:170px;filter:drop-shadow(0 8px 5px rgba(0,0,0,.25));transition:filter .3s}
+#me{left:2%}#foe{right:2%}#foe img{transform:scaleX(-1)}#foe.boss img{height:215px;filter:drop-shadow(0 0 10px #FF5A3C) drop-shadow(0 8px 5px rgba(0,0,0,.3))}
+#me.lunge{transform:translateX(70px)}#foe.lunge{transform:translateX(-70px)}
+#me.rage img{filter:drop-shadow(0 0 12px #FF3B2F) drop-shadow(0 0 4px #FFB347) saturate(1.5);transform:scale(1.12)}
+.ft.shake{animation:shk .1s linear 3}.ft.down{opacity:.35;transform:translateY(14px) rotate(-8deg);transition:all .6s}
+.say{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:#fff;border-radius:12px;padding:4px 10px;font-weight:900;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.12);opacity:0;transition:opacity .2s;z-index:3}.say.on{opacity:1}
+.dmg{position:absolute;font-family:'Black Han Sans',sans-serif;font-size:34px;color:#fff;-webkit-text-stroke:2px var(--ink);animation:up .9s ease-out forwards;z-index:4;pointer-events:none}.dmg.big{font-size:52px;color:var(--y)}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.cut{position:absolute;inset:0;background:rgba(27,31,59,.88);display:none;align-items:center;justify-content:center;z-index:6;overflow:hidden}.cut.on{display:flex}.cut.rg{background:rgba(120,10,10,.85)}
+.cut img{height:200px;animation:slide .5s ease-out both}.cut p{position:absolute;bottom:24px;left:0;right:0;text-align:center;margin:0;color:var(--y);font-size:30px;-webkit-text-stroke:1px #000}
+@keyframes slide{from{transform:translateX(-120%)}}
+.stageTag{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(27,31,59,.85);color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:3px 12px;z-index:3;white-space:nowrap}
+.ctl{display:flex;gap:10px;padding:0 14px}
+.rage{flex:1.4;position:relative;overflow:hidden;background:#3A1E2A;color:#fff;box-shadow:0 5px 0 #1d0d14}.rage i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#FF6B5B,#FF2E1F);transition:width .3s;z-index:0}.rage span{position:relative;z-index:1}
+.rage.ready{animation:pulse .6s ease-in-out infinite alternate}@keyframes pulse{to{transform:scale(1.04);box-shadow:0 5px 0 #1d0d14,0 0 18px #FF3B2F}}
+.result{display:none;margin:0 14px;background:#fff;border-radius:20px;padding:16px;text-align:center}.result.on{display:block}.result h3{margin:0 0 4px;font-size:34px}
+.xp{height:14px;border-radius:9px;background:#EEE6D3;overflow:hidden;margin:10px 0}.xp i{display:block;height:100%;background:var(--sky);transition:width .8s}
+</style>
+<section id="battle" class="scr">
+  <div class="hud">
+    <div class="hp"><b id="hpMeN"></b><div class="g"><i id="hpMe"></i></div><small id="hpMeT"></small></div>
+    <div class="hp"><b id="hpFoeN"></b><div class="g"><i id="hpFoe"></i></div><small id="hpFoeT"></small></div>
+  </div>
+  <div class="arena" id="arena">
+    <div class="stageTag" id="stageTag" hidden></div>
+    <div class="ft" id="me"><span class="say"></span><img alt="내 몬스터"></div>
+    <div class="ft" id="foe"><span class="say"></span><img alt="상대 몬스터"></div>
+    <div class="cut" id="cut"><img alt=""><p class="ttl"></p></div>
+  </div>
+  <div class="ctl">
+    <button class="btn rage" id="rageBtn" onclick="App.rage()" disabled><i id="rageBar"></i><span id="rageTxt">폭주 게이지</span></button>
+    <button class="btn alt" style="flex:1" id="spdBtn" onclick="App.speed()">1배</button>
+    <button class="btn alt" style="flex:1" onclick="App.leave()">도망</button>
+  </div>
+  <div class="result" id="result"></div>
+</section>
+
+<!-- 탐험 -->
+<style>
+.room{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;text-align:left;width:100%}
+.room .pic{height:84px;border-radius:14px;position:relative;overflow:hidden;background-size:cover;background-position:center}
+.room .pic img{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%) scaleX(-1);height:78px}
+.room h3{margin:0;font-size:22px}.room p{margin:2px 0 6px;color:var(--mut);font-size:13px}
+.stars{display:flex;gap:4px}.stars i{width:30px;height:8px;border-radius:4px;background:#E8DFCB}.stars i.on{background:var(--y)}.stars i.boss{width:44px}.stars i.boss.on{background:var(--c)}
+.room.lock{opacity:.5}
+.rep{display:flex;align-items:center;gap:10px;text-align:left}.rep img{width:60px;height:60px;object-fit:contain}.rep b{display:block}.rep small{color:var(--mut);font-weight:700}
+</style>
+<section id="explore" class="scr">
+  <h2 class="ttl h2">우리집 탐험</h2>
+  <div class="card rep" id="repBox"></div>
+  <div id="roomList" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+
+<!-- 도감 -->
+<style>
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cardm{background:#fff;border-radius:18px;padding:10px;text-align:left;position:relative;box-shadow:0 4px 0 #EADFC8;min-height:200px}.cardm.lg{background:linear-gradient(160deg,#FFF6CC,#FFE08A);box-shadow:0 4px 0 #D9A400}
+.cardm img.m{width:100%;height:124px;object-fit:contain}.cardm img.p{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:10px;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.cardm b{display:block;font-size:15px}.cardm small{color:var(--mut);font-weight:700}.cardm .evo{position:absolute;top:8px;left:8px;background:var(--c);color:#fff;font-size:11px;font-weight:900;border-radius:8px;padding:2px 7px}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.sheet{position:fixed;inset:0;background:rgba(10,12,30,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}.sheet.on{display:flex}
+.sheet>div{width:100%;max-width:440px;background:var(--bg);border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.big{position:relative;height:230px;display:grid;place-items:center;background:radial-gradient(circle,#FFE7A6,transparent 70%);border-radius:20px}.big img{height:210px;transition:filter .2s}.iris{position:absolute;inset:0;pointer-events:none;border-radius:20px}
+.odds{width:100%;border-collapse:collapse;margin:8px 0}.odds td{padding:8px 4px;border-bottom:1px solid #EADFC8}.odds td:last-child{text-align:right;font-weight:900;white-space:nowrap}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pick button{background:#fff;border-radius:14px;padding:6px;box-shadow:0 3px 0 #EADFC8;min-height:44px}.pick img{width:100%;height:70px;object-fit:contain}.pick small{display:block;font-weight:700;font-size:12px}
+</style>
+<section id="dex" class="scr">
+  <h2 class="ttl h2">내 도감 <span id="dexN" style="color:var(--c)"></span></h2>
+  <div id="dexBody"></div>
+</section>
+
+<!-- 퀴즈 -->
+<style>
+#quiz{align-items:stretch;text-align:center}
+.qimg{position:relative;height:250px;display:grid;place-items:center;background:radial-gradient(circle,#FFE7A6,transparent 70%)}.qimg img{height:230px}
+.qimg .ph{position:absolute;right:6px;bottom:6px;width:110px;height:110px;border-radius:16px;object-fit:cover;border:4px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25);animation:pop .5s both}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choices button{min-height:56px;border-radius:16px;background:#fff;font-weight:900;font-size:17px;box-shadow:0 4px 0 #EADFC8}
+.choices button.ok{background:#36C26B;color:#fff;box-shadow:0 4px 0 #22894A}.choices button.no{background:#FF6B5B;color:#fff;box-shadow:0 4px 0 #C9443A}
+.score{display:flex;justify-content:center;gap:16px;font-weight:900}.score span{background:#fff;border-radius:999px;padding:4px 14px}
+</style>
+<section id="quiz" class="scr">
+  <h2 class="ttl h2">원래 뭐였게?</h2>
+  <div class="score"><span id="qStreak">연속 0</span><span id="qBest">최고 0</span></div>
+  <div class="qimg" id="qImg"></div>
+  <div class="choices" id="qChoices"></div>
+  <div id="qNext"></div>
+</section>
+
+<nav aria-label="메뉴">
+  <button id="nav-home" class="on" onclick="App.go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
+  <button id="nav-explore" onclick="App.go('explore')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/><path d="M12 10v.01"/></svg>탐험</button>
+  <button class="shot" onclick="App.shoot()" aria-label="사진 찍기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.8"/></svg></button>
+  <button id="nav-dex" onclick="App.go('dex')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>도감</button>
+  <button id="nav-quiz" onclick="App.go('quiz')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17v.01"/></svg>퀴즈</button>
+</nav>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<div id="flash"></div>
+<div class="sheet" id="sheet" onclick="if(event.target===this)App.closeSheet()"><div id="sheetIn"></div></div>
+</div>
+
+<script>
+{
+const SAMPLES={
+ mouse:{id:"mouse",name:"클릭마우스",object:"마우스",special:"무한더블클릭폭격!",stage:1,max_stage:3,room:"desk",hp:170,atk:19,moves:["광속 클릭","휠 스크롤 탄","적외선 센서 빔"],next:"mouse_e2"},
+ phone:{id:"phone",name:"스마트폰몬",object:"스마트폰",special:"초고속 과충전 버스트!",stage:1,max_stage:2,room:"living",hp:170,atk:19,moves:["액정 박치기","플래시 빔","알림 진동파"]},
+ toothbrush:{id:"toothbrush",name:"칫솔몬",object:"칫솔",special:"3분 딥클린 버스트!",stage:1,max_stage:3,room:"bathroom",hp:170,atk:19,moves:["분노의 양치질","치약 거품탄","미세모 찌르기"]},
+ keyboard:{id:"keyboard",name:"키보돈",object:"키보드",special:"초광속 무한타자!",stage:1,max_stage:1,room:"desk",hp:170,atk:19,moves:["스페이스바돌격","엔터키쾅","키캡연타"]},
+ remote:{id:"remote",name:"전설의 채널렉스",object:"리모컨",special:"강제전원오프!",stage:1,max_stage:1,legend:true,room:"living",hp:270,atk:29,moves:["버튼난타","음소거어택","적외선광선"]},
+ mouse_e2:{id:"mouse_e2",name:"클릭대마왕",object:"마우스",special:"무한더블클릭폭격!",stage:2,max_stage:3,room:"desk",hp:220,atk:24,moves:["광속 클릭","휠 스크롤 탄","광센서 연발"]}};
+const ORDER=["mouse","phone","toothbrush","keyboard","remote"], WILD=["mouse","phone","toothbrush","keyboard","remote"];
+const ROOMNAME={entrance:"현관",living:"거실",kitchen:"부엌",bathroom:"욕실",veranda:"베란다",bedroom:"내 방",desk:"책상",other:"기타"};
+const ROOMS=[{id:"entrance",boss:"shoecabinet",base:8},{id:"living",boss:"tv",base:12},{id:"kitchen",boss:"fridge",base:16},{id:"bathroom",boss:"toilet",base:20},{id:"veranda",boss:"washer",base:24},{id:"bedroom",boss:"wardrobe",base:28,final:true}];
+const BOSSES={
+ shoecabinet:{id:"boss_shoecabinet",name:"신발장 수문장",object:"신발장",special:"현관 봉쇄!",moves:["신발 던지기","문짝 쾅","깔창 회오리"],hp:170,atk:19},
+ tv:{id:"boss_tv",name:"TV 대마왕",object:"TV",special:"무한 재방송 광선!",moves:["화면 번쩍","채널 돌리기","리모컨 빔"],hp:170,atk:19},
+ fridge:{id:"boss_fridge",name:"냉장고 대마왕",object:"냉장고",special:"절대영도 냉기폭풍!",moves:["냉동 펀치","문 쾅 닫기","얼음 큐브탄"],hp:190,atk:19},
+ toilet:{id:"boss_toilet",name:"변기 대마왕",object:"변기",special:"초강력 물내림!",moves:["물살 대포","뚜껑 쾅","거품 회오리"],hp:170,atk:20},
+ washer:{id:"boss_washer",name:"세탁기 대마왕",object:"세탁기",special:"초고속 탈수 토네이도!",moves:["탈수 회전","거품 폭탄","빨래 채찍"],hp:170,atk:21},
+ wardrobe:{id:"boss_wardrobe",name:"옷장 대마왕",object:"옷장",special:"옷장 속 차원문!",moves:["옷걸이 베기","문짝 박치기","양말 폭격"],hp:200,atk:22}};
+const LEGEND_OBJECTS=["컵","리모컨","칫솔","마우스","숟가락","베개","시계","가위","우산","신발","책","휴대폰","열쇠","안경"];
+const QUIZ_OBJS=["마우스","스마트폰","칫솔","키보드","리모컨","컵","숟가락","베개","우산","가위","시계","신발","책","안경","냄비","드라이기","선풍기","연필"];
+const FREE=3;
+const API=(()=>{const def=location.hostname.startsWith('snapbeast')?location.origin:'https://snapbeast.holdemhub.kr';try{return localStorage.getItem('jjk_api')||def}catch(e){return def}})();
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const doy=()=>{const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)};
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k==='jjk_dex'||k==='jjk_explore')queueSync()};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let dex=load('jjk_dex',[]);
+for(const m of dex){if(m.max_stage==null){const s=SAMPLES[m.id];m.max_stage=s?s.max_stage:3;m.room=m.room||(s&&s.room)||'other'}}
+let dev=load('jjk_dev',null);if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2))).replace(/[^A-Za-z0-9_-]/g,'');save('jjk_dev',dev)}
+let online=false;
+const img=(m,p)=>m.remote?`${API}/files/${m.id}/${p}.png`:`m/${m.id}/${p}.webp`;
+const need=lv=>lv*10;
+const evoLv=m=>m.max_stage===2?25:(m.stage===1?15:35);
+const canEvoOf=m=>m.stage<(m.max_stage||1)&&m.lv>=evoLv(m);
+const lineTag=m=>m.legend?'<span class="tag lg">전설</span>':m.max_stage===3?'<span class="tag l3">3단계 진화</span>':m.max_stage===2?'<span class="tag l2">2단계 진화</span>':'<span class="tag l1">진화 없음</span>';
+const legendToday=()=>LEGEND_OBJECTS[doy()%LEGEND_OBJECTS.length];
+
+/* 무료 촬영 */
+function freeLeft(){const f=load('jjk_free',{d:today(),n:0});return f.d===today()?FREE-f.n:FREE}
+function useFree(){const f=load('jjk_free',{d:today(),n:0});save('jjk_free',{d:today(),n:(f.d===today()?f.n:0)+1})}
+function drawFree(){const l=freeLeft();$('freeBox').innerHTML='오늘 무료 '+Array.from({length:FREE},(_,i)=>`<i class="${i<l?'':'used'}"></i>`).join('')+` ${l}/${FREE}`}
+
+/* 오늘의 미션 */
+const ROOM_OF_DAY=()=>["kitchen","bathroom","living","bedroom","desk","entrance","veranda"][doy()%7];
+function mis(){let m=load('jjk_mis',null);if(!m||m.d!==today())m={d:today(),shoot:0,room:0,win:0,explore:0,got:[]};return m}
+function bump(k,n=1){const m=mis();m[k]+=n;save('jjk_mis',m);}
+function missionList(){const m=mis(),r=ROOM_OF_DAY();return [
+  {k:'shoot',t:'몬스터 1마리 깨우기',goal:1,v:m.shoot,xp:20},
+  {k:'room',t:`${ROOMNAME[r]} 물건 찍기 (오늘의 방)`,goal:1,v:m.room,xp:40},
+  {k:'win',t:'전투에서 2번 이기기',goal:2,v:m.win,xp:30},
+  {k:'explore',t:'탐험 스테이지 1개 깨기',goal:1,v:m.explore,xp:30}]}
+function drawMis(){const m=mis();const L=missionList();
+  $('misBox').innerHTML=`<h3 class="ttl">오늘의 미션 <small style="font-family:'Noto Sans KR';font-size:13px;color:var(--mut)">오늘의 전설 물건: <b style="color:#B07A00">${esc(legendToday())}</b></small></h3>`+
+  L.map(x=>{const done=x.v>=x.goal,got=m.got.includes(x.k);return `<div class="mi ${done?'done':''}"><span class="ck">${done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</span><p>${esc(x.t)}<br><small>${Math.min(x.v,x.goal)}/${x.goal} · 대표 몬스터 경험치 +${x.xp}</small></p>${done&&!got?`<button class="btn" onclick="App.claim('${x.k}')">받기</button>`:got?'<small>받음</small>':''}</div>`}).join('')}
+function claim(k){const m=mis();if(m.got.includes(k))return;const x=missionList().find(y=>y.k===k);if(!x||x.v<x.goal)return;
+  const r=repMon();if(!r){sheet(`<p>먼저 몬스터를 깨워 주세요.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
+  m.got.push(k);save('jjk_mis',m);sfx('claim');const up=giveXp(r,x.xp);drawMis();toast(`${r.name} 경험치 +${x.xp}${up?` · Lv.${r.lv}!`:''}`)}
+
+/* 대표 몬스터·경험치 */
+function repMon(){const u=load('jjk_rep',null);return dex.find(m=>m.uid===u)||dex[0]||null}
+function giveXp(m,n){let up=0;m.exp+=n;while(m.exp>=need(m.lv)){m.exp-=need(m.lv);m.lv++;up++}save('jjk_dex',dex);return up}
+function statsOf(m){return {hp:m.hp+(m.lv-14)*6,atk:m.atk+(m.lv-14)}}
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1B1F3B;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;z-index:30;max-width:90%';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+async function check(){
+  try{const r=await fetch(API+'/health',{signal:AbortSignal.timeout(3000)});online=r.ok}catch(e){online=false}
+  const n=$('demoNote');n.hidden=online;n.textContent='시험 모드: 몬스터 서버에 연결되지 않아, 찍은 사진 대신 미리 만들어 둔 몬스터가 깨어납니다.';
+}
+
+function go(s){
+  for(const el of document.querySelectorAll('.scr'))el.classList.toggle('on',el.id===s);
+  for(const k of ['home','explore','dex','quiz'])$('nav-'+k).classList.toggle('on',s===k);
+  if(s!=='battle')B.stop=true;music(s==='battle'?'battle':'home');
+  if(s==='dex')drawDex();if(s==='home'){drawFree();drawMis()}if(s==='explore')drawExplore();if(s==='quiz')quizNext();
+  window.scrollTo(0,0);
+}
+
+/* 확률 안내 (서버 규칙과 같은 값) */
+function odds(){sheet(`<h3 class="ttl" style="margin:0;font-size:26px">확률 안내</h3>
+ <p style="color:var(--mut);margin:6px 0 0">사진으로 몬스터를 깨울 때 진화 라인이 정해집니다.</p>
+ <table class="odds"><tr><td>${lineTag({max_stage:3})} 1단계 → Lv.15 → Lv.35</td><td>55%</td></tr><tr><td>${lineTag({max_stage:2})} 1단계 → Lv.25</td><td>30%</td></tr><tr><td>${lineTag({max_stage:1})} 처음부터 강함</td><td>14%</td></tr><tr><td>${lineTag({legend:true})} 금빛, 능력치 크게 높음</td><td>1%</td></tr></table>
+ <p style="margin:4px 0">오늘의 전설 물건 <b>${esc(legendToday())}</b>을(를) 찍으면 전설 확률 <b>2%</b> (2배)</p>
+ <p style="margin:4px 0">전설 없이 <b>100번</b> 깨우면 100번째는 전설 확정 (천장)</p>
+ <button class="btn" style="width:100%;margin-top:8px" onclick="App.closeSheet()">닫기</button>`)}
+
+/* 촬영 → 깨어남 */
+function shoot(){
+  if(freeLeft()<=0){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px">오늘 무료 촬영을 다 썼어요</h3><p style="color:var(--mut)">출시 버전에서는 광고를 보거나 필름을 쓰면 더 찍을 수 있어요. 시제품에서는 아래 버튼으로 다시 채울 수 있습니다.</p><button class="btn" style="width:100%" onclick="App.refill()">시험용으로 다시 채우기</button>`);return}
+  sfx('shutter');$('file').value='';$('file').click();
+}
+$('file').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const thumb=await shrink(f,220);awaken(f,thumb)});
+function shrink(f,max,blob){return new Promise(res=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);blob?c.toBlob(b=>res(b),'image/jpeg',.9):res(c.toDataURL('image/jpeg',.8))};im.onerror=()=>res(null);im.src=u})}
+const STEPS=['물건을 살펴보는 중…','어떤 몬스터가 숨어 있는지 찾는 중…','몬스터를 깨우는 중…','거의 다 깨어났어요!'];
+async function awaken(file,thumb){
+  go('awaken');await ready;
+  $('awPhoto').src=thumb||'';$('reveal').style.display='none';$('vf').style.display='';$('awStatus').style.display='';$('awBar').parentNode.style.display='';
+  $('vf').classList.remove('shake');$('awBar').style.width='0';
+  let done=false,k=0;(async()=>{while(!done){sfx('scan');$('awStatus').textContent=STEPS[Math.min(k,3)];$('awBar').style.width=Math.min(92,12+k*22)+'%';k++;await sleep(1500)}})();
+  let mon;
+  try{mon=online?await makeOnline(file):await makeDemo()}catch(err){done=true;$('awStatus').textContent=err.message||'몬스터를 깨우지 못했어요. 다시 찍어 주세요.';$('awBar').style.width='0';return}
+  done=true;useFree();bump('shoot');if(mon.room===ROOM_OF_DAY())bump('room');
+  $('awStatus').textContent=mon.legend?'…뭔가 심상치 않다!':'깨어난다!';$('awBar').style.width='100%';
+  $('vf').classList.add('shake');await sleep(mon.legend?1800:1100);
+  $('flash').classList.toggle('gold',!!mon.legend);$('flash').classList.add('on');sfx(mon.legend?'legend':'awaken');await sleep(120);
+  const entry={uid:Date.now()+'',...mon,photo:thumb,lv:14,exp:need(14)-10,t:Date.now()};
+  dex.unshift(entry);addNames(entry);save('jjk_dex',dex);App.last=entry;if(!load('jjk_rep',null))save('jjk_rep',entry.uid);
+  $('vf').style.display='none';$('awStatus').style.display='none';$('awBar').parentNode.style.display='none';
+  $('rvImg').src=img(entry,'idle');$('rvImg').classList.toggle('legendglow',!!entry.legend);$('rvRays').classList.toggle('gold',!!entry.legend);
+  $('rvCard').innerHTML=cardHtml(entry);$('reveal').style.display='flex';$('flash').classList.remove('on');
+}
+async function makeDemo(){await sleep(4200);return {...SAMPLES[ORDER[dex.length%ORDER.length]],remote:false}}
+async function makeOnline(file){
+  const jpg=await shrink(file,1600,true);if(!jpg)throw new Error('사진을 읽지 못했어요. 다른 사진으로 해 주세요.');
+  const r=await fetch(API+'/api/monsters',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'image/jpeg'},body:jpg});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===429)throw new Error('오늘 무료 촬영을 다 썼어요');if(!r.ok)throw new Error(j.error||'사진을 보내지 못했어요');
+  return poll(j.id);
+}
+async function poll(id){
+  for(let i=0;i<90;i++){await sleep(2000);
+    const r=await fetch(`${API}/api/monsters/${encodeURIComponent(id)}`);const j=await r.json();
+    if(j.status==='done'){const m=j.monster;return {id:m.id,name:m.name,object:m.object,special:m.special,stage:m.stage,max_stage:m.max_stage||3,legend:!!m.legend,room:m.room||'other',hp:m.hp,atk:m.atk,moves:(m.moves||[]).map(x=>x.n||x),en:m.en||null,remote:true}}
+    if(j.status==='failed')throw new Error(/캐릭터|사람/.test(j.error||'')?'사람 얼굴이나 유명 캐릭터는 몬스터로 만들 수 없어요. 다른 물건을 찍어 주세요.':'몬스터를 깨우지 못했어요. 다른 각도로 다시 찍어 주세요.');
+  }throw new Error('시간이 너무 오래 걸려요. 잠시 뒤 도감에서 확인해 주세요.');
+}
+function cardHtml(m){const s=statsOf(m);return `<h3 class="ttl">${esc(m.name)}</h3>
+  <div class="orig">${m.photo?`<img src="${m.photo}" alt="원래 물건 사진">`:''}원래는 ${esc(m.object)} · ${esc(ROOMNAME[m.room]||'기타')} · Lv.${m.lv} · ${m.stage}단계 ${lineTag(m)}</div>
+  <div class="stats"><span><small>체력</small>${s.hp}</span><span><small>공격</small>${s.atk}</span></div>
+  <div class="chips">${m.moves.map(x=>`<span>${esc(x)}</span>`).join('')}<span class="sp">필살기 ${esc(m.special)}</span></div>`}
+
+/* 전투 (폭주 모드 포함) */
+const B={stop:true,spd:1};
+function setPose(f,p){f.img.src=img(f.m,p)}
+function bars(){for(const f of [B.me,B.foe]){$(f.key==='me'?'hpMe':'hpFoe').style.width=Math.max(0,f.hp/f.max*100)+'%';$(f.key==='me'?'hpMeT':'hpFoeT').textContent=`${Math.max(0,f.hp)} / ${f.max}`}}
+function fighter(key,m,mult){const s=statsOf(m);const el=$(key);el.className='ft';const f={key,m,el,img:el.querySelector('img'),say:el.querySelector('.say'),max:Math.round(s.hp*mult),atk:Math.round(s.atk*mult),n:0};f.hp=f.max;setPose(f,'idle');return f}
+function rageDraw(){const r=B.rage,b=$('rageBtn');$('rageBar').style.width=(B.rageOn?100:r)+'%';
+  if(B.rageOn){b.disabled=true;b.classList.remove('ready');$('rageTxt').textContent=`폭주 중! ${B.rageOn}턴`}
+  else if(r>=100){b.disabled=false;b.classList.add('ready');$('rageTxt').textContent='폭주!'}
+  else{b.disabled=true;b.classList.remove('ready');$('rageTxt').textContent=`폭주 게이지 ${Math.floor(r)}%`}}
+async function rage(){if(B.rage<100||B.rageOn||B.stop)return;B.rage=0;B.rageOn=3;B.me.el.classList.add('rage');
+  const c=$('cut');c.classList.add('rg');c.querySelector('img').src=img(B.me.m,'special');c.querySelector('img').style.transform='';c.querySelector('p').textContent='폭주 모드!';c.classList.add('on');sfx('rage');await sleep(900);c.classList.remove('on','rg');rageDraw()}
+async function battle(m,opt={}){
+  if(!m)return;go('battle');B.stop=false;const g=B.gen=(B.gen||0)+1;B.opt=opt;$('result').classList.remove('on');
+  let foeM=opt.foe;if(!foeM){const pool=WILD.filter(id=>id!==m.id);foeM={...SAMPLES[pool[Math.floor(Math.random()*pool.length)]],lv:Math.max(5,m.lv-1),remote:false}}
+  $('arena').dataset.room=opt.room||'living';$('foe').classList.remove('boss');
+  B.me=fighter('me',m,1);B.foe=fighter('foe',foeM,opt.mult||.85);B.my=m;B.rage=0;B.rageOn=0;rageDraw();
+  if(opt.boss)$('foe').classList.add('boss');
+  $('stageTag').hidden=!opt.label;$('stageTag').textContent=opt.label||'';
+  $('hpMeN').textContent=`${m.name} Lv.${m.lv}`;$('hpFoeN').textContent=`${opt.boss?'보스 ':'야생 '}${foeM.name} Lv.${foeM.lv}`;bars();
+  await sleep(700);if(g!==B.gen)return;
+  while(!B.stop&&g===B.gen){
+    await attack(B.me,B.foe);if(B.stop||g!==B.gen)return;if(B.foe.hp<=0)return end(true);await sleep(250/B.spd);
+    await attack(B.foe,B.me);if(B.stop||g!==B.gen)return;if(B.me.hp<=0)return end(false);await sleep(250/B.spd);
+  }
+}
+async function attack(a,d){
+  a.n++;const sp=a.n%(a.key==='me'?3:4)===0;const w=ms=>sleep(ms/B.spd);
+  const mv=sp?a.m.special:a.m.moves[(a.n-1)%a.m.moves.length];
+  const rg=a.key==='me'&&B.rageOn>0;
+  a.say.textContent=rg?'폭주 '+mv:mv;a.say.classList.add('on');setPose(a,'windup');await w(rg?260:380);
+  if(sp){const c=$('cut');c.querySelector('img').src=img(a.m,'special');c.querySelector('img').style.transform=a.key==='foe'?'scaleX(-1)':'';c.querySelector('p').textContent=mv;c.classList.add('on');sfx('special');await w(1200);c.classList.remove('on');setPose(a,'special')}else setPose(a,'strike');
+  a.el.classList.add('lunge');sfx('swing');await w(170);
+  const dmg=Math.round(a.atk*(sp?2.2:1)*(rg?1.5:1)*(.85+Math.random()*.3));d.hp-=dmg;
+  setPose(d,'hit');sfx('hit');d.el.classList.add('shake');pop(d,dmg,sp||rg);bars();
+  if(a.key==='me'){B.rage=Math.min(100,B.rage+(B.rageOn?0:12))}else if(!B.rageOn){B.rage=Math.min(100,B.rage+22)}
+  if(rg){B.rageOn--;if(!B.rageOn)B.me.el.classList.remove('rage')}
+  rageDraw();
+  await w(420);a.el.classList.remove('lunge');d.el.classList.remove('shake');a.say.classList.remove('on');setPose(a,'idle');if(d.hp>0)setPose(d,'idle');
+}
+function pop(d,n,big){const s=document.createElement('span');s.className='dmg'+(big?' big':'');s.textContent=n;const r=d.el.getBoundingClientRect(),A=$('arena').getBoundingClientRect();s.style.left=(r.left-A.left+r.width/2-20)+'px';s.style.top=(r.top-A.top+30)+'px';$('arena').appendChild(s);setTimeout(()=>s.remove(),950)}
+function end(win){
+  B.stop=true;sfx(win?'win':'lose');const W=win?B.me:B.foe,L=win?B.foe:B.me;setPose(W,'win');L.el.classList.add('down');B.me.el.classList.remove('rage');
+  const m=dex.find(x=>x.uid===B.my.uid)||B.my;const o=B.opt||{};
+  const gain=win?(o.boss?60:30):10;const up=giveXp(m,gain);
+  let extra='';
+  if(win){bump('win');if(o.room){const p=load('jjk_explore',{});const cur=p[o.room]||0;if(o.step===cur){p[o.room]=cur+1;save('jjk_explore',p)}bump('explore');extra=o.boss?`<p style="margin:0;font-weight:900;color:var(--c)">${esc(ROOMNAME[o.room])} 보스 격파!</p>`:`<p style="margin:0;font-weight:900">스테이지 클리어</p>`}}
+  const canEvo=canEvoOf(m);
+  const again=o.room?`App.explore('${o.room}',${win?Math.min(o.step+1,3):o.step})`:`App.battle(App.byUid('${m.uid}'))`;
+  const againLabel=o.room?(win&&o.step<3?'다음 스테이지':'다시 하기'):'한 판 더';
+  $('result').innerHTML=`<h3 class="ttl" style="color:${win?'var(--c)':'var(--mut)'}">${win?'승리!':'졌어요…'}</h3>${extra}
+   <div>경험치 +${gain}${up?` · <b style="color:var(--c)">레벨 업! Lv.${m.lv}</b>`:''}</div>
+   <div class="xp"><i style="width:${m.exp/need(m.lv)*100}%"></i></div>
+   ${canEvo?`<p style="margin:0 0 10px;font-weight:900">${esc(m.name)}이(가) 진화할 수 있어요!</p>`:''}
+   <div style="display:flex;gap:10px">${canEvo?`<button class="btn coral" style="flex:1" onclick="App.open('${m.uid}')">진화!</button>`:''}${o.room&&win&&o.step>=3?'':`<button class="btn" style="flex:1" onclick="${again}">${againLabel}</button>`}<button class="btn alt" style="flex:1" onclick="App.go('${o.room?'explore':'dex'}')">${o.room?'탐험':'도감'}</button></div>`;
+  $('result').classList.add('on');
+}
+function speed(){B.spd=B.spd===1?2:1;$('spdBtn').textContent=B.spd+'배'}
+
+/* 우리집 탐험 */
+function drawExplore(){
+  const r=repMon(),p=load('jjk_explore',{});
+  $('repBox').innerHTML=r?`<img src="${img(r,'idle')}" alt=""><div style="flex:1"><small>대표 몬스터</small><b>${esc(r.name)} Lv.${r.lv}</b></div><button class="btn alt" style="min-height:44px" onclick="App.pickRep()">바꾸기</button>`:`<div style="flex:1"><b>아직 몬스터가 없어요</b><small>먼저 사진을 찍어 몬스터를 깨워 주세요</small></div><button class="btn coral" onclick="App.shoot()">찍기</button>`;
+  $('roomList').innerHTML=ROOMS.map((R,i)=>{const done=p[R.id]||0;const lock=i>0&&(p[ROOMS[i-1].id]||0)<4;
+    return `<button class="card room ${lock?'lock':''}" ${lock||!r?'disabled':''} onclick="App.explore('${R.id}',${Math.min(done,3)})">
+      <div class="pic" style="background-image:url(bg/${R.id}.webp)"><img src="m/${BOSSES[R.boss].id}/idle.webp" alt=""></div>
+      <div><h3 class="ttl">${ROOMNAME[R.id]}</h3><p>${lock?'앞 방 보스를 쓰러뜨리면 열려요':`권장 Lv.${R.base}~${R.base+6} · 보스: ${esc(BOSSES[R.boss].name)}${R.final?' (최종)':''}`}</p>
+      <div class="stars">${[0,1,2,3].map(s=>`<i class="${s===3?'boss':''} ${s<done?'on':''}"></i>`).join('')}</div></div></button>`}).join('');
+}
+function explore(room,step){
+  const r=repMon();if(!r)return;const R=ROOMS.find(x=>x.id===room);const boss=step>=3;
+  const s=boss?BOSSES[R.boss]:SAMPLES[WILD[(step+ROOMS.indexOf(R))%WILD.length]];
+  const foe={...s,lv:R.base+step*2,remote:false,legend:false};
+  battle(r,{foe,room,step,boss,mult:boss?(R.final?1.4:1.2):.9,label:`${ROOMNAME[room]} ${boss?(R.final?'최종 보스':'보스'):`${step+1}/3`}`});
+}
+function pickRep(){if(!dex.length)return;sheet(`<h3 class="ttl" style="margin:0 0 10px;font-size:24px">대표 몬스터 고르기</h3><div class="pick">${dex.map(m=>`<button onclick="App.setRep('${m.uid}')"><img src="${img(m,'idle')}" alt=""><small>${esc(m.name)} Lv.${m.lv}</small></button>`).join('')}</div>`)}
+function setRep(u){save('jjk_rep',u);closeSheet();drawExplore();toast('대표 몬스터를 바꿨어요')}
+
+/* 도감 */
+function drawDex(){
+  $('dexN').textContent=dex.length+'마리';
+  $('dexBody').innerHTML=dex.length?`<div class="grid">${dex.map(m=>`<button class="cardm ${m.legend?'lg':''}" onclick="App.open('${m.uid}')">${canEvoOf(m)?'<span class="evo">진화 가능</span>':''}${m.photo?`<img class="p" src="${m.photo}" alt="">`:''}<img class="m" src="${img(m,'idle')}" alt=""><b>${esc(m.name)}</b><small>Lv.${m.lv} · ${esc(m.object)}</small><div>${lineTag(m)}</div></button>`).join('')}</div>`
+    :'<div class="empty">아직 몬스터가 없어요.<br>아래 카메라 버튼으로 첫 몬스터를 깨워 보세요.</div>';
+}
+function sheet(h){$('sheetIn').innerHTML=h;$('sheet').classList.add('on')}
+function closeSheet(){$('sheet').classList.remove('on')}
+function open(uid){const m=dex.find(x=>x.uid===uid);if(!m)return;
+  const canEvo=canEvoOf(m);const nextTxt=m.stage<(m.max_stage||1)?`다음 진화 Lv.${evoLv(m)}`:'최종 단계';
+  sheet(`<div class="big"><img id="bigImg" class="${m.legend?'legendglow':''}" src="${img(m,'idle')}" alt="${esc(m.name)}"><div class="iris" id="iris"></div></div>
+   <div class="mcard" style="margin-top:12px">${cardHtml(m)}<div class="xp"><i style="width:${m.exp/need(m.lv)*100}%"></i></div><small style="color:var(--mut)">다음 레벨까지 ${need(m.lv)-m.exp} · ${nextTxt}</small></div>
+   <div style="display:flex;gap:10px;margin-top:12px">${canEvo?`<button class="btn coral" style="flex:1" onclick="App.evolve('${m.uid}')">진화시키기</button>`:''}<button class="btn" style="flex:1" onclick="App.closeSheet();App.battle(App.byUid('${m.uid}'))">전투</button><button class="btn alt" style="flex:1" onclick="App.setRep('${m.uid}')">대표로</button></div>`);
+  if(document.querySelector('.scr.on').id!=='dex')go('dex');
+}
+async function iris(to,ms){const el=$('iris');const from=to===0?75:0;const t0=performance.now();return new Promise(res=>{const f=t=>{const p=Math.min(1,(t-t0)/ms);const r=from+(to-from)*p;el.style.background=`radial-gradient(circle at 50% 50%,transparent ${r}%,#1B1F3B ${r+.5}%)`;p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+async function evolve(uid){
+  const m=dex.find(x=>x.uid===uid);if(!m||!canEvoOf(m))return;let next=null;
+  if(m.remote&&online){try{const r=await fetch(`${API}/api/monsters/${encodeURIComponent(m.id)}/evolve`,{method:'POST',headers:{'X-Device-Id':dev}});const j=await r.json();if(!r.ok)throw new Error(j.error);next=await poll(j.id)}catch(e){next=null}}
+  else if(SAMPLES[m.id]&&SAMPLES[m.id].next)next={...SAMPLES[SAMPLES[m.id].next],remote:false};
+  if(!next){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">진화 그림 준비 중</h3><p style="color:var(--mut)">시험 모드에서는 클릭마우스만 진화 그림이 있어요. 서버에 연결되면 어떤 몬스터든 그 자리에서 진화 모습이 만들어집니다.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
+  const bi=$('bigImg');for(let i=0;i<4;i++){bi.style.filter='brightness(0) invert(1)';await sleep(160-i*25);bi.style.filter='';await sleep(160-i*25)}
+  sfx('evolve');await iris(0,450);await sleep(250);
+  Object.assign(m,{id:next.id,name:next.name,special:next.special,stage:next.stage,hp:next.hp,atk:next.atk,moves:next.moves,en:next.en||null,remote:next.remote});addNames(m);save('jjk_dex',dex);
+  bi.src=img(m,'idle');await iris(75,450);bi.src=img(m,'win');$('flash').classList.add('on');await sleep(100);$('flash').classList.remove('on');
+  await sleep(900);drawDex();open(uid);
+}
+
+/* 원래 뭐였게? 퀴즈 */
+let Q=null;
+function quizNext(){
+  const pool=[...dex.filter(m=>m.photo),...ORDER.map(k=>({...SAMPLES[k],remote:false}))];
+  const q=pool[Math.floor(Math.random()*pool.length)];
+  const opts=shuffle([q.object,...shuffle(QUIZ_OBJS.filter(o=>o!==q.object)).slice(0,3)]);Q={q,opts,done:false};
+  const st=load('jjk_quiz',{s:0,b:0});$('qStreak').textContent='연속 '+st.s;$('qBest').textContent='최고 '+st.b;
+  $('qImg').innerHTML=`<img src="${img(q,'idle')}" alt="정체를 맞혀 볼 몬스터">`;
+  $('qChoices').innerHTML=opts.map((o,i)=>`<button onclick="App.answer(${i})">${esc(o)}</button>`).join('');$('qNext').innerHTML='';
+}
+function answer(i){if(!Q||Q.done)return;Q.done=true;const ok=Q.opts[i]===Q.q.object;sfx(ok?'ok':'no');const st=load('jjk_quiz',{s:0,b:0});st.s=ok?st.s+1:0;st.b=Math.max(st.b,st.s);save('jjk_quiz',st);
+  [...$('qChoices').children].forEach((b,j)=>{if(Q.opts[j]===Q.q.object)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+  if(Q.q.photo)$('qImg').insertAdjacentHTML('beforeend',`<img class="ph" src="${Q.q.photo}" alt="원래 물건 사진">`);
+  $('qStreak').textContent='연속 '+st.s;$('qBest').textContent='최고 '+st.b;
+  $('qNext').innerHTML=`<p style="font-weight:900;margin:4px 0 10px">${ok?'정답!':'아쉬워요!'} ${esc(Q.q.name)}의 정체는 <span style="color:var(--c)">${esc(Q.q.object)}</span></p><div style="display:flex;gap:10px"><button class="btn" style="flex:1" onclick="App.quizNext()">다음 문제</button><button class="btn alt" style="flex:1" onclick="App.share()">친구에게 내기</button></div>`}
+async function share(){const t=LANG==='en'?`What was this monster? "${tr(Q.q.name)}" — guess it in Monstuff!`:`이 몬스터 원래 뭐였게? 「${Q.q.name}」 — 찍몬에서 맞혀 보세요!`;try{await navigator.clipboard.writeText(t);toast('문제를 복사했어요. 친구에게 붙여 넣어 보내세요')}catch(e){toast('복사가 막혀 있어요: '+t)}}
+
+/* 소리: 직접 작곡·합성 (파일 없음, 저작권 문제 없음) */
+const SND={ctx:null,on:load('jjk_snd',true),track:null,timer:null,step:0,next:0,master:null};
+function ac(){if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C();SND.master=SND.ctx.createGain();SND.master.gain.value=.55;SND.master.connect(SND.ctx.destination)}if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx}
+const NOTE=n=>440*Math.pow(2,(n-69)/12);
+function tone(f,t,d,{type='square',vol=.12,to=0,dest}={}){const c=SND.ctx;if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(dest||SND.master);o.start(t);o.stop(t+d+.05)}
+function noise(t,d,{vol=.2,freq=1200,q=.8,to=0}={}){const c=SND.ctx;if(!c)return;const b=c.createBuffer(1,Math.max(1,c.sampleRate*d),c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(freq,t);if(to)f.frequency.exponentialRampToValueAtTime(to,t+d);f.Q.value=q;const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f);f.connect(g);g.connect(SND.master);s.start(t);s.stop(t+d)}
+function sfx(n){if(!SND.on||!ac())return;const t=SND.ctx.currentTime+.01;
+ const arp=(ns,dt,o)=>ns.forEach((x,i)=>tone(NOTE(x),t+i*dt,dt*2.2,o));
+ ({tap:()=>tone(880,t,.06,{type:'triangle',vol:.1}),
+   shutter:()=>{noise(t,.05,{vol:.35,freq:3000});noise(t+.07,.06,{vol:.3,freq:2200});tone(1800,t,.03,{type:'square',vol:.05})},
+   scan:()=>tone(600,t,.12,{type:'sine',vol:.07,to:1200}),
+   awaken:()=>{noise(t,.5,{vol:.12,freq:400,to:4000});arp([60,64,67,72,76,79,84],.07,{type:'square',vol:.09});tone(NOTE(72),t+.5,.6,{type:'triangle',vol:.12})},
+   legend:()=>{noise(t,.9,{vol:.12,freq:300,to:6000});arp([67,71,74,79,83,86,91],.09,{type:'square',vol:.09});[79,83,86].forEach(x=>tone(NOTE(x),t+.7,1.2,{type:'triangle',vol:.08}))},
+   swing:()=>noise(t,.16,{vol:.22,freq:900,to:2600,q:1.4}),
+   hit:()=>{tone(140,t,.18,{type:'sine',vol:.35,to:60});noise(t,.12,{vol:.3,freq:1500})},
+   special:()=>{tone(200,t,.8,{type:'sawtooth',vol:.08,to:1400});arp([60,63,67,70,72],.1,{type:'square',vol:.08})},
+   rage:()=>{tone(70,t,.7,{type:'sawtooth',vol:.18,to:140});noise(t,.6,{vol:.15,freq:200,to:900});tone(NOTE(57),t+.3,.5,{type:'square',vol:.08})},
+   win:()=>{arp([72,76,79],.11,{type:'square',vol:.1});tone(NOTE(84),t+.36,.7,{type:'square',vol:.1});tone(NOTE(76),t+.36,.7,{type:'triangle',vol:.08})},
+   lose:()=>arp([67,63,60,55],.16,{type:'triangle',vol:.1}),
+   evolve:()=>{for(let i=0;i<16;i++)tone(NOTE(60+i*2),t+i*.06,.12,{type:'triangle',vol:.07});noise(t+1,.5,{vol:.2,freq:5000})},
+   claim:()=>arp([76,83],.08,{type:'square',vol:.08}),
+   ok:()=>arp([72,79,84],.07,{type:'square',vol:.08}),
+   no:()=>tone(220,t,.3,{type:'square',vol:.08,to:150})}[n]||(()=>{}))()}
+/* 배경음악: 홈(밝고 통통 튀는 C장조 112), 전투(빠른 A단조 148) */
+const TRACKS={
+ home:{bpm:112,len:32,bass:[48,,55,,52,,55,,53,,57,,55,,59,,48,,55,,52,,55,,53,,55,,43,,47,],
+   lead:[72,,76,79,,76,74,,72,,77,,76,,74,,72,,76,79,,81,79,,77,,76,,74,,72,]},
+ battle:{bpm:148,len:32,bass:[45,45,57,45,45,57,45,57,41,41,53,41,43,43,55,43,45,45,57,45,45,57,45,57,40,40,52,40,44,44,56,44],
+   lead:[69,,72,,76,,74,72,,69,,72,74,,71,,69,,72,,76,,79,77,76,,74,,72,,71,]}};
+function music(name){if(SND.track===name)return;SND.track=name;clearInterval(SND.timer);SND.timer=null;if(!name||!SND.on||!ac())return;
+ const T=TRACKS[name],sp=60/T.bpm/2;SND.step=0;SND.next=SND.ctx.currentTime+.1;
+ SND.timer=setInterval(()=>{const c=SND.ctx;while(SND.next<c.currentTime+.25){const i=SND.step%T.len,b=T.bass[i],l=T.lead[i];
+   if(b)tone(NOTE(b),SND.next,sp*.9,{type:'triangle',vol:.13});if(l)tone(NOTE(l),SND.next,sp*1.6,{type:'square',vol:.035});
+   if(name==='battle'&&i%2===0)noise(SND.next,.04,{vol:i%8===4?.16:.06,freq:i%8===4?1800:6000});
+   SND.next+=sp;SND.step++}},90)}
+function toggleSnd(){SND.on=!SND.on;save('jjk_snd',SND.on);if(!SND.on){clearInterval(SND.timer);SND.timer=null;SND.track=null}else{const s=document.querySelector('.scr.on').id;music(s==='battle'?'battle':'home');sfx('tap')}drawSnd()}
+function drawSnd(){const b=$('sndBtn');if(b){b.setAttribute('aria-label',SND.on?'소리 끄기':'소리 켜기');b.innerHTML=SND.on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}}
+document.addEventListener('pointerdown',()=>{if(SND.on&&!SND.timer){const s=document.querySelector('.scr.on');music(s&&s.id==='battle'?'battle':'home')}},{passive:true});
+
+/* 도감 서버 저장 · 복구 코드 */
+let syncT=null;
+function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncNow,1500)}
+async function syncNow(){if(!online)return;try{await fetch(API+'/api/dex',{method:'PUT',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({dex,explore:load('jjk_explore',{})})})}catch(e){}}
+async function backup(){
+  if(!online){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">기록 옮기기</h3><p style="color:var(--mut)">서버에 연결되면 도감이 자동으로 저장되고, 복구 코드로 다른 폰에서 불러올 수 있어요. 지금은 시험 모드라 이 폰에만 저장됩니다.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
+  sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">기록 옮기기</h3><p style="color:var(--mut);margin:0 0 10px">도감은 서버에 자동 저장됩니다. 원래 물건 사진은 이 폰에만 남고 서버에는 저장하지 않아요.</p>
+   <div class="card" style="margin-bottom:12px"><b>내 복구 코드</b><p id="myCode" style="font-size:26px;letter-spacing:3px;margin:6px 0" class="ttl">…</p><small style="color:var(--mut)">새 폰에서 이 코드를 넣으면 도감을 그대로 가져옵니다. 다른 사람에게 알려 주지 마세요.</small></div>
+   <label for="codeIn" style="font-weight:900">다른 폰의 기록 불러오기</label>
+   <div style="display:flex;gap:8px;margin-top:6px"><input id="codeIn" autocomplete="off" placeholder="복구 코드 10자리" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #EADFC8;padding:0 12px;font-size:16px;text-transform:uppercase"><button class="btn" onclick="App.restore()">불러오기</button></div>
+   <p id="rsMsg" style="color:var(--c);font-weight:700;min-height:22px"></p>`);
+  try{await syncNow();const r=await fetch(API+'/api/dex/code',{method:'POST',headers:{'X-Device-Id':dev}});const j=await r.json();$('myCode').textContent=j.code||'발급 실패'}catch(e){$('myCode').textContent='발급 실패'}
+}
+async function restore(){const code=($('codeIn').value||'').trim();if(!code)return;
+  try{const r=await fetch(API+'/api/dex/restore',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({code})});const j=await r.json();
+    if(!r.ok){$('rsMsg').textContent=j.error||'불러오지 못했어요';return}
+    dev=j.device;save('jjk_dev',dev);dex=j.dex||[];save('jjk_dex',dex);save('jjk_explore',j.explore||{});closeSheet();toast(`몬스터 ${dex.length}마리를 불러왔어요`);go('dex')}
+  catch(e){$('rsMsg').textContent='불러오지 못했어요'}}
+async function pullIfEmpty(){if(!online||dex.length)return;try{const r=await fetch(API+'/api/dex',{headers:{'X-Device-Id':dev}});const j=await r.json();if(j.dex&&j.dex.length){dex=j.dex;save('jjk_dex',dex);if(j.explore)save('jjk_explore',j.explore)}}catch(e){}}
+/* 영어판(Monstuff): 화면 글자를 통째로 번역. 한국어면 아무것도 하지 않음 */
+let LANG=load('jjk_lang',null)||((navigator.language||'ko').toLowerCase().startsWith('ko')?'ko':'en');
+const EN={
+"찍몬":"Monstuff","사진 찍어서 몬스터 깨우기":"Snap a photo, wake a monster","확률 안내":"Odds","기록 옮기기":"Move my data","물건을 살펴보는 중…":"Looking at your object…","어떤 몬스터가 숨어 있는지 찾는 중…":"Finding the monster inside…","몬스터를 깨우는 중…":"Waking the monster…","거의 다 깨어났어요!":"Almost awake!","깨어난다!":"It's waking up!","…뭔가 심상치 않다!":"…Something special is happening!",
+"첫 전투!":"First battle!","도감에 넣기":"Add to Monsterdex","폭주!":"RAGE!","폭주 모드!":"RAGE MODE!","도망":"Run","탐험":"Explore","우리집 탐험":"Home Quest","도감":"Dex","내 도감":"My Monsterdex","퀴즈":"Quiz","원래 뭐였게?":"What was it?","홈":"Home",
+"현관":"Entrance","거실":"Living room","부엌":"Kitchen","욕실":"Bathroom","베란다":"Balcony","내 방":"My room","책상":"Desk","기타":"Other",
+"전설":"Legend","진화 없음":"No evolution","3단계 진화":"3-stage","2단계 진화":"2-stage","오늘의 미션":"Today's missions","받기":"Claim","받음":"Claimed","확인":"OK","닫기":"Close",
+"오늘 무료 촬영을 다 썼어요":"You've used today's free snaps","시험용으로 다시 채우기":"Refill (test only)","출시 버전에서는 광고를 보거나 필름을 쓰면 더 찍을 수 있어요. 시제품에서는 아래 버튼으로 다시 채울 수 있습니다.":"In the full game you can watch an ad or use film to snap more. In this prototype, refill below.",
+"시험 모드: 몬스터 서버에 연결되지 않아, 찍은 사진 대신 미리 만들어 둔 몬스터가 깨어납니다.":"Test mode: not connected to the monster server, so a ready-made monster wakes up instead of your photo.",
+"사진으로 몬스터를 깨울 때 진화 라인이 정해집니다.":"Each monster's evolution line is decided when it wakes up.","처음부터 강함":"Strong from the start","금빛, 능력치 크게 높음":"Golden, much higher stats",
+"승리!":"Victory!","졌어요…":"Defeated…","진화!":"Evolve!","한 판 더":"Again","다시 하기":"Retry","다음 스테이지":"Next stage","스테이지 클리어":"Stage clear","대표 몬스터":"Leader","바꾸기":"Change","찍기":"Snap",
+"아직 몬스터가 없어요":"No monsters yet","먼저 사진을 찍어 몬스터를 깨워 주세요":"Snap a photo to wake your first monster","앞 방 보스를 쓰러뜨리면 열려요":"Beat the previous room's boss to unlock","대표 몬스터 고르기":"Choose your leader","대표 몬스터를 바꿨어요":"Leader changed","진화 가능":"Can evolve",
+"아직 몬스터가 없어요.":"No monsters yet.","아래 카메라 버튼으로 첫 몬스터를 깨워 보세요.":"Tap the camera below to wake your first monster.","최종 단계":"Final stage","진화시키기":"Evolve","전투":"Battle","대표로":"Set leader","진화 그림 준비 중":"Evolution art not ready",
+"시험 모드에서는 클릭마우스만 진화 그림이 있어요. 서버에 연결되면 어떤 몬스터든 그 자리에서 진화 모습이 만들어집니다.":"In test mode only Clickmouse has evolution art. With the server, any monster gets its evolved form on the spot.",
+"다음 문제":"Next","친구에게 내기":"Quiz a friend","정답!":"Correct!","아쉬워요!":"Not quite!","먼저 몬스터를 깨워 주세요.":"Wake a monster first.",
+"서버에 연결되면 도감이 자동으로 저장되고, 복구 코드로 다른 폰에서 불러올 수 있어요. 지금은 시험 모드라 이 폰에만 저장됩니다.":"With the server, your dex is saved automatically and can be moved to another phone with a recovery code. In test mode it stays on this phone.",
+"도감은 서버에 자동 저장됩니다. 원래 물건 사진은 이 폰에만 남고 서버에는 저장하지 않아요.":"Your dex is saved to the server automatically. Original object photos stay only on this phone.","내 복구 코드":"My recovery code","새 폰에서 이 코드를 넣으면 도감을 그대로 가져옵니다. 다른 사람에게 알려 주지 마세요.":"Enter this code on a new phone to bring your dex. Don't share it.","다른 폰의 기록 불러오기":"Load data from another phone","불러오기":"Load","발급 실패":"Failed","불러오지 못했어요":"Couldn't load","복구 코드 10자리":"10-character code",
+"몬스터를 깨우지 못했어요. 다시 찍어 주세요.":"Couldn't wake a monster. Please try again.","사진을 읽지 못했어요. 다른 사진으로 해 주세요.":"Couldn't read that photo. Try another one.","사진을 보내지 못했어요":"Couldn't send the photo","몬스터를 깨우지 못했어요. 다른 각도로 다시 찍어 주세요.":"Couldn't wake a monster. Try another angle.","사람 얼굴이나 유명 캐릭터는 몬스터로 만들 수 없어요. 다른 물건을 찍어 주세요.":"People and famous characters can't become monsters. Try another object.","시간이 너무 오래 걸려요. 잠시 뒤 도감에서 확인해 주세요.":"This is taking long. Check your dex in a moment.",
+"몬스터 1마리 깨우기":"Wake 1 monster","전투에서 2번 이기기":"Win 2 battles","탐험 스테이지 1개 깨기":"Clear 1 Home Quest stage","보스 격파!":"Boss defeated!",
+"클릭마우스":"Clickmouse","마우스":"Mouse","스마트폰몬":"Phonemon","스마트폰":"Smartphone","칫솔몬":"Brushmon","칫솔":"Toothbrush","키보돈":"Keybodon","키보드":"Keyboard","전설의 채널렉스":"Legendary Channelrex","채널렉스":"Channelrex","리모컨":"Remote","클릭대마왕":"Click Overlord",
+"신발장 수문장":"Shoe Rack Gatekeeper","신발장":"Shoe rack","TV 대마왕":"TV Overlord","냉장고 대마왕":"Fridge Overlord","냉장고":"Fridge","변기 대마왕":"Toilet Overlord","변기":"Toilet","세탁기 대마왕":"Washer Overlord","세탁기":"Washing machine","옷장 대마왕":"Wardrobe Overlord","옷장":"Wardrobe",
+"무한더블클릭폭격!":"Infinite Double-Click Barrage!","광속 클릭":"Lightspeed Click","휠 스크롤 탄":"Scroll Wheel Shot","적외선 센서 빔":"Infrared Sensor Beam","광센서 연발":"Optic Rapid Fire","초고속 과충전 버스트!":"Overcharge Burst!","액정 박치기":"Screen Headbutt","플래시 빔":"Flash Beam","알림 진동파":"Buzz Wave",
+"3분 딥클린 버스트!":"3-Minute Deep Clean Burst!","분노의 양치질":"Furious Brushing","치약 거품탄":"Toothpaste Foam Shot","미세모 찌르기":"Bristle Jab","초광속 무한타자!":"Hyperspeed Typing!","스페이스바돌격":"Spacebar Charge","엔터키쾅":"Enter Key Slam","키캡연타":"Keycap Combo","강제전원오프!":"Forced Power Off!","버튼난타":"Button Mash","음소거어택":"Mute Attack","적외선광선":"Infrared Ray",
+"현관 봉쇄!":"Entrance Lockdown!","신발 던지기":"Shoe Toss","문짝 쾅":"Door Slam","깔창 회오리":"Insole Twister","무한 재방송 광선!":"Endless Rerun Ray!","화면 번쩍":"Screen Flash","채널 돌리기":"Channel Flip","리모컨 빔":"Remote Beam","절대영도 냉기폭풍!":"Absolute Zero Blizzard!","냉동 펀치":"Freezer Punch","문 쾅 닫기":"Door Shut","얼음 큐브탄":"Ice Cube Shot",
+"초강력 물내림!":"Mega Flush!","물살 대포":"Water Cannon","뚜껑 쾅":"Lid Slam","거품 회오리":"Bubble Twister","초고속 탈수 토네이도!":"Spin Cycle Tornado!","탈수 회전":"Spin Cycle","거품 폭탄":"Suds Bomb","빨래 채찍":"Laundry Whip","옷장 속 차원문!":"Wardrobe Portal!","옷걸이 베기":"Hanger Slash","문짝 박치기":"Door Bash","양말 폭격":"Sock Bombard",
+"컵":"Cup","책":"Book","오늘 무료":"Free today","숟가락":"Spoon","베개":"Pillow","시계":"Clock","가위":"Scissors","우산":"Umbrella","신발":"Shoes","휴대폰":"Phone","열쇠":"Keys","안경":"Glasses","냄비":"Pot","드라이기":"Hair dryer","선풍기":"Fan","연필":"Pencil","몬스터":"Monster","수수께끼 몬스터":"Mystery Monster"};
+const EN_RULES=[
+ [/^오늘 무료\s*(\d+)\/(\d+)$/,'Free today $1/$2'],[/^연속 (\d+)$/,'Streak $1'],[/^최고 (\d+)$/,'Best $1'],[/^(\d+)마리$/,'$1'],
+ [/^(.+) 물건 찍기 \(오늘의 방\)$/,(m,a)=>`Snap something from the ${tr(a).toLowerCase()} (room of the day)`],
+ [/^(\d+)\/(\d+) · 대표 몬스터 경험치 \+(\d+)$/,'$1/$2 · Leader XP +$3'],[/^오늘의 전설 물건:\s*$/,'Legend object today: '],
+ [/^(.+) 경험치 \+(\d+)(.*)$/,(m,a,b,c)=>`${tr(a)} XP +${b}${c.replace(' · ',' · ')}`],[/^경험치 \+(\d+)/,'XP +$1'],[/^ · $/,' · '],[/^레벨 업! Lv\.(\d+)$/,'Level up! Lv.$1'],
+ [/^(.+)이\(가\) 진화할 수 있어요!$/,(m,a)=>`${tr(a)} can evolve!`],[/^(.+) 보스 격파!$/,(m,a)=>`${tr(a)} boss defeated!`],
+ [/^원래는 (.+) · (.+) · Lv\.(\d+) · (\d)단계\s*$/,(m,a,b,c,d)=>`Was a ${tr(a).toLowerCase()} · ${tr(b)} · Lv.${c} · Stage ${d} `],
+ [/^Lv\.(\d+) · (.+)$/,(m,a,b)=>`Lv.${a} · ${tr(b)}`],[/^체력$/,'HP'],[/^공격$/,'ATK'],[/^필살기 (.+)$/,(m,a)=>`Special: ${tr(a)}`],
+ [/^폭주 게이지 (\d+)%$/,'Rage $1%'],[/^폭주 중! (\d)턴$/,'Raging! $1 turns'],[/^(\d)배$/,'$1x'],[/^폭주 (.+)$/,(m,a)=>`Rage ${tr(a)}`],
+ 
+ [/^(.+) (\d)\/3$/,(m,a,b)=>`${tr(a)} ${b}/3`],[/^(.+) 최종 보스$/,(m,a)=>`${tr(a)} Final boss`],[/^(.+) 보스$/,(m,a)=>`${tr(a)} Boss`],
+ [/^권장 Lv\.(\d+)~(\d+) · 보스: (.+?)( \(최종\))?$/,(m,a,b,c,d)=>`Lv.${a}~${b} · Boss: ${tr(c)}${d?' (final)':''}`],
+ [/^다음 레벨까지 (\d+) · 다음 진화 Lv\.(\d+)$/,'Next level in $1 · Evolves at Lv.$2'],[/^다음 레벨까지 (\d+) · 최종 단계$/,'Next level in $1 · Final stage'],
+ [/^(정답!|아쉬워요!) (.+)의 정체는$/,(m,a,b)=>`${tr(a)} ${tr(b)} was really a`],[/^(.+)의 정체는$/,(m,a)=>`${tr(a)} was really a`],
+ [/^몬스터 (\d+)마리를 불러왔어요$/,'Loaded $1 monsters'],[/^1단계 → Lv\.15 → Lv\.35$/,'Stage 1 → Lv.15 → Lv.35'],[/^1단계 → Lv\.25$/,'Stage 1 → Lv.25'],
+ [/^오늘의 전설 물건$/,'Snap today\'s legend object'],[/^을\(를\) 찍으면 전설 확률$/,' for a'],[/^\(2배\)$/,'legend chance (2x)'],[/^전설 없이$/,'After'],[/^(\d+)번$/,'$1'],[/^깨우면 100번째는 전설 확정 \(천장\)$/,'wakes without a legend, the 100th is guaranteed (pity)'],
+ [/^(.+) — 찍몬에서 맞혀 보세요!$/,(m,a)=>a+' — guess it in Monstuff!'],[/^이 몬스터 원래 뭐였게\? 「(.+)」$/,(m,a)=>`What was this monster? "${tr(a)}"`],
+ [/^문제를 복사했어요\. 친구에게 붙여 넣어 보내세요$/,'Copied! Paste it to a friend'],[/^소리 끄기$/,'Sound off'],[/^소리 켜기$/,'Sound on'],[/^대표 몬스터를 바꿨어요$/,'Leader changed'],
+ [/^(.+) 경험치$/,(m,a)=>`${tr(a)} XP`],[/^진화한 (.+)$/,(m,a)=>`Evolved ${tr(a)}`],[/^최종 (.+)$/,(m,a)=>`Final ${tr(a)}`],[/^전설의 (.+)$/,(m,a)=>`Legendary ${tr(a)}`],[/^(보스|야생) (.+) Lv\.(\d+)$/,(m,a,b,c)=>`${a==='보스'?'Boss':'Wild'} ${tr(b)} Lv.${c}`],[/^(.+) Lv\.(\d+)$/,(m,a,b)=>`${tr(a)} Lv.${b}`]];
+function tr(s){if(LANG==='ko'||s==null)return s;const k=String(s);const t=k.trim();if(!t||!/[가-힣]/.test(t))return k;
+  if(EN[t]!=null)return k.replace(t,EN[t]);for(const [re,rep] of EN_RULES){if(re.test(t))return k.replace(t,t.replace(re,rep))}return k}
+function addNames(m){if(!m||!m.en)return;for(const [a,b] of [[m.name,m.en.name],[m.object,m.en.object],[m.special,m.en.special]])if(a&&b)EN[a]=b;(m.moves||[]).forEach((x,i)=>{if(m.en.moves&&m.en.moves[i])EN[x]=m.en.moves[i]})}
+function trTree(root){if(LANG==='ko')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  for(const n of ns){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+  for(const el of (root.querySelectorAll?root.querySelectorAll('[alt],[aria-label],[placeholder]'):[]))for(const a of ['alt','aria-label','placeholder']){const v=el.getAttribute(a);if(v&&/[가-힣]/.test(v))el.setAttribute(a,tr(v))}}
+const trObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){const v=tr(m.target.nodeValue);if(v!==m.target.nodeValue)m.target.nodeValue=v}else m.addedNodes.forEach(n=>n.nodeType===3?(n.nodeValue=tr(n.nodeValue)):n.nodeType===1&&trTree(n))}});
+function applyLang(){document.documentElement.lang=LANG;document.title=LANG==='en'?'Monstuff prototype':'찍몬 시제품';
+  const lg=document.querySelector('#home .logo');if(lg)lg.src=LANG==='en'?'logo_en.webp':'logo.webp';
+  const lb=$('langBtn');if(lb)lb.textContent=LANG==='en'?'한':'EN';
+  if(LANG==='en'){dex.forEach(addNames);trTree(document.body);trObs.observe(document.body,{subtree:true,childList:true,characterData:true})}}
+function toggleLang(){LANG=LANG==='ko'?'en':'ko';save('jjk_lang',LANG);location.reload()}
+
+window.App={toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,quizNext,answer,share,byUid:u=>dex.find(x=>x.uid===u),refill(){save('jjk_free',{d:today(),n:0});closeSheet();drawFree()},last:null};
+drawFree();drawMis();drawSnd();applyLang();const ready=check().then(pullIfEmpty);
+}
+</script>
+</body>
+</html>

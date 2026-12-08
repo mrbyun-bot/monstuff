@@ -1,0 +1,196 @@
+# iOS TestFlight 자동 업로드: 클라우드 맥이 웹 게임을 앱으로 감싸 Archive 하고 App Store Connect 로 올린다.
+# 손으로만 실행한다(Actions 탭 > ios-testflight > Run workflow). 설정 방법: docs/CI.md
+# 필요한 비밀 값: ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8 / TEAM_ID (레시팝 저장소와 같은 값). 값은 채팅·문서·코드에 적지 않는다.
+name: ios-testflight
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "앱 버전(스토어에 보이는 번호, 예: 1.0.0)"
+        type: string
+        default: "1.0.0"
+      runner:
+        description: "맥 러너 이미지"
+        type: choice
+        options: [xcode-27, macos-26, macos-15]
+        default: xcode-27
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    env:
+      ARCHIVE: ${{ github.workspace }}/build/Monstuff.xcarchive
+      EXPORT: ${{ github.workspace }}/build/export
+      BUNDLE_ID: com.mrbyun.monstuff
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - name: 코드 받기
+        uses: actions/checkout@v4
+
+      - name: 비밀 값 확인
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+        run: |
+          echo "KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
+          for n in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 TEAM_ID; do
+            if [ -z "${!n}" ]; then echo "::error::비밀 값 $n 이(가) 비었습니다. docs/CI.md 를 보세요."; exit 1; fi
+          done
+
+      - name: Xcode 고르기
+        run: |
+          XC="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: iOS 프로젝트 만들기
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          npx cap add ios
+          npx cap sync ios
+          # 무음 스위치가 켜져 있어도 게임 소리가 나게(다른 앱 음악과는 섞어서 재생)
+          AD=ios/App/App/AppDelegate.swift
+          perl -0pi -e 's/import UIKit/import UIKit\nimport AVFoundation/' "$AD"
+          perl -0pi -e 's/(didFinishLaunchingWithOptions[^\{]*\{)/$1\n        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])\n        try? AVAudioSession.sharedInstance().setActive(true)/' "$AD"
+          grep -q "AVAudioSession" "$AD" || { echo "::error::AppDelegate 소리 설정 패치 실패"; exit 1; }
+          npx @capacitor/assets generate --ios --iconBackgroundColor '#FFC83D' --splashBackgroundColor '#FFF6E3' --splashBackgroundColorDark '#FFF6E3'
+          sudo gem install xcodeproj --no-document >/dev/null 2>&1 || gem install --user-install xcodeproj --no-document
+          ruby tools/ios_localize.rb
+
+      - name: Info.plist 채우기 (이름, 카메라·사진 권한, 암호화 신고, 세로 고정)
+        run: |
+          P=ios/App/App/Info.plist
+          PB=/usr/libexec/PlistBuddy
+          $PB -c "Add :CFBundleDisplayName string Monstuff" $P 2>/dev/null || $PB -c "Set :CFBundleDisplayName Monstuff" $P
+          $PB -c "Add :NSCameraUsageDescription string Take a photo of an object to wake up its monster." $P 2>/dev/null || true
+          $PB -c "Add :NSPhotoLibraryUsageDescription string Choose a photo of an object to wake up its monster." $P 2>/dev/null || true
+          $PB -c "Add :ITSAppUsesNonExemptEncryption bool false" $P 2>/dev/null || true
+          $PB -c "Add :CFBundleAllowMixedLocalizations bool true" $P 2>/dev/null || true
+          $PB -c "Delete :UISupportedInterfaceOrientations" $P 2>/dev/null || true
+          $PB -c "Add :UISupportedInterfaceOrientations array" $P
+          $PB -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" $P
+          plutil -lint $P
+
+      - name: API 키 파일 만들기
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          BODY=$(printf '%s' "$ASC_KEY_P8" | tr -d '\r' | sed -E 's/\\n/ /g; s/-----(BEGIN|END)[A-Z ]*-----//g' | tr -d ' \n\t')
+          if [ "${#BODY}" -lt 120 ]; then echo "::error::ASC_KEY_P8 비밀 값이 너무 짧습니다."; exit 1; fi
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s\n' "$BODY" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          openssl pkey -in "$KEY_PATH" -noout && echo "키 형식 확인 통과"
+
+      - name: 오래된 개발 인증서 정리 (CI 가 만든 것만, 실패해도 계속)
+        continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography || python3 -m pip install --quiet pyjwt cryptography
+          ASC_KEY_PATH="$KEY_PATH" python3 tools/asc_cleanup_certs.py
+
+      - name: Archive
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+        run: |
+          mkdir -p build
+          set -o pipefail
+          if [ -d ios/App/App.xcworkspace ]; then SRC=(-workspace ios/App/App.xcworkspace); else SRC=(-project ios/App/App.xcodeproj); fi
+          xcodebuild archive \
+            "${SRC[@]}" \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$ARCHIVE" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            MARKETING_VERSION="${{ inputs.version }}" \
+            CURRENT_PROJECT_VERSION="$((100 + BUILD_NUMBER))" \
+            TARGETED_DEVICE_FAMILY=1 \
+            2>&1 | tee build/archive.log | tail -n 40
+
+      - name: 올리기 설정 파일 만들기
+        env:
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+        run: |
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+
+      - name: App Store Connect 로 올리기 (일시 오류는 최대 3번 다시 시도)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          for attempt in 1 2 3; do
+            echo "== 올리기 시도 $attempt ==" | tee -a build/export.log
+            set +e
+            xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$EXPORT" \
+              -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates \
+              -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+              >> build/export.log 2>&1
+            code=$?
+            set -e
+            tail -n 15 build/export.log
+            if [ "$code" -eq 0 ]; then echo "올리기 끝. 10~30분 뒤 TestFlight 에 빌드 $((100 + BUILD_NUMBER)) 가 보입니다."; exit 0; fi
+            [ "$attempt" -lt 3 ] && { echo "실패(코드 $code). 90초 뒤 다시 시도"; sleep 90; }
+          done
+          exit 1
+
+      - name: 실패 원인 요약
+        if: failure()
+        run: |
+          for f in build/archive.log build/export.log; do
+            [ -f "$f" ] || continue
+            MSG=$( { grep -nE "error|Error|FAILED|No profile|No signing|requires|xcodebuild:" "$f" | cut -c1-260 | head -12; echo "---- 마지막 20줄 ----"; tail -n 20 "$f" | cut -c1-260; } | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=$f 요약::$MSG"
+          done
+
+      - name: 정리 (키 지우기)
+        if: always()
+        run: rm -f "$KEY_PATH"
+
+      - name: 로그 남기기 (비밀 값 없음)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-logs
+          path: |
+            build/archive.log
+            build/export.log
+          retention-days: 7
+          if-no-files-found: ignore
