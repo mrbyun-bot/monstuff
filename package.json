@@ -9,7 +9,9 @@
     "@capacitor/android": "latest",
     "@capacitor/core": "latest",
     "@capacitor/ios": "latest",
-    "@capacitor/splash-screen": "latest"
+    "@capacitor/splash-screen": "latest",
+    "@capacitor/filesystem": "latest",
+    "@capacitor/share": "latest"
   },
   "devDependencies": {
     "@capacitor/assets": "latest",

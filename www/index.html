@@ -51,6 +51,8 @@ nav button.on{color:var(--y)}nav .shot{background:var(--y);color:var(--ink);marg
 .mi .ck{width:26px;height:26px;border-radius:50%;border:3px solid #E3D9C4;flex:none;display:grid;place-items:center}.mi.done .ck{background:#36C26B;border-color:#36C26B}
 .mi .ck svg{width:14px;height:14px;color:#fff}.mi p{margin:0;flex:1;font-size:15px;font-weight:700}.mi small{color:var(--mut);font-weight:700}
 .mi button{min-height:40px;font-size:14px;padding:0 12px;box-shadow:0 3px 0 #C9921A}
+.setl{display:flex;flex-direction:column;gap:0}.setl button{display:flex;justify-content:space-between;align-items:center;min-height:52px;border:0;border-top:1px solid #F0E8D6;background:none;font:inherit;font-weight:700;font-size:16px;color:var(--ink);padding:0 4px;text-align:left}.setl button:first-child{border-top:0}.setl button.red{color:#C4382B}
+.aiul{margin:8px 0 10px;padding-left:18px;color:var(--ink)}.aiul li{margin:4px 0}.minor{display:flex;justify-content:center;gap:18px;margin-top:10px}.minor button{background:none;border:0;color:var(--mut);font:inherit;font-weight:700;font-size:14px;min-height:40px;text-decoration:underline}
 </style>
 <section id="home" class="scr on">
   <button id="sndBtn" class="sndb" onclick="App.toggleSnd()"></button><button id="langBtn" class="sndb" style="right:64px;font-weight:900;font-size:14px" onclick="App.toggleLang()" aria-label="Language">EN</button>
@@ -58,7 +60,7 @@ nav button.on{color:var(--y)}nav .shot{background:var(--y);color:var(--ink);marg
   <img class="logo" src="logo.webp" alt="찍몬">
   <div class="peek" aria-hidden="true"><img src="m/toothbrush/idle.webp" alt=""><img src="m/mouse/idle.webp" alt=""><img src="m/remote/idle.webp" alt="" style="transform:scaleX(-1)"></div>
   <button class="btn coral" style="font-size:19px" onclick="App.shoot()">사진 찍어서 몬스터 깨우기</button>
-  <div class="row"><div class="free" id="freeBox"></div><button class="link" onclick="App.odds()">확률 안내</button><button class="link" onclick="App.backup()">기록 옮기기</button></div>
+  <div class="row"><div class="free" id="freeBox"></div><button class="link" onclick="App.odds()">확률 안내</button><button class="link" onclick="App.settings()">설정</button></div>
   <div class="card mis" id="misBox"></div>
 </section>
 
@@ -93,6 +95,7 @@ nav button.on{color:var(--y)}nav .shot{background:var(--y);color:var(--ink);marg
     <div class="stage"><div class="rays" id="rvRays"></div><img id="rvImg" alt=""></div>
     <div class="mcard" id="rvCard"></div>
     <div style="display:flex;gap:10px;width:100%"><button class="btn coral" style="flex:1" onclick="App.battle(App.last)">첫 전투!</button><button class="btn alt" style="flex:1" onclick="App.go('dex')">도감에 넣기</button></div>
+    <button class="btn" id="clipBtn" style="width:100%;background:#fff;color:var(--ink)" onclick="App.shareClip()">깨어나는 영상 저장·공유</button>
   </div>
 </section>
 
@@ -248,9 +251,11 @@ const lineTag=m=>m.legend?'<span class="tag lg">전설</span>':m.max_stage===3?'
 const legendToday=()=>LEGEND_OBJECTS[doy()%LEGEND_OBJECTS.length];
 
 /* 무료 촬영 */
-function freeLeft(){const f=load('jjk_free',{d:today(),n:0});return f.d===today()?FREE-f.n:FREE}
+let srv=null; /* 서버가 알려 준 남은 무료 횟수 {left_today, unlimited, open} */
+function freeLeft(){if(online&&srv)return srv.left_today;const f=load('jjk_free',{d:today(),n:0});return f.d===today()?FREE-f.n:FREE}
+async function refreshMe(){if(!online)return;try{const r=await fetch(API+'/api/me',{headers:{'X-Device-Id':dev}});if(r.ok){srv=await r.json();drawFree()}}catch(e){}}
 function useFree(){const f=load('jjk_free',{d:today(),n:0});save('jjk_free',{d:today(),n:(f.d===today()?f.n:0)+1})}
-function drawFree(){const l=freeLeft();$('freeBox').innerHTML='오늘 무료 '+Array.from({length:FREE},(_,i)=>`<i class="${i<l?'':'used'}"></i>`).join('')+` ${l}/${FREE}`}
+function drawFree(){if(online&&srv&&srv.unlimited){$('freeBox').textContent='무제한 (심사용)';return}const l=Math.max(0,Math.min(FREE,freeLeft()));$('freeBox').innerHTML='오늘 무료 '+Array.from({length:FREE},(_,i)=>`<i class="${i<l?'':'used'}"></i>`).join('')+` ${l}/${FREE}`}
 
 /* 오늘의 미션 */
 const ROOM_OF_DAY=()=>["kitchen","bathroom","living","bedroom","desk","entrance","veranda"][doy()%7];
@@ -296,10 +301,22 @@ function odds(){sheet(`<h3 class="ttl" style="margin:0;font-size:26px">확률 �
  <button class="btn" style="width:100%;margin-top:8px" onclick="App.closeSheet()">닫기</button>`)}
 
 /* 촬영 → 깨어남 */
+const AI_OK_VER=1;
 function shoot(){
-  if(freeLeft()<=0){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px">오늘 무료 촬영을 다 썼어요</h3><p style="color:var(--mut)">출시 버전에서는 광고를 보거나 필름을 쓰면 더 찍을 수 있어요. 시제품에서는 아래 버튼으로 다시 채울 수 있습니다.</p><button class="btn" style="width:100%" onclick="App.refill()">시험용으로 다시 채우기</button>`);return}
+  if(freeLeft()<=0){
+    if(online){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px">오늘 무료 촬영을 다 썼어요</h3><p style="color:var(--mut)">내일 다시 3마리를 무료로 깨울 수 있어요. 그동안 탐험과 퀴즈로 몬스터를 키워 보세요.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
+    sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px">오늘 무료 촬영을 다 썼어요</h3><p style="color:var(--mut)">출시 버전에서는 광고를 보거나 필름을 쓰면 더 찍을 수 있어요. 시제품에서는 아래 버튼으로 다시 채울 수 있습니다.</p><button class="btn" style="width:100%" onclick="App.refill()">시험용으로 다시 채우기</button>`);return}
+  if(online&&load('jjk_ai_ok',0)<AI_OK_VER){consent();return}
   sfx('shutter');$('file').value='';$('file').click();
 }
+/* 사진을 처음 보내기 전 AI 전송 동의 (Apple 5.1.2) */
+function consent(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">사진을 보내기 전에 알려 드려요</h3>
+  <p style="margin:0">찍은 물건 사진은 몬스터를 만들기 위해 찍몬 서버를 거쳐 AI 서비스 <b>fal.ai</b>(미국)로 보내져요.</p>
+  <ul class="aiul"><li>Google Gemini 모델: 사진 속 물건 알아보기</li><li>Krea 모델: 몬스터 그림 그리기·배경 지우기</li></ul>
+  <p style="margin:0 0 6px;color:var(--mut)">사진은 몬스터를 만든 뒤 바로 지우고, 광고나 AI 학습 등 다른 목적에 쓰지 않아요. 사람 얼굴이 나오지 않게 물건만 찍어 주세요.</p>
+  <button class="link" style="padding:0;margin-bottom:12px" onclick="App.doc('privacy')">개인정보처리방침 보기</button>
+  <div style="display:flex;gap:10px"><button class="btn alt" style="flex:1" onclick="App.closeSheet()">취소</button><button class="btn coral" style="flex:2" onclick="App.agree()">동의하고 찍기</button></div>`)}
+function agree(){save('jjk_ai_ok',AI_OK_VER);closeSheet();shoot()}
 $('file').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const thumb=await shrink(f,220);awaken(f,thumb)});
 function shrink(f,max,blob){return new Promise(res=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);blob?c.toBlob(b=>res(b),'image/jpeg',.9):res(c.toDataURL('image/jpeg',.8))};im.onerror=()=>res(null);im.src=u})}
 const STEPS=['물건을 살펴보는 중…','어떤 몬스터가 숨어 있는지 찾는 중…','몬스터를 깨우는 중…','거의 다 깨어났어요!'];
@@ -310,7 +327,7 @@ async function awaken(file,thumb){
   let done=false,k=0;(async()=>{while(!done){sfx('scan');$('awStatus').textContent=STEPS[Math.min(k,3)];$('awBar').style.width=Math.min(92,12+k*22)+'%';k++;await sleep(1500)}})();
   let mon;
   try{mon=online?await makeOnline(file):await makeDemo()}catch(err){done=true;$('awStatus').textContent=err.message||'몬스터를 깨우지 못했어요. 다시 찍어 주세요.';$('awBar').style.width='0';return}
-  done=true;useFree();bump('shoot');if(mon.room===ROOM_OF_DAY())bump('room');
+  done=true;if(!online)useFree();drawFree();bump('shoot');if(mon.room===ROOM_OF_DAY())bump('room');
   $('awStatus').textContent=mon.legend?'…뭔가 심상치 않다!':'깨어난다!';$('awBar').style.width='100%';
   $('vf').classList.add('shake');await sleep(mon.legend?1800:1100);
   $('flash').classList.toggle('gold',!!mon.legend);$('flash').classList.add('on');sfx(mon.legend?'legend':'awaken');await sleep(120);
@@ -325,8 +342,9 @@ async function makeOnline(file){
   const jpg=await shrink(file,1600,true);if(!jpg)throw new Error('사진을 읽지 못했어요. 다른 사진으로 해 주세요.');
   const r=await fetch(API+'/api/monsters',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'image/jpeg'},body:jpg});
   const j=await r.json().catch(()=>({}));
-  if(r.status===429)throw new Error('오늘 무료 촬영을 다 썼어요');if(!r.ok)throw new Error(j.error||'사진을 보내지 못했어요');
-  return poll(j.id);
+  if(!r.ok){refreshMe();throw new Error(j.error||'사진을 보내지 못했어요')}
+  if(srv&&!srv.unlimited)srv.left_today=j.left_today;
+  try{return await poll(j.id)}finally{refreshMe()}
 }
 async function poll(id){
   for(let i=0;i<90;i++){await sleep(2000);
@@ -429,13 +447,14 @@ function open(uid){const m=dex.find(x=>x.uid===uid);if(!m)return;
   const canEvo=canEvoOf(m);const nextTxt=m.stage<(m.max_stage||1)?`다음 진화 Lv.${evoLv(m)}`:'최종 단계';
   sheet(`<div class="big"><img id="bigImg" class="${m.legend?'legendglow':''}" src="${img(m,'idle')}" alt="${esc(m.name)}"><div class="iris" id="iris"></div></div>
    <div class="mcard" style="margin-top:12px">${cardHtml(m)}<div class="xp"><i style="width:${m.exp/need(m.lv)*100}%"></i></div><small style="color:var(--mut)">다음 레벨까지 ${need(m.lv)-m.exp} · ${nextTxt}</small></div>
-   <div style="display:flex;gap:10px;margin-top:12px">${canEvo?`<button class="btn coral" style="flex:1" onclick="App.evolve('${m.uid}')">진화시키기</button>`:''}<button class="btn" style="flex:1" onclick="App.closeSheet();App.battle(App.byUid('${m.uid}'))">전투</button><button class="btn alt" style="flex:1" onclick="App.setRep('${m.uid}')">대표로</button></div>`);
+   <div style="display:flex;gap:10px;margin-top:12px">${canEvo?`<button class="btn coral" style="flex:1" onclick="App.evolve('${m.uid}')">진화시키기</button>`:''}<button class="btn" style="flex:1" onclick="App.closeSheet();App.battle(App.byUid('${m.uid}'))">전투</button><button class="btn alt" style="flex:1" onclick="App.setRep('${m.uid}')">대표로</button></div>
+   <div class="minor">${m.remote?`<button onclick="App.report('${m.uid}')">그림 신고</button>`:''}<button onclick="App.release('${m.uid}')">놓아주기</button></div>`);
   if(document.querySelector('.scr.on').id!=='dex')go('dex');
 }
 async function iris(to,ms){const el=$('iris');const from=to===0?75:0;const t0=performance.now();return new Promise(res=>{const f=t=>{const p=Math.min(1,(t-t0)/ms);const r=from+(to-from)*p;el.style.background=`radial-gradient(circle at 50% 50%,transparent ${r}%,#1B1F3B ${r+.5}%)`;p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
 async function evolve(uid){
   const m=dex.find(x=>x.uid===uid);if(!m||!canEvoOf(m))return;let next=null;
-  if(m.remote&&online){try{const r=await fetch(`${API}/api/monsters/${encodeURIComponent(m.id)}/evolve`,{method:'POST',headers:{'X-Device-Id':dev}});const j=await r.json();if(!r.ok)throw new Error(j.error);next=await poll(j.id)}catch(e){next=null}}
+  if(m.remote&&online){try{const r=await fetch(`${API}/api/monsters/${encodeURIComponent(m.id)}/evolve`,{method:'POST',headers:{'X-Device-Id':dev}});const j=await r.json();if(!r.ok)throw new Error(j.error||'진화하지 못했어요');toast('진화 모습을 만드는 중… 30초쯤 걸려요');next=await poll(j.id)}catch(e){toast(e.message||'진화하지 못했어요. 잠시 뒤 다시 해 주세요');return}}
   else if(SAMPLES[m.id]&&SAMPLES[m.id].next)next={...SAMPLES[SAMPLES[m.id].next],remote:false};
   if(!next){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">진화 그림 준비 중</h3><p style="color:var(--mut)">시험 모드에서는 클릭마우스만 진화 그림이 있어요. 서버에 연결되면 어떤 몬스터든 그 자리에서 진화 모습이 만들어집니다.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
   const bi=$('bigImg');for(let i=0;i<4;i++){bi.style.filter='brightness(0) invert(1)';await sleep(160-i*25);bi.style.filter='';await sleep(160-i*25)}
@@ -444,6 +463,111 @@ async function evolve(uid){
   bi.src=img(m,'idle');await iris(75,450);bi.src=img(m,'win');$('flash').classList.add('on');await sleep(100);$('flash').classList.remove('on');
   await sleep(900);drawDex();open(uid);
 }
+
+/* 신고 · 놓아주기 (AI 결과도 사용자 콘텐츠처럼 신고·삭제 가능해야 함) */
+function report(uid){const m=dex.find(x=>x.uid===uid);if(!m)return;
+  sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">그림 신고</h3><p style="color:var(--mut);margin:0 0 8px">이상한 그림이 나왔나요? 이유를 골라 주세요. 신고한 그림은 바로 숨기고, 운영자가 24시간 안에 확인해요.</p>
+   <div class="setl">${['불쾌하거나 무서운 그림','사람 얼굴이나 개인정보가 보여요','다른 작품이나 캐릭터를 베꼈어요','기타'].map(r=>`<button onclick="App.sendReport('${uid}',this.textContent)">${r}<span>›</span></button>`).join('')}</div>
+   <button class="btn alt" style="width:100%;margin-top:10px" onclick="App.closeSheet()">취소</button>`)}
+async function sendReport(uid,reason){const m=dex.find(x=>x.uid===uid);if(!m)return;
+  try{await fetch(API+'/api/report',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({id:m.id,reason})})}catch(e){}
+  dex=dex.filter(x=>x.uid!==uid);save('jjk_dex',dex);closeSheet();drawDex();toast('신고했어요. 그 몬스터는 도감에서 뺐어요')}
+function release(uid){const m=dex.find(x=>x.uid===uid);if(!m)return;
+  sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">${esc(m.name)}을(를) 놓아줄까요?</h3><p style="color:var(--mut)">도감에서 지워지고 되돌릴 수 없어요.</p>
+   <div style="display:flex;gap:10px"><button class="btn alt" style="flex:1" onclick="App.closeSheet()">취소</button><button class="btn coral" style="flex:1" onclick="App.doRelease('${uid}')">놓아주기</button></div>`)}
+function doRelease(uid){dex=dex.filter(x=>x.uid!==uid);save('jjk_dex',dex);if(load('jjk_rep',null)===uid)save('jjk_rep',dex[0]?dex[0].uid:null);closeSheet();drawDex();toast('몬스터를 놓아줬어요')}
+
+/* 설정 */
+const CONTACT='support@jjikmon.com';
+function settings(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px">설정</h3><div class="setl">
+  <button onclick="App.backup()">기록 옮기기 (복구 코드)<span>›</span></button>
+  <button onclick="App.odds()">확률 안내<span>›</span></button>
+  <button onclick="App.coupon()">쿠폰 코드 입력<span>›</span></button>
+  <button onclick="App.doc('privacy')">개인정보처리방침<span>›</span></button>
+  <button onclick="App.doc('terms')">이용약관<span>›</span></button>
+  <button onclick="location.href='mailto:'+App.CONTACT">문의하기<span>›</span></button>
+  <button class="red" onclick="App.wipe()">모든 기록 지우기<span>›</span></button></div>
+  <p style="color:var(--mut);font-size:13px;margin:10px 0 0">문의: ${CONTACT}</p>
+  <button class="btn" style="width:100%;margin-top:10px" onclick="App.closeSheet()">닫기</button>`)}
+function doc(k){const u=(k==='privacy'?'privacy':'terms')+(LANG==='en'?'_en':'')+'.html';
+  if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){location.href=u;return}
+  window.open(u,'_blank')||(location.href=u)}
+function coupon(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">쿠폰 코드 입력</h3>
+  <div style="display:flex;gap:8px"><input id="cpIn" autocomplete="off" placeholder="쿠폰 코드" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #EADFC8;padding:0 12px;font-size:16px;text-transform:uppercase"><button class="btn" onclick="App.useCoupon()">입력</button></div>
+  <p id="cpMsg" style="color:var(--c);font-weight:700;min-height:22px"></p>`)}
+async function useCoupon(){const code=($('cpIn').value||'').trim();if(!code)return;
+  if(!online){$('cpMsg').textContent='서버에 연결된 뒤에 쓸 수 있어요';return}
+  try{const r=await fetch(API+'/api/coupon',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({code})});const j=await r.json();
+    if(!r.ok){$('cpMsg').textContent=j.error||'쓸 수 없는 쿠폰이에요';return}
+    await refreshMe();closeSheet();toast('쿠폰을 적용했어요')}catch(e){$('cpMsg').textContent='쓸 수 없는 쿠폰이에요'}}
+function wipe(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">모든 기록을 지울까요?</h3><p style="color:var(--mut)">이 폰과 서버에 있는 도감, 몬스터 그림, 탐험 기록, 복구 코드를 모두 지워요. 되돌릴 수 없어요.</p>
+  <div style="display:flex;gap:10px"><button class="btn alt" style="flex:1" onclick="App.closeSheet()">취소</button><button class="btn coral" style="flex:1" onclick="App.doWipe()">모두 지우기</button></div>`)}
+async function doWipe(){
+  if(online){try{const r=await fetch(API+'/api/dex',{method:'DELETE',headers:{'X-Device-Id':dev}});if(!r.ok)throw 0}catch(e){toast('서버 기록을 지우지 못했어요. 인터넷 연결을 확인해 주세요');return}}
+  clearTimeout(syncT);try{Object.keys(localStorage).filter(k=>k.startsWith('jjk_')&&k!=='jjk_lang'&&k!=='jjk_snd').forEach(k=>localStorage.removeItem(k))}catch(e){}
+  location.reload()}
+
+/* 깨어나는 장면 영상 (세로 720×1280, 약 5초, 효과음 포함) */
+function loadImg(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+async function makeClip(m){
+  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];
+  const type=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));if(!type)throw new Error('이 기기에서는 영상 저장을 지원하지 않아요');
+  const W=720,H=1280,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const [bg,ph,mon,logo]=await Promise.all([loadImg('bg/awaken.webp'),loadImg(m.photo),loadImg(img(m,'idle')),loadImg(LANG==='en'?'logo_en.webp':'logo.webp')]);
+  if(!mon)throw new Error('몬스터 그림을 불러오지 못했어요');
+  try{await document.fonts.load('64px "Black Han Sans"')}catch(e){}
+  const stream=c.captureStream(30);let ad=null;
+  if(SND.on&&ac()){ad=SND.ctx.createMediaStreamDestination();SND.master.connect(ad);ad.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
+  const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4e6}),chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const stopped=new Promise(r=>rec.onstop=r);
+  const gold=!!m.legend,T=5200,FL=2300,fired={};const once=(k,f)=>{if(!fired[k]){fired[k]=1;f()}};
+  const t1=s=>s, name=tr(m.name), sub=LANG==='en'?`Was a ${String(tr(m.object)).toLowerCase()}`:`원래는 ${m.object}`;
+  const frame=t=>{
+    x.fillStyle='#1B1F3B';x.fillRect(0,0,W,H);
+    if(bg){const s=Math.max(W/bg.width,H/bg.height);x.drawImage(bg,(W-bg.width*s)/2,(H-bg.height*s)/2,bg.width*s,bg.height*s)}
+    x.fillStyle='rgba(27,31,59,.45)';x.fillRect(0,0,W,H);
+    if(logo){const lw=320,lh=logo.height*lw/logo.width;x.drawImage(logo,(W-lw)/2,70,lw,lh)}
+    if(t<FL){
+      once('s1',()=>sfx('scan'));if(t>1100)once('s2',()=>sfx('scan'));
+      const sh=t>1500?(Math.random()-.5)*14:0,B=480,X=(W-B)/2+sh,Y=360+sh*.5;
+      x.save();rr(x,X,Y,B,B,34);x.clip();x.fillStyle='#000';x.fillRect(X,Y,B,B);
+      if(ph){const s=Math.max(B/ph.width,B/ph.height);x.drawImage(ph,X+(B-ph.width*s)/2,Y+(B-ph.height*s)/2,ph.width*s,ph.height*s)}
+      const sy=Y-90+((t%1400)/1400)*(B+90),g=x.createLinearGradient(0,sy,0,sy+90);g.addColorStop(0,'rgba(62,197,240,0)');g.addColorStop(.5,'rgba(62,197,240,.6)');g.addColorStop(1,'rgba(62,197,240,0)');x.fillStyle=g;x.fillRect(X,sy,B,90);x.restore();
+      x.fillStyle='#FFC83D';for(const [cx,cy,dx,dy] of [[X+18,Y+18,1,1],[X+B-18,Y+18,-1,1],[X+18,Y+B-18,1,-1],[X+B-18,Y+B-18,-1,-1]]){x.fillRect(cx,cy-(dy<0?6:0),50*dx,6*1);x.fillRect(cx-(dx<0?6:0),cy,6,50*dy)}
+      x.font='700 40px "Noto Sans KR",sans-serif';x.textAlign='center';x.fillStyle='#fff';
+      x.fillText(tr(t<1500?'물건을 살펴보는 중…':(gold?'…뭔가 심상치 않다!':'깨어난다!')),W/2,930);
+    }else{
+      once('aw',()=>sfx(gold?'legend':'awaken'));
+      const u=t-FL,rot=u/1000*(gold?1.2:.5);
+      x.save();x.translate(W/2,640);x.rotate(rot);const rg=x.createRadialGradient(0,0,60,0,0,460);rg.addColorStop(0,gold?'rgba(255,215,80,.9)':'rgba(255,200,61,.55)');rg.addColorStop(1,'rgba(255,200,61,0)');x.fillStyle=rg;
+      for(let i=0;i<18;i++){x.beginPath();x.moveTo(0,0);x.arc(0,0,520,i*Math.PI/9,i*Math.PI/9+Math.PI/18);x.closePath();x.fill()}x.restore();
+      const p=Math.min(1,u/650),e=p<1?1+2.2*Math.pow(p-1,3)+1.2*Math.pow(p-1,2):1,mh=600*e,mw=mon.width*mh/mon.height;
+      x.save();if(gold){x.shadowColor='#FFD84D';x.shadowBlur=40}x.drawImage(mon,(W-mw)/2,940-mh+(1-p)*80,mw,mh);x.restore();
+      const a=Math.min(1,Math.max(0,(u-500)/400));x.globalAlpha=a;x.textAlign='center';
+      x.font='86px "Black Han Sans",sans-serif';x.lineWidth=10;x.strokeStyle='#1B1F3B';x.strokeText(name,W/2,1060);x.fillStyle=gold?'#FFD84D':'#fff';x.fillText(name,W/2,1060);
+      x.font='700 38px "Noto Sans KR",sans-serif';x.fillStyle='#fff';x.fillText(sub,W/2,1120);x.globalAlpha=1;
+      if(u<350){x.fillStyle=gold?`rgba(255,227,122,${1-u/350})`:`rgba(255,255,255,${1-u/350})`;x.fillRect(0,0,W,H)}
+    }
+    x.font='700 30px "Noto Sans KR",sans-serif';x.textAlign='center';x.fillStyle='rgba(255,255,255,.85)';x.fillText(LANG==='en'?'#Monstuff  Snap anything. Wake a monster.':'#찍몬  물건을 찍으면 몬스터가 깨어나요',W/2,1225);
+  };
+  frame(0);rec.start(100);const t0=performance.now();
+  await new Promise(res=>{const f=()=>{const t=performance.now()-t0;frame(t);t<T?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+  rec.stop();await stopped;if(ad){try{SND.master.disconnect(ad)}catch(e){}}
+  return new Blob(chunks,{type:type.split(';')[0]});
+}
+function b64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)})}
+let clipBusy=false;
+async function shareClip(){const m=App.last;if(!m||clipBusy)return;clipBusy=true;const b=$('clipBtn');const old=b.textContent;b.textContent=tr('영상 만드는 중…');b.disabled=true;
+  try{const blob=await makeClip(m);const ext=blob.type.includes('mp4')?'mp4':'webm';const name=`jjikmon_${Date.now()}.${ext}`;
+    const title=LANG==='en'?'My Monstuff monster':'찍몬에서 깨어난 몬스터';
+    const P=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins;
+    if(P&&P.Filesystem&&P.Share){const w=await P.Filesystem.writeFile({path:name,data:await b64(blob),directory:'CACHE'});await P.Share.share({title,files:[w.uri]});return}
+    const file=new File([blob],name,{type:blob.type});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title})}catch(e){}return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('영상을 저장했어요')}
+  catch(e){toast(e.message||'영상을 만들지 못했어요')}
+  finally{clipBusy=false;b.textContent=old;b.disabled=false}}
 
 /* 원래 뭐였게? 퀴즈 */
 let Q=null;
@@ -545,9 +669,19 @@ const EN={
 "3분 딥클린 버스트!":"3-Minute Deep Clean Burst!","분노의 양치질":"Furious Brushing","치약 거품탄":"Toothpaste Foam Shot","미세모 찌르기":"Bristle Jab","초광속 무한타자!":"Hyperspeed Typing!","스페이스바돌격":"Spacebar Charge","엔터키쾅":"Enter Key Slam","키캡연타":"Keycap Combo","강제전원오프!":"Forced Power Off!","버튼난타":"Button Mash","음소거어택":"Mute Attack","적외선광선":"Infrared Ray",
 "현관 봉쇄!":"Entrance Lockdown!","신발 던지기":"Shoe Toss","문짝 쾅":"Door Slam","깔창 회오리":"Insole Twister","무한 재방송 광선!":"Endless Rerun Ray!","화면 번쩍":"Screen Flash","채널 돌리기":"Channel Flip","리모컨 빔":"Remote Beam","절대영도 냉기폭풍!":"Absolute Zero Blizzard!","냉동 펀치":"Freezer Punch","문 쾅 닫기":"Door Shut","얼음 큐브탄":"Ice Cube Shot",
 "초강력 물내림!":"Mega Flush!","물살 대포":"Water Cannon","뚜껑 쾅":"Lid Slam","거품 회오리":"Bubble Twister","초고속 탈수 토네이도!":"Spin Cycle Tornado!","탈수 회전":"Spin Cycle","거품 폭탄":"Suds Bomb","빨래 채찍":"Laundry Whip","옷장 속 차원문!":"Wardrobe Portal!","옷걸이 베기":"Hanger Slash","문짝 박치기":"Door Bash","양말 폭격":"Sock Bombard",
+"설정":"Settings","기록 옮기기 (복구 코드)":"Move my data (recovery code)","쿠폰 코드 입력":"Enter a coupon","개인정보처리방침":"Privacy Policy","이용약관":"Terms of Use","문의하기":"Contact us","모든 기록 지우기":"Delete all my data","입력":"Apply","쿠폰 코드":"Coupon code","쿠폰을 적용했어요":"Coupon applied","쓸 수 없는 쿠폰이에요":"That coupon can't be used","서버에 연결된 뒤에 쓸 수 있어요":"Available once connected to the server",
+"모든 기록을 지울까요?":"Delete all your data?","이 폰과 서버에 있는 도감, 몬스터 그림, 탐험 기록, 복구 코드를 모두 지워요. 되돌릴 수 없어요.":"This deletes your dex, monster images, quest progress and recovery code on this phone and on our server. This can't be undone.","모두 지우기":"Delete all","취소":"Cancel","서버 기록을 지우지 못했어요. 인터넷 연결을 확인해 주세요":"Couldn't delete server data. Check your connection.",
+"사진을 보내기 전에 알려 드려요":"Before we send your photo","Google Gemini 모델: 사진 속 물건 알아보기":"Google Gemini model: recognizes the object","Krea 모델: 몬스터 그림 그리기·배경 지우기":"Krea model: draws the monster and removes the background",
+"사진은 몬스터를 만든 뒤 바로 지우고, 광고나 AI 학습 등 다른 목적에 쓰지 않아요. 사람 얼굴이 나오지 않게 물건만 찍어 주세요.":"Your photo is deleted right after the monster is made and is never used for ads, AI training or anything else. Please snap objects only, without people's faces.","개인정보처리방침 보기":"Read the Privacy Policy","동의하고 찍기":"Agree and snap",
+"그림 신고":"Report image","놓아주기":"Release","이상한 그림이 나왔나요? 이유를 골라 주세요. 신고한 그림은 바로 숨기고, 운영자가 24시간 안에 확인해요.":"Got a weird image? Pick a reason. Reported images are hidden right away and reviewed within 24 hours.","불쾌하거나 무서운 그림":"Offensive or scary","사람 얼굴이나 개인정보가 보여요":"Shows a face or personal info","다른 작품이나 캐릭터를 베꼈어요":"Copies another work or character",
+"신고했어요. 그 몬스터는 도감에서 뺐어요":"Reported. That monster was removed from your dex.","도감에서 지워지고 되돌릴 수 없어요.":"It will be removed from your dex. This can't be undone.","몬스터를 놓아줬어요":"Monster released",
+"깨어나는 영상 저장·공유":"Save & share the wake-up video","영상 만드는 중…":"Making video…","영상을 저장했어요":"Video saved","영상을 만들지 못했어요":"Couldn't make the video","이 기기에서는 영상 저장을 지원하지 않아요":"Video saving isn't supported on this device","몬스터 그림을 불러오지 못했어요":"Couldn't load the monster image",
+"내일 다시 3마리를 무료로 깨울 수 있어요. 그동안 탐험과 퀴즈로 몬스터를 키워 보세요.":"You can wake 3 more for free tomorrow. Meanwhile, level up with Home Quest and the quiz.","무제한 (심사용)":"Unlimited (review)",
+"오늘 몬스터가 너무 많이 깨어나서 잠시 쉬는 중이에요. 내일 다시 와 주세요":"So many monsters woke up today that we're taking a break. Come back tomorrow!","오늘은 진화를 충분히 했어요. 내일 다시 해 주세요":"That's enough evolving for today. Try again tomorrow.","진화 모습을 만드는 중… 30초쯤 걸려요":"Making the evolved form… about 30 seconds","진화하지 못했어요. 잠시 뒤 다시 해 주세요":"Couldn't evolve. Please try again soon.","진화하지 못했어요":"Couldn't evolve",
+"물건을 찍으면 몬스터가 깨어나요":"Snap anything. Wake a monster.",
 "컵":"Cup","책":"Book","오늘 무료":"Free today","숟가락":"Spoon","베개":"Pillow","시계":"Clock","가위":"Scissors","우산":"Umbrella","신발":"Shoes","휴대폰":"Phone","열쇠":"Keys","안경":"Glasses","냄비":"Pot","드라이기":"Hair dryer","선풍기":"Fan","연필":"Pencil","몬스터":"Monster","수수께끼 몬스터":"Mystery Monster"};
 const EN_RULES=[
- [/^오늘 무료\s*(\d+)\/(\d+)$/,'Free today $1/$2'],[/^연속 (\d+)$/,'Streak $1'],[/^최고 (\d+)$/,'Best $1'],[/^(\d+)마리$/,'$1'],
+ [/^오늘 무료\s*(\d+)\/(\d+)$/,'Free today $1/$2'],[/^(.+)을\(를\) 놓아줄까요\?$/,(m,a)=>`Release ${tr(a)}?`],[/^문의: (.+)$/,'Contact: $1'],[/^찍은 물건 사진은 몬스터를 만들기 위해 찍몬 서버를 거쳐 AI 서비스$/,'To make your monster, your object photo goes through our server to the AI service'],[/^\(미국\)로 보내져요\.$/,' (USA).'],[/^연속 (\d+)$/,'Streak $1'],[/^최고 (\d+)$/,'Best $1'],[/^(\d+)마리$/,'$1'],
  [/^(.+) 물건 찍기 \(오늘의 방\)$/,(m,a)=>`Snap something from the ${tr(a).toLowerCase()} (room of the day)`],
  [/^(\d+)\/(\d+) · 대표 몬스터 경험치 \+(\d+)$/,'$1/$2 · Leader XP +$3'],[/^오늘의 전설 물건:\s*$/,'Legend object today: '],
  [/^(.+) 경험치 \+(\d+)(.*)$/,(m,a,b,c)=>`${tr(a)} XP +${b}${c.replace(' · ',' · ')}`],[/^경험치 \+(\d+)/,'XP +$1'],[/^ · $/,' · '],[/^레벨 업! Lv\.(\d+)$/,'Level up! Lv.$1'],
@@ -578,8 +712,8 @@ function applyLang(){document.documentElement.lang=LANG;document.title=LANG==='e
   if(LANG==='en'){dex.forEach(addNames);trTree(document.body);trObs.observe(document.body,{subtree:true,childList:true,characterData:true})}}
 function toggleLang(){LANG=LANG==='ko'?'en':'ko';save('jjk_lang',LANG);location.reload()}
 
-window.App={toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,quizNext,answer,share,byUid:u=>dex.find(x=>x.uid===u),refill(){save('jjk_free',{d:today(),n:0});closeSheet();drawFree()},last:null};
-drawFree();drawMis();drawSnd();applyLang();const ready=check().then(pullIfEmpty);
+window.App={CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,quizNext,answer,share,byUid:u=>dex.find(x=>x.uid===u),refill(){save('jjk_free',{d:today(),n:0});closeSheet();drawFree()},last:null};
+drawFree();drawMis();drawSnd();applyLang();const ready=check().then(()=>Promise.all([pullIfEmpty(),refreshMe()]));
 }
 </script>
 </body>
