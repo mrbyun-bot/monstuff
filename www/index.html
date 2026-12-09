@@ -477,7 +477,7 @@ function release(uid){const m=dex.find(x=>x.uid===uid);if(!m)return;
 function doRelease(uid){dex=dex.filter(x=>x.uid!==uid);save('jjk_dex',dex);if(load('jjk_rep',null)===uid)save('jjk_rep',dex[0]?dex[0].uid:null);closeSheet();drawDex();toast('몬스터를 놓아줬어요')}
 
 /* 설정 */
-const CONTACT='support@jjikmon.com';
+const CONTACT='mrbyun11@gmail.com';
 function settings(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px">설정</h3><div class="setl">
   <button onclick="App.backup()">기록 옮기기 (복구 코드)<span>›</span></button>
   <button onclick="App.odds()">확률 안내<span>›</span></button>

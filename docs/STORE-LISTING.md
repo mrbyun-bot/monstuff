@@ -89,5 +89,5 @@ Your photos are deleted right after your monster is made. Please snap objects, n
 - 카테고리: 게임 → 캐주얼 (보조: 롤플레잉)
 - 연령 등급: 만 9세 이상 예상(만화풍 가벼운 폭력, AI 생성 콘텐츠). 설문에서 사용자 간 소통 없음, 광고 없음
 - 개인정보처리방침 URL: `https://<서버 주소>/privacy.html` (영어 `privacy_en.html`)
-- 지원 URL: 같은 서버의 `terms.html` 또는 문의 이메일
-- 저작권: © 2026 <운영자 이름>
+- 지원 URL: 같은 서버의 `terms.html` 또는 mrbyun11@gmail.com
+- 저작권: © 2026 Mr.Byun
