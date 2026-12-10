@@ -56,11 +56,16 @@ def start_login():
     if pid == 0:
         os.chdir(HOME)
         os.execvpe("claude", ["claude", "auth", "login"], ENV)
+    try:  # 줄바꿈 없이 주소가 한 줄로 나오도록 터미널 폭을 넓힌다
+        import fcntl, struct, termios
+        fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 50, 1000, 0, 0))
+    except Exception:
+        pass
     login.update(pid=pid, fd=fd, t=time.time())
     out = read_more(fd, 12)
     clean = re.sub(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)", "", out)      # 링크 표시(OSC) 제거
     clean = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", clean).replace("\r", "")
-    m = re.search(r"https://claude\.(?:com|ai)/cai/oauth/authorize\?[A-Za-z0-9%&=_.+~:/-]+", clean.replace("\n", ""))
+    m = re.search(r"https://claude\.(?:com|ai)/cai/oauth/authorize\?[A-Za-z0-9%&=_.+~:/-]+", clean)
     login["out"] = clean
     login["url"] = m.group(0) if m else None
     return login["url"], clean[-400:]
