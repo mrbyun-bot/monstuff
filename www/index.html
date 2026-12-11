@@ -10,57 +10,59 @@
 /* VOICE: 장난스럽고 통통한 모바일 게임. IDEA: 카메라 뷰파인더로 들여다본 우리집.
    PICTURE: 몬스터 그림이 화면 주인공. COLOUR: 노랑 #FFC83D, 남색 #1B1F3B, 코랄 #FF6B5B, 크림 바탕, 전설은 금색.
    TYPE: Black Han Sans 제목, Noto Sans KR 본문. LAYOUT: 폰 한 화면, 아래 탭 5개. */
-:root{color-scheme:light;--bg:#FFF6E3;--ink:#1B1F3B;--y:#FFC83D;--c:#FF6B5B;--sky:#3EC5F0;--mut:#5B6080;--gold:#F5B700}
+:root{color-scheme:light;--bg:#EEF1F6;--ink:#1B1F3B;--y:#FFC83D;--c:#FF6B5B;--sky:#3EC5F0;--mut:#5B6080;--gold:#F5B700}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#2a2f55;color:var(--ink);font:16px/1.5 'Noto Sans KR',-apple-system,'Apple SD Gothic Neo',Roboto,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans KR',-apple-system,'Apple SD Gothic Neo',Roboto,sans-serif;overflow-x:clip}
 .ttl{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;letter-spacing:.5px}
 button{font:inherit;cursor:pointer;border:0;color:inherit}
 button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .btn{min-height:50px;padding:0 12px;white-space:nowrap;border-radius:16px;background:var(--y);color:var(--ink);font-weight:900;font-size:16px;box-shadow:0 5px 0 #C9921A;transition:transform .08s}
-.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #C9921A}.btn.alt{background:#fff;box-shadow:0 5px 0 #D8CDB6}.btn.coral{background:var(--c);color:#fff;box-shadow:0 5px 0 #C9443A}.btn[disabled]{opacity:.45;pointer-events:none}
-.card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 4px 0 #EADFC8}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #C9921A}.btn.alt{background:#fff;box-shadow:0 5px 0 #C3CCDC}.btn.coral{background:var(--c);color:#fff;box-shadow:0 5px 0 #C9443A}.btn[disabled]{opacity:.45;pointer-events:none}
+.card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 4px 0 #D5DCE8}
 .tag{display:inline-block;font-size:11px;font-weight:900;border-radius:8px;padding:2px 7px;background:#E9E4FF;color:#3C2F8F}.tag.l3{background:#DDF6E6;color:#16693A}.tag.l2{background:#E2F1FF;color:#1D5A93}.tag.l1{background:#EEE;color:#555}.tag.lg{background:linear-gradient(90deg,#FFE37A,#F5B700);color:#5A3B00}
+@media(min-width:520px){body{background:#2a2f55}#app,nav{max-width:440px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-#app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;display:flex;flex-direction:column;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+#app{margin:0 auto;min-height:100vh;background:var(--bg);position:relative;display:flex;flex-direction:column;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .scr{display:none;flex-direction:column;flex:1;padding:calc(14px + env(safe-area-inset-top)) 16px 18px;gap:12px}.scr.on{display:flex}
-.demo{margin:0 96px 0 0;padding:8px 12px;border-radius:12px;background:#FFE6A8;font-size:13px;color:#5a4300}
+.demo{word-break:keep-all;margin:0;padding:8px 12px;border-radius:12px;background:#DCE9F7;font-size:13px;color:var(--ink)}
 .h2{margin:4px 0 0;font-size:30px;line-height:1.1}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--ink);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;display:grid;grid-template-columns:repeat(5,1fr);background:var(--ink);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
 nav button{background:none;color:#9AA0C8;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;min-height:50px;justify-content:center;border-radius:14px}
-nav button.on{color:var(--y)}nav .shot{background:var(--y);color:var(--ink);margin:-26px auto 0;width:68px;height:68px;border-radius:50%;box-shadow:0 0 0 6px var(--ink)}nav svg{width:24px;height:24px}
+nav button.on{color:var(--y)}nav svg{width:24px;height:24px}
 </style>
 <div id="app">
 
 <!-- 홈 -->
 <style>
-#home{align-items:stretch;text-align:center;background:linear-gradient(rgba(255,246,227,.15) 0,rgba(255,246,227,.55) 120px,var(--bg) 300px) top/100% 100% no-repeat,url(bg/home.webp) top center/100% auto no-repeat,var(--bg)}
-#home{position:relative}.sndb{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 #EADFC8;z-index:2}.sndb svg{width:22px;height:22px}
-#home .logo{width:min(290px,76%);margin:6px auto 0;filter:drop-shadow(0 8px 14px rgba(27,31,59,.18));animation:bob 3s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-6px)}}
-.peek{display:flex;justify-content:center;height:126px;align-items:flex-end}.peek img{height:100px;margin:0 -8px;filter:drop-shadow(0 6px 4px rgba(0,0,0,.18))}.peek img:nth-child(2){height:126px;z-index:1}
-.row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
-.free{display:inline-flex;gap:6px;align-items:center;padding:6px 14px;border-radius:999px;background:#fff;font-weight:700;font-size:14px}.free i{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block}.free i.used{background:#E3D9C4}
-.link{background:none;font-size:14px;font-weight:700;color:var(--mut);text-decoration:underline;min-height:44px}
-.mis{text-align:left}.mis h3{margin:0 0 6px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
-.mi{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #F0E8D6}.mi:first-of-type{border-top:0}
-.mi .ck{width:26px;height:26px;border-radius:50%;border:3px solid #E3D9C4;flex:none;display:grid;place-items:center}.mi.done .ck{background:#36C26B;border-color:#36C26B}
+#home{align-items:stretch;gap:14px;padding-left:20px;padding-right:20px;background:var(--bg)}
+#home .logo{width:150px;margin:2px 0 0;align-self:flex-start}
+#home .hd{margin:0;font-size:25px;line-height:1.25;color:var(--ink);word-break:keep-all;text-wrap:balance}
+.peek{display:flex;justify-content:center;align-items:flex-end;height:176px;padding:0 8px;border-radius:28px 28px 14px 14px;background:linear-gradient(#E2E8F2,#D3DBE8);overflow:hidden}.peek img{height:128px;margin:0 -6px 0;filter:drop-shadow(0 6px 5px rgba(27,31,59,.25))}.peek img:nth-child(2){height:158px;z-index:1}
+@media(max-height:760px){.peek{height:140px}.peek img{height:100px}.peek img:nth-child(2){height:126px}#home .logo{width:120px}}
+.btn.cta{width:100%;min-height:62px;font-size:19px;white-space:normal;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:18px}.btn.cta svg{width:26px;height:26px;flex:none}
+.tools{display:flex;gap:8px;align-items:center}.tools .grow{flex:1}
+.free{white-space:nowrap;display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:#fff;font-weight:700;font-size:14px;}.free i{width:11px;height:11px;border-radius:50%;background:var(--sky);display:inline-block}.free i.used{background:#CBD3E1}
+.ib{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 #C3CCDC;color:var(--ink)}.ib svg{width:22px;height:22px}.ib.txt{width:auto;padding:0 14px;border-radius:22px;font-weight:800;font-size:14px}
+.mis{text-align:left;padding-top:4px}.mis h3{margin:0;font-size:21px}.mis .leg{margin:2px 0 4px;font-size:13px;color:var(--mut);font-weight:700}.mi .pg{font-weight:800;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}.mi.done .pg{color:#2FA866}
+.mi{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #D5DCE8}.mi:first-of-type{border-top:0}
+.mi .ck{width:26px;height:26px;border-radius:50%;border:3px solid #CBD3E1;flex:none;display:grid;place-items:center}.mi.done .ck{background:#36C26B;border-color:#36C26B}
 .mi .ck svg{width:14px;height:14px;color:#fff}.mi p{margin:0;flex:1;font-size:15px;font-weight:700}.mi small{color:var(--mut);font-weight:700}
 .mi button{min-height:40px;font-size:14px;padding:0 12px;box-shadow:0 3px 0 #C9921A}
-.setl{display:flex;flex-direction:column;gap:0}.setl button{display:flex;justify-content:space-between;align-items:center;min-height:52px;border:0;border-top:1px solid #F0E8D6;background:none;font:inherit;font-weight:700;font-size:16px;color:var(--ink);padding:0 4px;text-align:left}.setl button:first-child{border-top:0}.setl button.red{color:#C4382B}
+.setl{display:flex;flex-direction:column;gap:0}.setl button{display:flex;justify-content:space-between;align-items:center;min-height:52px;border:0;border-top:1px solid #DFE5EF;background:none;font:inherit;font-weight:700;font-size:16px;color:var(--ink);padding:0 4px;text-align:left}.setl button:first-child{border-top:0}.setl button.red{color:#C4382B}
 .aiul{margin:8px 0 10px;padding-left:18px;color:var(--ink)}.aiul li{margin:4px 0}.minor{display:flex;justify-content:center;gap:18px;margin-top:10px}.minor button{background:none;border:0;color:var(--mut);font:inherit;font-weight:700;font-size:14px;min-height:40px;text-decoration:underline}
 </style>
 <section id="home" class="scr on">
-  <button id="sndBtn" class="sndb" onclick="App.toggleSnd()"></button><button id="langBtn" class="sndb" style="right:64px;font-weight:900;font-size:14px" onclick="App.toggleLang()" aria-label="Language">EN</button>
   <div class="demo" id="demoNote" hidden></div>
   <img class="logo" src="logo.webp" alt="찍몬">
+  <h1 class="ttl hd">집 안 물건을 찍으면 몬스터가 깨어나요</h1>
   <div class="peek" aria-hidden="true"><img src="m/toothbrush/idle.webp" alt=""><img src="m/mouse/idle.webp" alt=""><img src="m/remote/idle.webp" alt="" style="transform:scaleX(-1)"></div>
-  <button class="btn coral" style="font-size:19px" onclick="App.shoot()">사진 찍어서 몬스터 깨우기</button>
-  <div class="row"><div class="free" id="freeBox"></div><button class="link" onclick="App.odds()">확률 안내</button><button class="link" onclick="App.settings()">설정</button></div>
-  <div class="card mis" id="misBox"></div>
+  <button class="btn cta" onclick="App.shoot()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.8"/></svg>사진 찍어서 몬스터 깨우기</button>
+  <div class="tools"><div class="free" id="freeBox"></div><span class="grow"></span><button id="sndBtn" class="ib" onclick="App.toggleSnd()"></button><button class="ib" onclick="App.settings()" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button></div>
+  <div class="mis" id="misBox"></div>
 </section>
 
 <!-- 깨어나는 장면 -->
@@ -163,15 +165,15 @@ nav button.on{color:var(--y)}nav .shot{background:var(--y);color:var(--ink);marg
 <!-- 도감 -->
 <style>
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.cardm{background:#fff;border-radius:18px;padding:10px;text-align:left;position:relative;box-shadow:0 4px 0 #EADFC8;min-height:200px}.cardm.lg{background:linear-gradient(160deg,#FFF6CC,#FFE08A);box-shadow:0 4px 0 #D9A400}
+.cardm{background:#fff;border-radius:18px;padding:10px;text-align:left;position:relative;box-shadow:0 4px 0 #D5DCE8;min-height:200px}.cardm.lg{background:linear-gradient(160deg,#FFF6CC,#FFE08A);box-shadow:0 4px 0 #D9A400}
 .cardm img.m{width:100%;height:124px;object-fit:contain}.cardm img.p{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:10px;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.2)}
 .cardm b{display:block;font-size:15px}.cardm small{color:var(--mut);font-weight:700}.cardm .evo{position:absolute;top:8px;left:8px;background:var(--c);color:#fff;font-size:11px;font-weight:900;border-radius:8px;padding:2px 7px}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
 .sheet{position:fixed;inset:0;background:rgba(10,12,30,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}.sheet.on{display:flex}
 .sheet>div{width:100%;max-width:440px;background:var(--bg);border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .big{position:relative;height:230px;display:grid;place-items:center;background:radial-gradient(circle,#FFE7A6,transparent 70%);border-radius:20px}.big img{height:210px;transition:filter .2s}.iris{position:absolute;inset:0;pointer-events:none;border-radius:20px}
-.odds{width:100%;border-collapse:collapse;margin:8px 0}.odds td{padding:8px 4px;border-bottom:1px solid #EADFC8}.odds td:last-child{text-align:right;font-weight:900;white-space:nowrap}
-.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pick button{background:#fff;border-radius:14px;padding:6px;box-shadow:0 3px 0 #EADFC8;min-height:44px}.pick img{width:100%;height:70px;object-fit:contain}.pick small{display:block;font-weight:700;font-size:12px}
+.odds{width:100%;border-collapse:collapse;margin:8px 0}.odds td{padding:8px 4px;border-bottom:1px solid #D5DCE8}.odds td:last-child{text-align:right;font-weight:900;white-space:nowrap}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pick button{background:#fff;border-radius:14px;padding:6px;box-shadow:0 3px 0 #D5DCE8;min-height:44px}.pick img{width:100%;height:70px;object-fit:contain}.pick small{display:block;font-weight:700;font-size:12px}
 </style>
 <section id="dex" class="scr">
   <h2 class="ttl h2">내 도감 <span id="dexN" style="color:var(--c)"></span></h2>
@@ -183,7 +185,7 @@ nav button.on{color:var(--y)}nav .shot{background:var(--y);color:var(--ink);marg
 #quiz{align-items:stretch;text-align:center}
 .qimg{position:relative;height:250px;display:grid;place-items:center;background:radial-gradient(circle,#FFE7A6,transparent 70%)}.qimg img{height:230px}
 .qimg .ph{position:absolute;right:6px;bottom:6px;width:110px;height:110px;border-radius:16px;object-fit:cover;border:4px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25);animation:pop .5s both}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choices button{min-height:56px;border-radius:16px;background:#fff;font-weight:900;font-size:17px;box-shadow:0 4px 0 #EADFC8}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choices button{min-height:56px;border-radius:16px;background:#fff;font-weight:900;font-size:17px;box-shadow:0 4px 0 #D5DCE8}
 .choices button.ok{background:#36C26B;color:#fff;box-shadow:0 4px 0 #22894A}.choices button.no{background:#FF6B5B;color:#fff;box-shadow:0 4px 0 #C9443A}
 .score{display:flex;justify-content:center;gap:16px;font-weight:900}.score span{background:#fff;border-radius:999px;padding:4px 14px}
 </style>
@@ -197,8 +199,8 @@ nav button.on{color:var(--y)}nav .shot{background:var(--y);color:var(--ink);marg
 
 <nav aria-label="메뉴">
   <button id="nav-home" class="on" onclick="App.go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
-  <button id="nav-explore" onclick="App.go('explore')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/><path d="M12 10v.01"/></svg>탐험</button>
-  <button class="shot" onclick="App.shoot()" aria-label="사진 찍기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.8"/></svg></button>
+  <button id="nav-explore" onclick="App.go('explore')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>탐험</button>
+  <button class="shot" onclick="App.shoot()" aria-label="사진 찍기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.8"/></svg>찍기</button>
   <button id="nav-dex" onclick="App.go('dex')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>도감</button>
   <button id="nav-quiz" onclick="App.go('quiz')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17v.01"/></svg>퀴즈</button>
 </nav>
@@ -268,8 +270,8 @@ function missionList(){const m=mis(),r=ROOM_OF_DAY();return [
   {k:'win',t:'전투에서 2번 이기기',goal:2,v:m.win,xp:30},
   {k:'explore',t:'탐험 스테이지 1개 깨기',goal:1,v:m.explore,xp:30}]}
 function drawMis(){const m=mis();const L=missionList();
-  $('misBox').innerHTML=`<h3 class="ttl">오늘의 미션 <small style="font-family:'Noto Sans KR';font-size:13px;color:var(--mut)">오늘의 전설 물건: <b style="color:#B07A00">${esc(legendToday())}</b></small></h3>`+
-  L.map(x=>{const done=x.v>=x.goal,got=m.got.includes(x.k);return `<div class="mi ${done?'done':''}"><span class="ck">${done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</span><p>${esc(x.t)}<br><small>${Math.min(x.v,x.goal)}/${x.goal} · 대표 몬스터 경험치 +${x.xp}</small></p>${done&&!got?`<button class="btn" onclick="App.claim('${x.k}')">받기</button>`:got?'<small>받음</small>':''}</div>`}).join('')}
+  $('misBox').innerHTML=`<h3 class="ttl">오늘의 미션</h3><div class="leg">오늘의 전설 물건: <b style="color:#8A6200">${esc(legendToday())}</b></div>`+
+  L.map(x=>{const done=x.v>=x.goal,got=m.got.includes(x.k);return `<div class="mi ${done?'done':''}"><span class="ck">${done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</span><p>${esc(x.t)}<br><small>대표 몬스터 경험치 +${x.xp}</small></p><span class="pg">${Math.min(x.v,x.goal)}/${x.goal}</span>${done&&!got?`<button class="btn" onclick="App.claim('${x.k}')">받기</button>`:got?'<small>받음</small>':''}</div>`}).join('')}
 function claim(k){const m=mis();if(m.got.includes(k))return;const x=missionList().find(y=>y.k===k);if(!x||x.v<x.goal)return;
   const r=repMon();if(!r){sheet(`<p>먼저 몬스터를 깨워 주세요.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
   m.got.push(k);save('jjk_mis',m);sfx('claim');const up=giveXp(r,x.xp);drawMis();toast(`${r.name} 경험치 +${x.xp}${up?` · Lv.${r.lv}!`:''}`)}
@@ -483,6 +485,7 @@ const CONTACT='mrbyun11@gmail.com';
 function settings(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px">설정</h3><div class="setl">
   <button onclick="App.backup()">기록 옮기기 (복구 코드)<span>›</span></button>
   <button onclick="App.odds()">확률 안내<span>›</span></button>
+  <button onclick="App.toggleLang()">언어 (Language)<span>›</span></button>
   <button onclick="App.coupon()">쿠폰 코드 입력<span>›</span></button>
   <button onclick="App.doc('privacy')">개인정보처리방침<span>›</span></button>
   <button onclick="App.doc('terms')">이용약관<span>›</span></button>
@@ -494,7 +497,7 @@ function doc(k){const u=(k==='privacy'?'privacy':'terms')+(LANG==='en'?'_en':'')
   if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){location.href=u;return}
   window.open(u,'_blank')||(location.href=u)}
 function coupon(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">쿠폰 코드 입력</h3>
-  <div style="display:flex;gap:8px"><input id="cpIn" autocomplete="off" placeholder="쿠폰 코드" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #EADFC8;padding:0 12px;font-size:16px;text-transform:uppercase"><button class="btn" onclick="App.useCoupon()">입력</button></div>
+  <div style="display:flex;gap:8px"><input id="cpIn" autocomplete="off" placeholder="쿠폰 코드" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #D5DCE8;padding:0 12px;font-size:16px;text-transform:uppercase"><button class="btn" onclick="App.useCoupon()">입력</button></div>
   <p id="cpMsg" style="color:var(--c);font-weight:700;min-height:22px"></p>`)}
 async function useCoupon(){const code=($('cpIn').value||'').trim();if(!code)return;
   if(!online){$('cpMsg').textContent='서버에 연결된 뒤에 쓸 수 있어요';return}
@@ -635,7 +638,7 @@ async function backup(){
   sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">기록 옮기기</h3><p style="color:var(--mut);margin:0 0 10px">도감은 서버에 자동 저장됩니다. 원래 물건 사진은 이 폰에만 남고 서버에는 저장하지 않아요.</p>
    <div class="card" style="margin-bottom:12px"><b>내 복구 코드</b><p id="myCode" style="font-size:26px;letter-spacing:3px;margin:6px 0" class="ttl">…</p><small style="color:var(--mut)">새 폰에서 이 코드를 넣으면 도감을 그대로 가져옵니다. 48시간 안에 한 번만 쓸 수 있고, 다른 사람에게 알려 주지 마세요.</small></div>
    <label for="codeIn" style="font-weight:900">다른 폰의 기록 불러오기</label>
-   <div style="display:flex;gap:8px;margin-top:6px"><input id="codeIn" autocomplete="off" placeholder="복구 코드 12자리" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #EADFC8;padding:0 12px;font-size:16px;text-transform:uppercase"><button class="btn" onclick="App.restore()">불러오기</button></div>
+   <div style="display:flex;gap:8px;margin-top:6px"><input id="codeIn" autocomplete="off" placeholder="복구 코드 12자리" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #D5DCE8;padding:0 12px;font-size:16px;text-transform:uppercase"><button class="btn" onclick="App.restore()">불러오기</button></div>
    <p id="rsMsg" style="color:var(--c);font-weight:700;min-height:22px"></p>`);
   try{await syncNow();const r=await fetch(API+'/api/dex/code',{method:'POST',headers:{'X-Device-Id':dev}});const j=await r.json();$('myCode').textContent=j.code||'발급 실패'}catch(e){$('myCode').textContent='발급 실패'}
 }
@@ -648,7 +651,7 @@ async function pullIfEmpty(){if(!online||dex.length)return;try{const r=await fet
 /* 영어판(Monstuff): 화면 글자를 통째로 번역. 한국어면 아무것도 하지 않음 */
 let LANG=load('jjk_lang',null)||((navigator.language||'ko').toLowerCase().startsWith('ko')?'ko':'en');
 const EN={
-"찍몬":"Monstuff","사진 찍어서 몬스터 깨우기":"Snap a photo, wake a monster","확률 안내":"Odds","기록 옮기기":"Move my data","물건을 살펴보는 중…":"Looking at your object…","어떤 몬스터가 숨어 있는지 찾는 중…":"Finding the monster inside…","몬스터를 깨우는 중…":"Waking the monster…","거의 다 깨어났어요!":"Almost awake!","깨어난다!":"It's waking up!","…뭔가 심상치 않다!":"…Something special is happening!",
+"찍몬":"Monstuff","찍기":"Snap","언어 (Language)":"Language (한국어)","집 안 물건을 찍으면 몬스터가 깨어나요":"Snap a thing at home, wake a monster","사진 찍어서 몬스터 깨우기":"Snap a photo, wake a monster","확률 안내":"Odds","기록 옮기기":"Move my data","물건을 살펴보는 중…":"Looking at your object…","어떤 몬스터가 숨어 있는지 찾는 중…":"Finding the monster inside…","몬스터를 깨우는 중…":"Waking the monster…","거의 다 깨어났어요!":"Almost awake!","깨어난다!":"It's waking up!","…뭔가 심상치 않다!":"…Something special is happening!",
 "첫 전투!":"First battle!","도감에 넣기":"Add to Monsterdex","폭주!":"RAGE!","폭주 모드!":"RAGE MODE!","도망":"Run","탐험":"Explore","우리집 탐험":"Home Quest","도감":"Dex","내 도감":"My Monsterdex","퀴즈":"Quiz","원래 뭐였게?":"What was it?","홈":"Home",
 "현관":"Entrance","거실":"Living room","부엌":"Kitchen","욕실":"Bathroom","베란다":"Balcony","내 방":"My room","책상":"Desk","기타":"Other",
 "전설":"Legend","진화 없음":"No evolution","3단계 진화":"3-stage","2단계 진화":"2-stage","오늘의 미션":"Today's missions","받기":"Claim","받음":"Claimed","확인":"OK","닫기":"Close",
@@ -709,7 +712,7 @@ function trTree(root){if(LANG==='ko')return;const w=document.createTreeWalker(ro
 const trObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){const v=tr(m.target.nodeValue);if(v!==m.target.nodeValue)m.target.nodeValue=v}else m.addedNodes.forEach(n=>n.nodeType===3?(n.nodeValue=tr(n.nodeValue)):n.nodeType===1&&trTree(n))}});
 function applyLang(){document.documentElement.lang=LANG;document.title=LANG==='en'?'Monstuff prototype':'찍몬 시제품';
   const lg=document.querySelector('#home .logo');if(lg)lg.src=LANG==='en'?'logo_en.webp':'logo.webp';
-  const lb=$('langBtn');if(lb)lb.textContent=LANG==='en'?'한':'EN';
+  
   if(LANG==='en'){dex.forEach(addNames);trTree(document.body);trObs.observe(document.body,{subtree:true,childList:true,characterData:true})}}
 function toggleLang(){LANG=LANG==='ko'?'en':'ko';save('jjk_lang',LANG);location.reload()}
 

@@ -2,8 +2,8 @@
   "appId": "com.mrbyun.monstuff",
   "appName": "Monstuff",
   "webDir": "www",
-  "backgroundColor": "#FFF6E3",
-  "ios": { "contentInset": "never", "backgroundColor": "#FFF6E3" },
-  "android": { "backgroundColor": "#FFF6E3" },
-  "plugins": { "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#FFF6E3", "showSpinner": false } }
+  "backgroundColor": "#EEF1F6",
+  "ios": { "contentInset": "never", "backgroundColor": "#EEF1F6" },
+  "android": { "backgroundColor": "#EEF1F6" },
+  "plugins": { "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#EEF1F6", "showSpinner": false } }
 }
