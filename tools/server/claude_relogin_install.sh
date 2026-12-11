@@ -55,6 +55,7 @@ location /claude-relogin/ {
     proxy_read_timeout 180s;
     proxy_set_header Host $host;
     add_header X-Robots-Tag "noindex" always;
+    add_header Referrer-Policy "no-referrer" always;
 }
 NG
 F=$(sudo grep -rlE "server_name[^;]*\b$DOMAIN\b" /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null | head -1)

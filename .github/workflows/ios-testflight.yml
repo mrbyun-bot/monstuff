@@ -33,6 +33,11 @@ jobs:
       BUNDLE_ID: com.mrbyun.monstuff
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
+      - name: 입력한 버전 번호 검사 (숫자와 점만 허용)
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          printf '%s' "$INPUT_VERSION" | grep -Eq '^[0-9]+(\.[0-9]+){1,2}$' || { echo "::error::버전은 1.0.0 처럼 숫자와 점만 쓸 수 있습니다"; exit 1; }
       - name: 코드 받기
         uses: actions/checkout@v4
 

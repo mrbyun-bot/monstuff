@@ -238,11 +238,13 @@ const doy=()=>{const d=new Date();return Math.floor((d-new Date(d.getFullYear(),
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k==='jjk_dex'||k==='jjk_explore')queueSync()};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let dex=load('jjk_dex',[]);
+/* 서버·저장소에서 온 도감 값은 화면 코드(onclick, src)에 들어가므로, 글자 종류가 안전한 칸만 받는다 */
+function cleanDex(a){return(Array.isArray(a)?a:[]).filter(m=>m&&typeof m==='object'&&/^[A-Za-z0-9_-]{1,64}$/.test(String(m.uid))&&/^[A-Za-z0-9_-]{1,64}$/.test(String(m.id))).map(m=>{m.uid=String(m.uid);m.id=String(m.id);if(!/^[a-z_]{1,20}$/.test(String(m.room)))m.room='other';return m})}
+let dex=cleanDex(load('jjk_dex',[]));
 for(const m of dex){if(m.max_stage==null){const s=SAMPLES[m.id];m.max_stage=s?s.max_stage:3;m.room=m.room||(s&&s.room)||'other'}}
 let dev=load('jjk_dev',null);if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2))).replace(/[^A-Za-z0-9_-]/g,'');save('jjk_dev',dev)}
 let online=false;
-const img=(m,p)=>m.remote?`${API}/files/${m.id}/${p}.png`:`m/${m.id}/${p}.webp`;
+const img=(m,p)=>m.remote?`${API}/files/${encodeURIComponent(m.id)}/${p}.png`:`m/${encodeURIComponent(m.id)}/${p}.webp`;
 const need=lv=>lv*10;
 const evoLv=m=>m.max_stage===2?25:(m.stage===1?15:35);
 const canEvoOf=m=>m.stage<(m.max_stage||1)&&m.lv>=evoLv(m);
@@ -631,18 +633,18 @@ async function syncNow(){if(!online)return;try{await fetch(API+'/api/dex',{metho
 async function backup(){
   if(!online){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">기록 옮기기</h3><p style="color:var(--mut)">서버에 연결되면 도감이 자동으로 저장되고, 복구 코드로 다른 폰에서 불러올 수 있어요. 지금은 시험 모드라 이 폰에만 저장됩니다.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
   sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">기록 옮기기</h3><p style="color:var(--mut);margin:0 0 10px">도감은 서버에 자동 저장됩니다. 원래 물건 사진은 이 폰에만 남고 서버에는 저장하지 않아요.</p>
-   <div class="card" style="margin-bottom:12px"><b>내 복구 코드</b><p id="myCode" style="font-size:26px;letter-spacing:3px;margin:6px 0" class="ttl">…</p><small style="color:var(--mut)">새 폰에서 이 코드를 넣으면 도감을 그대로 가져옵니다. 다른 사람에게 알려 주지 마세요.</small></div>
+   <div class="card" style="margin-bottom:12px"><b>내 복구 코드</b><p id="myCode" style="font-size:26px;letter-spacing:3px;margin:6px 0" class="ttl">…</p><small style="color:var(--mut)">새 폰에서 이 코드를 넣으면 도감을 그대로 가져옵니다. 48시간 안에 한 번만 쓸 수 있고, 다른 사람에게 알려 주지 마세요.</small></div>
    <label for="codeIn" style="font-weight:900">다른 폰의 기록 불러오기</label>
-   <div style="display:flex;gap:8px;margin-top:6px"><input id="codeIn" autocomplete="off" placeholder="복구 코드 10자리" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #EADFC8;padding:0 12px;font-size:16px;text-transform:uppercase"><button class="btn" onclick="App.restore()">불러오기</button></div>
+   <div style="display:flex;gap:8px;margin-top:6px"><input id="codeIn" autocomplete="off" placeholder="복구 코드 12자리" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #EADFC8;padding:0 12px;font-size:16px;text-transform:uppercase"><button class="btn" onclick="App.restore()">불러오기</button></div>
    <p id="rsMsg" style="color:var(--c);font-weight:700;min-height:22px"></p>`);
   try{await syncNow();const r=await fetch(API+'/api/dex/code',{method:'POST',headers:{'X-Device-Id':dev}});const j=await r.json();$('myCode').textContent=j.code||'발급 실패'}catch(e){$('myCode').textContent='발급 실패'}
 }
 async function restore(){const code=($('codeIn').value||'').trim();if(!code)return;
   try{const r=await fetch(API+'/api/dex/restore',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({code})});const j=await r.json();
     if(!r.ok){$('rsMsg').textContent=j.error||'불러오지 못했어요';return}
-    dev=j.device;save('jjk_dev',dev);dex=j.dex||[];save('jjk_dex',dex);save('jjk_explore',j.explore||{});closeSheet();toast(`몬스터 ${dex.length}마리를 불러왔어요`);go('dex')}
+    if(!/^[A-Za-z0-9_-]{8,64}$/.test(String(j.device))){$('rsMsg').textContent='불러오지 못했어요';return}dev=j.device;save('jjk_dev',dev);dex=cleanDex(j.dex);save('jjk_dex',dex);save('jjk_explore',j.explore||{});closeSheet();toast(`몬스터 ${dex.length}마리를 불러왔어요`);go('dex')}
   catch(e){$('rsMsg').textContent='불러오지 못했어요'}}
-async function pullIfEmpty(){if(!online||dex.length)return;try{const r=await fetch(API+'/api/dex',{headers:{'X-Device-Id':dev}});const j=await r.json();if(j.dex&&j.dex.length){dex=j.dex;save('jjk_dex',dex);if(j.explore)save('jjk_explore',j.explore)}}catch(e){}}
+async function pullIfEmpty(){if(!online||dex.length)return;try{const r=await fetch(API+'/api/dex',{headers:{'X-Device-Id':dev}});const j=await r.json();if(j.dex&&j.dex.length){dex=cleanDex(j.dex);save('jjk_dex',dex);if(j.explore)save('jjk_explore',j.explore)}}catch(e){}}
 /* 영어판(Monstuff): 화면 글자를 통째로 번역. 한국어면 아무것도 하지 않음 */
 let LANG=load('jjk_lang',null)||((navigator.language||'ko').toLowerCase().startsWith('ko')?'ko':'en');
 const EN={
@@ -659,7 +661,7 @@ const EN={
 "시험 모드에서는 클릭마우스만 진화 그림이 있어요. 서버에 연결되면 어떤 몬스터든 그 자리에서 진화 모습이 만들어집니다.":"In test mode only Clickmouse has evolution art. With the server, any monster gets its evolved form on the spot.",
 "다음 문제":"Next","친구에게 내기":"Quiz a friend","정답!":"Correct!","아쉬워요!":"Not quite!","먼저 몬스터를 깨워 주세요.":"Wake a monster first.",
 "서버에 연결되면 도감이 자동으로 저장되고, 복구 코드로 다른 폰에서 불러올 수 있어요. 지금은 시험 모드라 이 폰에만 저장됩니다.":"With the server, your dex is saved automatically and can be moved to another phone with a recovery code. In test mode it stays on this phone.",
-"도감은 서버에 자동 저장됩니다. 원래 물건 사진은 이 폰에만 남고 서버에는 저장하지 않아요.":"Your dex is saved to the server automatically. Original object photos stay only on this phone.","내 복구 코드":"My recovery code","새 폰에서 이 코드를 넣으면 도감을 그대로 가져옵니다. 다른 사람에게 알려 주지 마세요.":"Enter this code on a new phone to bring your dex. Don't share it.","다른 폰의 기록 불러오기":"Load data from another phone","불러오기":"Load","발급 실패":"Failed","불러오지 못했어요":"Couldn't load","복구 코드 10자리":"10-character code",
+"도감은 서버에 자동 저장됩니다. 원래 물건 사진은 이 폰에만 남고 서버에는 저장하지 않아요.":"Your dex is saved to the server automatically. Original object photos stay only on this phone.","내 복구 코드":"My recovery code","새 폰에서 이 코드를 넣으면 도감을 그대로 가져옵니다. 48시간 안에 한 번만 쓸 수 있고, 다른 사람에게 알려 주지 마세요.":"Enter this code on a new phone to bring your dex. It works once, within 48 hours. Don't share it.","다른 폰의 기록 불러오기":"Load data from another phone","불러오기":"Load","발급 실패":"Failed","불러오지 못했어요":"Couldn't load","복구 코드 12자리":"12-character code",
 "몬스터를 깨우지 못했어요. 다시 찍어 주세요.":"Couldn't wake a monster. Please try again.","사진을 읽지 못했어요. 다른 사진으로 해 주세요.":"Couldn't read that photo. Try another one.","사진을 보내지 못했어요":"Couldn't send the photo","몬스터를 깨우지 못했어요. 다른 각도로 다시 찍어 주세요.":"Couldn't wake a monster. Try another angle.","사람 얼굴이나 유명 캐릭터는 몬스터로 만들 수 없어요. 다른 물건을 찍어 주세요.":"People and famous characters can't become monsters. Try another object.","시간이 너무 오래 걸려요. 잠시 뒤 도감에서 확인해 주세요.":"This is taking long. Check your dex in a moment.",
 "몬스터 1마리 깨우기":"Wake 1 monster","전투에서 2번 이기기":"Win 2 battles","탐험 스테이지 1개 깨기":"Clear 1 Home Quest stage","보스 격파!":"Boss defeated!",
 "클릭마우스":"Clickmouse","마우스":"Mouse","스마트폰몬":"Phonemon","스마트폰":"Smartphone","칫솔몬":"Brushmon","칫솔":"Toothbrush","키보돈":"Keybodon","키보드":"Keyboard","전설의 채널렉스":"Legendary Channelrex","채널렉스":"Channelrex","리모컨":"Remote","클릭대마왕":"Click Overlord",
