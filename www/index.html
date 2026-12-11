@@ -229,7 +229,7 @@ const BOSSES={
 const LEGEND_OBJECTS=["컵","리모컨","칫솔","마우스","숟가락","베개","시계","가위","우산","신발","책","휴대폰","열쇠","안경"];
 const QUIZ_OBJS=["마우스","스마트폰","칫솔","키보드","리모컨","컵","숟가락","베개","우산","가위","시계","신발","책","안경","냄비","드라이기","선풍기","연필"];
 const FREE=3;
-const API=(()=>{const def=location.pathname.startsWith('/monstuff/srv')?location.origin+'/monstuff/srv':'https://mrbyun.dev/monstuff/srv';try{return localStorage.getItem('jjk_api')||def}catch(e){return def}})();
+const API=(()=>{const def=location.hostname.startsWith('monstuff.')?location.origin:'https://monstuff.mrbyun.dev';try{return localStorage.getItem('jjk_api')||def}catch(e){return def}})();
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
