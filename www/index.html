@@ -237,8 +237,26 @@ nav{background:#fff;border-top:1px solid var(--ln);padding-top:6px}nav button{co
 #awaken{background:radial-gradient(circle at 50% 34%,#2B3C6B 0,#0D1226 62%)}
 .vf::before{--l:linear-gradient(#fff,#fff)}.scan{background:linear-gradient(transparent,rgba(255,255,255,.35),transparent)}
 .bar{background:#2A3350}.bar b{background:#fff}.rays:not(.gold){display:none}
-.mcard{background:rgba(255,255,255,.08);color:#fff;border-radius:18px}.mcard .orig,.stats small{color:#B9C1D9}.chips span,.chips span.sp{background:rgba(255,255,255,.14);color:#fff}
+#reveal .mcard{background:rgba(255,255,255,.08);color:#fff;border-radius:18px}#reveal .mcard .orig,#reveal .stats small{color:#B9C1D9}#reveal .chips span,#reveal .chips span.sp{background:rgba(255,255,255,.14);color:#fff}
 #reveal .btn.coral{background:#fff;color:var(--ink)}#reveal .btn.alt{background:rgba(255,255,255,.14);color:#fff}#clipBtn{background:transparent!important;color:#B9C1D9!important}
+
+/* 도감 상세 */
+.grab{width:40px;height:4px;border-radius:2px;background:#D9DCE3;margin:-6px auto 12px}
+.sheet .big{height:min(210px,27vh);background:var(--pn);border-radius:20px}.sheet .big img{height:min(188px,24vh);width:auto}
+.big .was{position:absolute;left:10px;bottom:10px;display:flex;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:5px 12px 5px 5px;font-size:12px;font-weight:700;color:#5B6070}.big .was img{height:30px;width:30px;border-radius:8px;object-fit:cover}.big .was span{padding-left:7px}.big .was img+span{padding-left:0}
+.dnm{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}.dnm b{font-size:28px;line-height:1.1}.dnm .lv{font-size:16px;font-weight:700;color:var(--ac)}.dnm .tag{margin-left:auto}
+.dsub{font-size:13px;color:var(--mut);margin-top:4px}
+.dxp{margin-top:14px}.dxp .r{display:flex;justify-content:space-between;font-size:13px;color:#5B6070;margin-bottom:6px}
+.dst{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.dst>div{background:var(--gr);border-radius:14px;padding:12px 14px}.dst small{font-size:12px;color:var(--mut);font-weight:700}.dst b{display:block;font-size:24px;margin-top:2px}.dst .xp{height:5px;margin-top:8px;background:#E0E3EA}.dst .xp i{background:var(--ink)}.dst .a .xp i{background:var(--red)}
+.mvc{display:flex;flex-wrap:wrap;gap:8px}.mvc span{background:var(--gr);padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}.mvc span.sp{background:#FFE9E7;color:#B23A31}.mvc small{font-size:11px;font-weight:800;margin-right:6px;opacity:.8}
+.dmv{margin-top:12px;padding-bottom:6px}.dmv h4{margin:0 0 4px;font-size:14px}.mvr{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--ln);font-size:15px}.mvr:first-of-type{border-top:0}.mvr.sp b{color:#B23A31}.mvr em{font-style:normal;font-size:12px;font-weight:700;color:#B23A31;background:#FFE9E7;padding:3px 8px;border-radius:6px}
+.dact{position:sticky;bottom:0;background:#fff;margin:12px 0 calc(-18px - env(safe-area-inset-bottom));padding:10px 0 calc(14px + env(safe-area-inset-bottom))}
+.dact .r1,.dact .r2{display:flex;gap:10px}.dact .r1 .btn{flex:1;min-height:52px}.dact .r2{margin-top:10px}
+.btn.blue{background:var(--ac);color:#fff}.btn.danger{background:var(--red);color:#fff}
+.ghost{flex:1;min-height:44px;border-radius:14px;background:#fff;border:1.5px solid #D9DCE3;color:#3A3F4E;font:inherit;font-weight:700;font-size:14px}.ghost.del{border-color:#F3B7B9;color:#C93339}
+.orig.meta{margin-top:-6px}
+/* 전투 작은 화면 */
+.arena{height:clamp(230px,40vh,372px)!important}#battle{overflow-y:auto}
 </style>
 <nav aria-label="메뉴">
   <button id="nav-home" class="on" onclick="App.go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
@@ -403,7 +421,8 @@ async function poll(id){
   }throw new Error('시간이 너무 오래 걸려요. 잠시 뒤 도감에서 확인해 주세요.');
 }
 function cardHtml(m){const s=statsOf(m);return `<h3 class="ttl">${esc(m.name)}</h3>
-  <div class="orig">${m.photo?`<img src="${m.photo}" alt="원래 물건 사진">`:''}원래는 ${esc(m.object)} · ${esc(ROOMNAME[m.room]||'기타')} · Lv.${m.lv} · ${m.stage}단계 ${lineTag(m)}</div>
+  <div class="orig">${m.photo?`<img src="${m.photo}" alt="원래 물건 사진">`:''}<span>원래는 ${esc(m.object)}</span></div>
+  <div class="orig meta"><span>${esc(ROOMNAME[m.room]||'기타')}</span><span>Lv.${m.lv}</span><span>${m.stage}단계</span>${lineTag(m)}</div>
   <div class="stats"><span><small>체력</small>${s.hp}</span><span><small>공격</small>${s.atk}</span></div>
   <div class="chips">${m.moves.map(x=>`<span>${esc(x)}</span>`).join('')}<span class="sp">필살기 ${esc(m.special)}</span></div>`}
 
@@ -419,7 +438,7 @@ function rageDraw(){const r=B.rage,b=$('rageBtn');$('rageBar').style.width=(B.ra
 async function rage(){if(B.rage<100||B.rageOn||B.stop)return;B.rage=0;B.rageOn=3;B.me.el.classList.add('rage');
   const c=$('cut');c.classList.add('rg');c.querySelector('img').src=img(B.me.m,'special');c.querySelector('img').style.transform='';c.querySelector('p').textContent='폭주 모드!';c.classList.add('on');sfx('rage');await sleep(900);c.classList.remove('on','rg');rageDraw()}
 async function battle(m,opt={}){
-  if(!m)return;go('battle');B.stop=false;const g=B.gen=(B.gen||0)+1;B.opt=opt;$('result').classList.remove('on');
+  if(!m)return;go('battle');B.stop=false;const g=B.gen=(B.gen||0)+1;B.opt=opt;$('result').classList.remove('on');document.querySelector('#battle .ctl').style.display='';
   let foeM=opt.foe;if(!foeM){const pool=WILD.filter(id=>id!==m.id);foeM={...SAMPLES[pool[Math.floor(Math.random()*pool.length)]],lv:Math.max(5,m.lv-1),remote:false}}
   $('arena').dataset.room=opt.room||'living';$('foe').classList.remove('boss');
   B.me=fighter('me',m,1);B.foe=fighter('foe',foeM,opt.mult||.85);B.my=m;B.rage=0;B.rageOn=0;rageDraw();
@@ -478,7 +497,7 @@ function end(win){
    <div class="xp"><i style="width:${m.exp/need(m.lv)*100}%"></i></div>
    ${canEvo?`<p style="margin:0 0 10px;font-weight:900">${esc(m.name)}이(가) 진화할 수 있어요!</p>`:''}
    <div style="display:flex;gap:10px">${canEvo?`<button class="btn coral" style="flex:1" onclick="App.open('${m.uid}')">진화!</button>`:''}${o.room&&win&&o.step>=3?'':`<button class="btn" style="flex:1" onclick="${again}">${againLabel}</button>`}<button class="btn alt" style="flex:1" onclick="App.go('${o.room?'explore':'dex'}')">${o.room?'탐험':'도감'}</button></div>`;
-  $('result').classList.add('on');
+  $('result').classList.add('on');document.querySelector('#battle .ctl').style.display='none';
 }
 function speed(){B.spd=B.spd===1?2:1;$('spdBtn').textContent=B.spd+'배'}
 
@@ -511,11 +530,17 @@ function drawDex(){
 function sheet(h){$('sheetIn').innerHTML=h;$('sheet').classList.add('on')}
 function closeSheet(){$('sheet').classList.remove('on')}
 function open(uid){const m=dex.find(x=>x.uid===uid);if(!m)return;
-  const canEvo=canEvoOf(m);const nextTxt=m.stage<(m.max_stage||1)?`다음 진화 Lv.${evoLv(m)}`:'최종 단계';
-  sheet(`<div class="big"><img id="bigImg" class="${m.legend?'legendglow':''}" src="${img(m,'idle')}" alt="${esc(m.name)}"><div class="iris" id="iris"></div></div>
-   <div class="mcard" style="margin-top:12px">${cardHtml(m)}<div class="xp"><i style="width:${m.exp/need(m.lv)*100}%"></i></div><small style="color:var(--mut)">다음 레벨까지 ${need(m.lv)-m.exp} · ${nextTxt}</small></div>
-   <div style="display:flex;gap:10px;margin-top:12px">${canEvo?`<button class="btn coral" style="flex:1" onclick="App.evolve('${m.uid}')">진화시키기</button>`:''}<button class="btn" style="flex:1" onclick="App.closeSheet();App.battle(App.byUid('${m.uid}'))">전투</button><button class="btn alt" style="flex:1" onclick="App.setRep('${m.uid}')">대표로</button></div>
-   <div class="minor">${m.remote?`<button onclick="App.report('${m.uid}')">그림 신고</button>`:''}<button onclick="App.release('${m.uid}')">놓아주기</button></div>`);
+  const canEvo=canEvoOf(m);const fin=m.stage>=(m.max_stage||1);const st=statsOf(m);
+  const pct=n=>Math.max(4,Math.min(100,Math.round(n)));
+  sheet(`<div class="grab"></div>
+   <div class="big"><img id="bigImg" class="${m.legend?'legendglow':''}" src="${img(m,'idle')}" alt="${esc(m.name)}"><div class="iris" id="iris"></div><div class="was">${m.photo?`<img src="${m.photo}" alt="">`:''}<span>원래는 ${esc(m.object)}</span></div></div>
+   <div class="dnm"><b>${esc(m.name)}</b><span class="lv">Lv.${m.lv}</span>${lineTag(m)}</div>
+   <div class="dsub">${esc(ROOMNAME[m.room]||'기타')}에서 깨어났어요. ${fin?'지금은 최종 단계예요.':`지금은 ${m.stage}단계예요.`}</div>
+   <div class="dxp"><div class="r"><span>다음 레벨까지 ${need(m.lv)-m.exp}</span><span>${fin?'최종 단계':`Lv.${evoLv(m)}에 진화`}</span></div><div class="xp"><i style="width:${pct(m.exp/need(m.lv)*100)}%"></i></div></div>
+   <div class="dst"><div><small>체력</small><b>${st.hp}</b><div class="xp"><i style="width:${pct(st.hp/2.5)}%"></i></div></div><div class="a"><small>공격</small><b>${st.atk}</b><div class="xp"><i style="width:${pct(st.atk*2)}%"></i></div></div></div>
+   <div class="dmv"><h4>기술</h4><div class="mvc">${m.moves.map(x=>`<span>${esc(x)}</span>`).join('')}<span class="sp"><small>필살기</small>${esc(m.special)}</span></div></div>
+   <div class="dact"><div class="r1">${canEvo?`<button class="btn blue" onclick="App.evolve('${m.uid}')">진화시키기</button>`:''}<button class="btn" onclick="App.closeSheet();App.battle(App.byUid('${m.uid}'))">전투</button><button class="btn alt" onclick="App.setRep('${m.uid}')">대표로</button></div>
+   <div class="r2">${m.remote?`<button class="ghost" onclick="App.report('${m.uid}')">그림 신고</button>`:''}<button class="ghost del" onclick="App.release('${m.uid}')">놓아주기</button></div></div>`);
   if(document.querySelector('.scr.on').id!=='dex')go('dex');
 }
 async function iris(to,ms){const el=$('iris');const from=to===0?75:0;const t0=performance.now();return new Promise(res=>{const f=t=>{const p=Math.min(1,(t-t0)/ms);const r=from+(to-from)*p;el.style.background=`radial-gradient(circle at 50% 50%,transparent ${r}%,#1B1F3B ${r+.5}%)`;p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
@@ -540,8 +565,8 @@ async function sendReport(uid,reason){const m=dex.find(x=>x.uid===uid);if(!m)ret
   try{await fetch(API+'/api/report',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({id:m.id,reason})})}catch(e){}
   dex=dex.filter(x=>x.uid!==uid);save('jjk_dex',dex);closeSheet();drawDex();toast('신고했어요. 그 몬스터는 도감에서 뺐어요')}
 function release(uid){const m=dex.find(x=>x.uid===uid);if(!m)return;
-  sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">${esc(m.name)}을(를) 놓아줄까요?</h3><p style="color:var(--mut)">도감에서 지워지고 되돌릴 수 없어요.</p>
-   <div style="display:flex;gap:10px"><button class="btn alt" style="flex:1" onclick="App.closeSheet()">취소</button><button class="btn coral" style="flex:1" onclick="App.doRelease('${uid}')">놓아주기</button></div>`)}
+  sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">${esc(m.name)}, 놓아줄까요?</h3><p style="color:var(--mut);line-height:1.5">도감에서 지워지고 되돌릴 수 없어요. 레벨과 경험치도 함께 사라져요.</p>
+   <div style="display:flex;gap:10px;margin-top:14px"><button class="btn alt" style="flex:1" onclick="App.closeSheet()">취소</button><button class="btn danger" style="flex:1" onclick="App.doRelease('${uid}')">놓아주기</button></div>`)}
 function doRelease(uid){dex=dex.filter(x=>x.uid!==uid);save('jjk_dex',dex);if(load('jjk_rep',null)===uid)save('jjk_rep',dex[0]?dex[0].uid:null);closeSheet();drawDex();toast('몬스터를 놓아줬어요')}
 
 /* 설정 */
@@ -719,7 +744,7 @@ const EN={
 "찍몬":"Monstuff","새 물건 찍기":"Snap something new","다음 레벨까지":"To next level","마리":"monsters","찍기":"Snap","언어 (Language)":"Language (한국어)","집 안 물건을 찍으면 몬스터가 깨어나요":"Snap a thing at home, wake a monster","사진 찍어서 몬스터 깨우기":"Snap a photo, wake a monster","확률 안내":"Odds","기록 옮기기":"Move my data","물건을 살펴보는 중…":"Looking at your object…","어떤 몬스터가 숨어 있는지 찾는 중…":"Finding the monster inside…","몬스터를 깨우는 중…":"Waking the monster…","거의 다 깨어났어요!":"Almost awake!","깨어난다!":"It's waking up!","…뭔가 심상치 않다!":"…Something special is happening!",
 "첫 전투!":"First battle!","도감에 넣기":"Add to Monsterdex","폭주!":"RAGE!","폭주 모드!":"RAGE MODE!","도망":"Run","탐험":"Explore","우리집 탐험":"Home Quest","도감":"Dex","내 도감":"My Monsterdex","퀴즈":"Quiz","원래 뭐였게?":"What was it?","홈":"Home",
 "현관":"Entrance","거실":"Living room","부엌":"Kitchen","욕실":"Bathroom","베란다":"Balcony","내 방":"My room","책상":"Desk","기타":"Other",
-"전설":"Legend","진화 없음":"No evolution","3단계 진화":"3-stage","2단계 진화":"2-stage","오늘의 미션":"Today's missions","받기":"Claim","받음":"Claimed","확인":"OK","닫기":"Close",
+"전설":"Legend","기술":"Moves","필살기":"Special","진화 없음":"No evolution","3단계 진화":"3-stage","2단계 진화":"2-stage","오늘의 미션":"Today's missions","받기":"Claim","받음":"Claimed","확인":"OK","닫기":"Close",
 "오늘 무료 촬영을 다 썼어요":"You've used today's free snaps","시험용으로 다시 채우기":"Refill (test only)","출시 버전에서는 광고를 보거나 필름을 쓰면 더 찍을 수 있어요. 시제품에서는 아래 버튼으로 다시 채울 수 있습니다.":"In the full game you can watch an ad or use film to snap more. In this prototype, refill below.",
 "인터넷에 연결되지 않아, 지금은 미리 만들어 둔 몬스터가 깨어나요.":"You are offline, so a ready-made monster wakes up for now.",
 "사진으로 몬스터를 깨울 때 진화 라인이 정해집니다.":"Each monster's evolution line is decided when it wakes up.","처음부터 강함":"Strong from the start","금빛, 능력치 크게 높음":"Golden, much higher stats",
@@ -750,11 +775,12 @@ const EN={
 "물건을 찍으면 몬스터가 깨어나요":"Snap anything. Wake a monster.",
 "컵":"Cup","책":"Book","오늘 무료":"Free today","숟가락":"Spoon","베개":"Pillow","시계":"Clock","가위":"Scissors","우산":"Umbrella","신발":"Shoes","휴대폰":"Phone","열쇠":"Keys","안경":"Glasses","냄비":"Pot","드라이기":"Hair dryer","선풍기":"Fan","연필":"Pencil","몬스터":"Monster","수수께끼 몬스터":"Mystery Monster"};
 const EN_RULES=[
- [/^오늘 무료\s*(\d+)\/(\d+)$/,'Free today $1/$2'],[/^오늘 무료 (\d+)번$/,'Free today: $1'],[/^모은 물건 (\d+)개$/,'Collected: $1'],[/^(.+)을\(를\) 놓아줄까요\?$/,(m,a)=>`Release ${tr(a)}?`],[/^문의: (.+)$/,'Contact: $1'],[/^찍은 물건 사진은 몬스터를 만들기 위해 찍몬 서버를 거쳐 AI 서비스$/,'To make your monster, your object photo goes through our server to the AI service'],[/^\(미국\)로 보내져요\.$/,' (USA).'],[/^연속 (\d+)$/,'Streak $1'],[/^최고 (\d+)$/,'Best $1'],[/^(\d+)마리$/,'$1'],
+ [/^오늘 무료\s*(\d+)\/(\d+)$/,'Free today $1/$2'],[/^오늘 무료 (\d+)번$/,'Free today: $1'],[/^모은 물건 (\d+)개$/,'Collected: $1'],[/^(.+), 놓아줄까요\?$/,(m,a)=>`Release ${tr(a)}?`],[/^문의: (.+)$/,'Contact: $1'],[/^찍은 물건 사진은 몬스터를 만들기 위해 찍몬 서버를 거쳐 AI 서비스$/,'To make your monster, your object photo goes through our server to the AI service'],[/^\(미국\)로 보내져요\.$/,' (USA).'],[/^연속 (\d+)$/,'Streak $1'],[/^최고 (\d+)$/,'Best $1'],[/^(\d+)마리$/,'$1'],
  [/^(.+) 물건 찍기 \(오늘의 방\)$/,(m,a)=>`Snap something from the ${tr(a).toLowerCase()} (room of the day)`],
  [/^(\d+)\/(\d+) · 대표 몬스터 경험치 \+(\d+)$/,'$1/$2 · Leader XP +$3'],[/^오늘의 전설 물건:\s*$/,'Legend object today: '],
  [/^(.+) 경험치 \+(\d+)(.*)$/,(m,a,b,c)=>`${tr(a)} XP +${b}${c.replace(' · ',' · ')}`],[/^경험치 \+(\d+)/,'XP +$1'],[/^ · $/,' · '],[/^레벨 업! Lv\.(\d+)$/,'Level up! Lv.$1'],
  [/^(.+)이\(가\) 진화할 수 있어요!$/,(m,a)=>`${tr(a)} can evolve!`],[/^(.+) 보스 격파!$/,(m,a)=>`${tr(a)} boss defeated!`],
+ [/^원래는 (.+)$/,(m,a)=>`Was a ${tr(a).toLowerCase()}`],[/^(\d)단계$/,(m,a)=>`Stage ${a}`],[/^다음 레벨까지 (\d+)$/,(m,a)=>`Next level in ${a}`],[/^Lv\.(\d+)에 진화$/,(m,a)=>`Evolves at Lv.${a}`],[/^(.+)에서 깨어났어요\. 지금은 (\d)단계예요\.$/,(m,a,b)=>`Woke up in ${tr(a)}. Now at stage ${b}.`],[/^(.+)에서 깨어났어요\. 지금은 최종 단계예요\.$/,(m,a)=>`Woke up in ${tr(a)}. Final stage.`],[/^도감에서 지워지고 되돌릴 수 없어요\. 레벨과 경험치도 함께 사라져요\.$/,()=>'It will be removed from your dex and cannot be undone. Its level and XP go with it.'],
  [/^원래는 (.+) · (.+) · Lv\.(\d+) · (\d)단계\s*$/,(m,a,b,c,d)=>`Was a ${tr(a).toLowerCase()} · ${tr(b)} · Lv.${c} · Stage ${d} `],
  [/^Lv\.(\d+) · (.+)$/,(m,a,b)=>`Lv.${a} · ${tr(b)}`],[/^체력$/,'HP'],[/^공격$/,'ATK'],[/^필살기 (.+)$/,(m,a)=>`Special: ${tr(a)}`],
  [/^폭주 게이지 (\d+)%$/,'Rage $1%'],[/^폭주 중! (\d)턴$/,'Raging! $1 turns'],[/^(\d)배$/,'$1x'],[/^폭주 (.+)$/,(m,a)=>`Rage ${tr(a)}`],
