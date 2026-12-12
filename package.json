@@ -11,7 +11,8 @@
     "@capacitor/ios": "latest",
     "@capacitor/splash-screen": "latest",
     "@capacitor/filesystem": "latest",
-    "@capacitor/share": "latest"
+    "@capacitor/share": "latest",
+    "@capacitor/haptics": "latest"
   },
   "devDependencies": {
     "@capacitor/assets": "latest",
