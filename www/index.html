@@ -111,7 +111,7 @@ nav button.on{color:var(--y)}nav svg{width:24px;height:24px}
 .ft img{height:200px;filter:drop-shadow(0 8px 5px rgba(0,0,0,.25));transition:filter .3s}
 #me{left:2%}#foe{right:2%}#foe img{transform:scaleX(-1)}#foe.boss img{height:245px;filter:drop-shadow(0 0 10px #FF5A3C) drop-shadow(0 8px 5px rgba(0,0,0,.3))}
 #me.lunge{transform:translateX(104px)}#foe.lunge{transform:translateX(-104px)}
-#me.rage img{filter:drop-shadow(0 0 12px #FF3B2F) drop-shadow(0 0 4px #FFB347) saturate(1.5);transform:scale(1.12)}
+
 .ft.knock{animation:knk .4s ease-out}@keyframes knk{0%{transform:translateX(var(--kx)) rotate(var(--kr))}35%{transform:translateX(calc(var(--kx) * .5)) rotate(calc(var(--kr) * .5))}100%{transform:none}}.arena.q1{animation:q1 .3s linear}.arena.q2{animation:q2 .5s linear}@keyframes q1{10%{transform:translate(-5px,3px)}30%{transform:translate(5px,-3px)}50%{transform:translate(-3px,2px)}70%{transform:translate(3px,-1px)}}@keyframes q2{8%{transform:translate(-11px,6px)}22%{transform:translate(10px,-6px)}38%{transform:translate(-8px,5px)}55%{transform:translate(6px,-4px)}72%{transform:translate(-3px,2px)}}.afl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}.afl.y{background:#FFE9A0}.ft.down{opacity:.35;transform:translateY(14px) rotate(-8deg);transition:all .6s}
 .say{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:#fff;border-radius:12px;padding:4px 10px;font-weight:900;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.12);opacity:0;transition:opacity .2s;z-index:3}.say.on{opacity:1}
 .dmg{position:absolute;font-weight:900;font-size:32px;color:#fff;text-shadow:0 3px 0 rgba(229,72,77,.9),0 6px 12px rgba(0,0,0,.25);animation:dpop 1s ease-out forwards;z-index:7;pointer-events:none;white-space:nowrap;text-align:center}.dmg.big{font-size:52px;color:var(--y)}.dmg.crit{font-size:42px;color:var(--y)}.dmg small{display:block;font-size:14px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5)}
@@ -257,6 +257,11 @@ nav{background:#fff;border-top:1px solid var(--ln);padding-top:6px}nav button{co
 .orig.meta{margin-top:-6px}
 /* 전투 작은 화면 */
 .arena{height:clamp(230px,40vh,372px)!important}#battle{overflow-y:auto}
+/* 아이폰에서 움직이는 그림에 filter를 쓰면 사각형 조각이 생겨 제거. 그림자는 .ft::after, 빛은 ::before로 */
+.ft img,#me.raging img,#foe.boss img{filter:none!important;transition:none!important;-webkit-backface-visibility:hidden}
+#me.raging img{transform:scale(1.12)}
+#me.raging::before,#foe.boss::before{content:"";position:absolute;left:6%;right:6%;top:6%;bottom:0;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,rgba(255,59,47,.38),rgba(255,59,47,0))}
+#foe.boss img{height:245px}
 </style>
 <nav aria-label="메뉴">
   <button id="nav-home" class="on" onclick="App.go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
@@ -435,7 +440,7 @@ function rageDraw(){const r=B.rage,b=$('rageBtn');$('rageBar').style.width=(B.ra
   if(B.rageOn){b.disabled=true;b.classList.remove('ready');$('rageTxt').textContent=`폭주 중! ${B.rageOn}턴`}
   else if(r>=100){b.disabled=false;b.classList.add('ready');$('rageTxt').textContent='폭주!'}
   else{b.disabled=true;b.classList.remove('ready');$('rageTxt').textContent=`폭주 게이지 ${Math.floor(r)}%`}}
-async function rage(){if(B.rage<100||B.rageOn||B.stop)return;B.rage=0;B.rageOn=3;B.me.el.classList.add('rage');
+async function rage(){if(B.rage<100||B.rageOn||B.stop)return;B.rage=0;B.rageOn=3;B.me.el.classList.add('raging');
   const c=$('cut');c.classList.add('rg');c.querySelector('img').src=img(B.me.m,'special');c.querySelector('img').style.transform='';c.querySelector('p').textContent='폭주 모드!';c.classList.add('on');sfx('rage');await sleep(900);c.classList.remove('on','rg');rageDraw()}
 async function battle(m,opt={}){
   if(!m)return;go('battle');B.stop=false;const g=B.gen=(B.gen||0)+1;B.opt=opt;$('result').classList.remove('on');document.querySelector('#battle .ctl').style.display='';
@@ -465,7 +470,7 @@ async function attack(a,d){
   await w([70,100,140][tier]);
   knock(d,tier);quake(tier);pop(d,dmg,tier);bars();
   if(a.key==='me'){B.rage=Math.min(100,B.rage+(B.rageOn?0:12))}else if(!B.rageOn){B.rage=Math.min(100,B.rage+22)}
-  if(rg){B.rageOn--;if(!B.rageOn)B.me.el.classList.remove('rage')}
+  if(rg){B.rageOn--;if(!B.rageOn)B.me.el.classList.remove('raging')}
   rageDraw();
   await w(420);a.el.classList.remove('lunge');d.el.classList.remove('knock');a.say.classList.remove('on');setPose(a,'idle');if(d.hp>0)setPose(d,'idle');
 }
@@ -484,7 +489,7 @@ function burst(d,k){const A=$('arena'),ar=A.getBoundingClientRect(),r=d.img.getB
     p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist+20}px) scale(.2)`,opacity:0}],{duration:420+Math.random()*220,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>p.remove()}}
 function pop(d,n,k){const s=document.createElement('span');s.className='dmg'+(k===2?' big':k===1?' crit':'');s.innerHTML=(k===1?'<small>치명타!</small>':'')+'-'+n;const r=d.el.getBoundingClientRect(),A=$('arena').getBoundingClientRect();s.style.left=(r.left-A.left+r.width/2-30+(Math.random()*30-15))+'px';s.style.top=(r.top-A.top+10)+'px';$('arena').appendChild(s);setTimeout(()=>s.remove(),1050)}
 function end(win){
-  B.stop=true;sfx(win?'win':'lose');const W=win?B.me:B.foe,L=win?B.foe:B.me;setPose(W,'win');L.el.classList.add('down');B.me.el.classList.remove('rage');
+  B.stop=true;sfx(win?'win':'lose');const W=win?B.me:B.foe,L=win?B.foe:B.me;setPose(W,'win');L.el.classList.add('down');B.me.el.classList.remove('raging');
   const m=dex.find(x=>x.uid===B.my.uid)||B.my;const o=B.opt||{};
   const gain=win?(o.boss?60:30):10;const up=giveXp(m,gain);
   let extra='';
