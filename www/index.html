@@ -281,7 +281,7 @@ const SAMPLES={
  mouse_e2:{id:"mouse_e2",name:"클릭대마왕",object:"마우스",special:"무한더블클릭폭격!",stage:2,max_stage:3,room:"desk",hp:220,atk:24,moves:["광속 클릭","휠 스크롤 탄","광센서 연발"]}};
 const ORDER=["mouse","phone","toothbrush","keyboard","remote"], WILD=["mouse","phone","toothbrush","keyboard","remote"];
 const ROOMNAME={entrance:"현관",living:"거실",kitchen:"부엌",bathroom:"욕실",veranda:"베란다",bedroom:"내 방",desk:"책상",other:"기타"};
-const ROOMS=[{id:"entrance",boss:"shoecabinet",base:8},{id:"living",boss:"tv",base:12},{id:"kitchen",boss:"fridge",base:16},{id:"bathroom",boss:"toilet",base:20},{id:"veranda",boss:"washer",base:24},{id:"bedroom",boss:"wardrobe",base:28,final:true}];
+const ROOMS=[{id:"entrance",boss:"shoecabinet",base:3},{id:"living",boss:"tv",base:6},{id:"kitchen",boss:"fridge",base:10},{id:"bathroom",boss:"toilet",base:14},{id:"veranda",boss:"washer",base:17},{id:"bedroom",boss:"wardrobe",base:20,final:true}];
 const BOSSES={
  shoecabinet:{id:"boss_shoecabinet",name:"신발장 수문장",object:"신발장",special:"현관 봉쇄!",moves:["신발 던지기","문짝 쾅","깔창 회오리"],hp:170,atk:19},
  tv:{id:"boss_tv",name:"TV 대마왕",object:"TV",special:"무한 재방송 광선!",moves:["화면 번쩍","채널 돌리기","리모컨 빔"],hp:170,atk:19},
@@ -308,8 +308,8 @@ for(const m of dex){if(m.max_stage==null){const s=SAMPLES[m.id];m.max_stage=s?s.
 let dev=load('jjk_dev',null);if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2))).replace(/[^A-Za-z0-9_-]/g,'');save('jjk_dev',dev)}
 let online=false;
 const img=(m,p)=>m.remote?`${API}/files/${encodeURIComponent(m.id)}/${p==='special'?'strike':p}.png`:`m/${encodeURIComponent(m.id)}/${p}.webp`;
-const need=lv=>lv*10;
-const evoLv=m=>m.max_stage===2?25:(m.stage===1?15:35);
+const MAXLV=30;const need=lv=>lv<10?lv*6:lv<20?lv*10:lv*14;
+const evoLv=m=>m.max_stage===2?10:(m.stage===1?10:20);
 const canEvoOf=m=>m.stage<(m.max_stage||1)&&m.lv>=evoLv(m);
 const lineTag=m=>m.legend?'<span class="tag lg">전설</span>':m.max_stage===3?'<span class="tag l3">3단계 진화</span>':m.max_stage===2?'<span class="tag l2">2단계 진화</span>':'<span class="tag l1">진화 없음</span>';
 const legendToday=()=>LEGEND_OBJECTS[doy()%LEGEND_OBJECTS.length];
@@ -331,7 +331,7 @@ function missionList(){const m=mis(),r=ROOM_OF_DAY();return [
   {k:'win',t:'전투에서 2번 이기기',goal:2,v:m.win,xp:30},
   {k:'explore',t:'탐험 스테이지 1개 깨기',goal:1,v:m.explore,xp:30}]}
 function drawHero(){const r=repMon();
-  $('hero').innerHTML=r?`<div class="stg"><img src="${img(r,'idle')}" alt=""></div><div class="nmr"><b>${esc(r.name)}</b><span>Lv.${r.lv}</span></div><div class="lbr"><span>다음 레벨까지</span><span>${r.exp} / ${need(r.lv)}</span></div><div class="xpb"><i style="width:${Math.min(100,Math.round(r.exp/need(r.lv)*100))}%"></i></div>`
+  $('hero').innerHTML=r?`<div class="stg"><img src="${img(r,'idle')}" alt=""></div><div class="nmr"><b>${esc(r.name)}</b><span>Lv.${r.lv}</span></div><div class="lbr"><span>${r.lv>=MAXLV?'최고 레벨':'다음 레벨까지'}</span><span>${r.lv>=MAXLV?'MAX':r.exp+' / '+need(r.lv)}</span></div><div class="xpb"><i style="width:${r.lv>=MAXLV?100:Math.min(100,Math.round(r.exp/need(r.lv)*100))}%"></i></div>`
   :`<div class="stg peek"><img src="m/toothbrush/idle.webp" alt=""><img src="m/mouse/idle.webp" alt=""><img src="m/remote/idle.webp" alt="" style="transform:scaleX(-1)"></div><div class="nmr"><b>집 안 물건을 찍으면 몬스터가 깨어나요</b></div>`}
 function drawMis(){drawHero();const m=mis();const L=missionList();
   $('misBox').innerHTML=`<h3 class="ttl">오늘의 미션</h3><div class="leg">오늘의 전설 물건: <b style="color:#8A6200">${esc(legendToday())}</b></div>`+
@@ -342,8 +342,8 @@ function claim(k){const m=mis();if(m.got.includes(k))return;const x=missionList(
 
 /* 대표 몬스터·경험치 */
 function repMon(){const u=load('jjk_rep',null);return dex.find(m=>m.uid===u)||dex[0]||null}
-function giveXp(m,n){let up=0;m.exp+=n;while(m.exp>=need(m.lv)){m.exp-=need(m.lv);m.lv++;up++}save('jjk_dex',dex);return up}
-function statsOf(m){return {hp:m.hp+(m.lv-14)*6,atk:m.atk+(m.lv-14)}}
+function giveXp(m,n){let up=0;if(m.lv>=MAXLV){m.exp=0;return 0}m.exp+=n;while(m.lv<MAXLV&&m.exp>=need(m.lv)){m.exp-=need(m.lv);m.lv++;up++}if(m.lv>=MAXLV)m.exp=0;save('jjk_dex',dex);return up}
+function statsOf(m){const f=.6+.4*m.lv/14;return {hp:Math.round(m.hp*f),atk:Math.round(m.atk*f)}}
 function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1B1F3B;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;z-index:30;max-width:90%';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 
 async function check(){
@@ -362,7 +362,7 @@ function go(s){
 /* 확률 안내 (서버 규칙과 같은 값) */
 function odds(){sheet(`<h3 class="ttl" style="margin:0;font-size:26px">확률 안내</h3>
  <p style="color:var(--mut);margin:6px 0 0">사진으로 몬스터를 깨울 때 진화 라인이 정해집니다.</p>
- <table class="odds"><tr><td>${lineTag({max_stage:3})} 1단계 → Lv.15 → Lv.35</td><td>55%</td></tr><tr><td>${lineTag({max_stage:2})} 1단계 → Lv.25</td><td>30%</td></tr><tr><td>${lineTag({max_stage:1})} 처음부터 강함</td><td>14%</td></tr><tr><td>${lineTag({legend:true})} 금빛, 능력치 크게 높음</td><td>1%</td></tr></table>
+ <table class="odds"><tr><td>${lineTag({max_stage:3})} 1단계 → Lv.10 → Lv.20</td><td>55%</td></tr><tr><td>${lineTag({max_stage:2})} 1단계 → Lv.10</td><td>30%</td></tr><tr><td>${lineTag({max_stage:1})} 처음부터 강함</td><td>14%</td></tr><tr><td>${lineTag({legend:true})} 금빛, 능력치 크게 높음</td><td>1%</td></tr></table>
  <p style="margin:4px 0">오늘의 전설 물건 <b>${esc(legendToday())}</b>을(를) 찍으면 전설 확률 <b>2%</b> (2배)</p>
  <p style="margin:4px 0">전설 없이 <b>100번</b> 깨우면 100번째는 전설 확정 (천장)</p>
  <button class="btn" style="width:100%;margin-top:8px" onclick="App.closeSheet()">닫기</button>`)}
@@ -398,7 +398,7 @@ async function awaken(file,thumb){
   $('awStatus').textContent=mon.legend?'…뭔가 심상치 않다!':'깨어난다!';$('awBar').style.width='100%';
   $('vf').classList.add('shake');await sleep(mon.legend?1800:1100);
   $('flash').classList.toggle('gold',!!mon.legend);$('flash').classList.add('on');sfx(mon.legend?'legend':'awaken');await sleep(120);
-  const entry={uid:Date.now()+'',...mon,photo:thumb,lv:14,exp:need(14)-10,t:Date.now()};
+  const entry={uid:Date.now()+'',...mon,photo:thumb,lv:1,exp:0,t:Date.now()};
   dex.unshift(entry);addNames(entry);save('jjk_dex',dex);App.last=entry;if(!load('jjk_rep',null))save('jjk_rep',entry.uid);
   $('vf').style.display='none';$('awStatus').style.display='none';$('awBar').parentNode.style.display='none';
   $('rvImg').src=img(entry,'idle');$('rvImg').classList.toggle('legendglow',!!entry.legend);$('rvRays').classList.toggle('gold',!!entry.legend);
@@ -439,7 +439,7 @@ async function rage(){if(B.rage<100||B.rageOn||B.stop)return;B.rage=0;B.rageOn=3
   const c=$('cut');c.classList.add('rg');c.querySelector('img').src=img(B.me.m,'special');c.querySelector('img').style.transform='';c.querySelector('p').textContent='폭주 모드!';c.classList.add('on');sfx('rage');await sleep(900);c.classList.remove('on','rg');rageDraw()}
 async function battle(m,opt={}){
   if(!m)return;go('battle');B.stop=false;const g=B.gen=(B.gen||0)+1;B.opt=opt;$('result').classList.remove('on');document.querySelector('#battle .ctl').style.display='';
-  let foeM=opt.foe;if(!foeM){const pool=WILD.filter(id=>id!==m.id);foeM={...SAMPLES[pool[Math.floor(Math.random()*pool.length)]],lv:Math.max(5,m.lv-1),remote:false}}
+  let foeM=opt.foe;if(!foeM){const pool=WILD.filter(id=>id!==m.id);foeM={...SAMPLES[pool[Math.floor(Math.random()*pool.length)]],lv:Math.max(1,m.lv-1),remote:false}}
   $('arena').dataset.room=opt.room||'living';$('foe').classList.remove('boss');
   B.me=fighter('me',m,1);B.foe=fighter('foe',foeM,opt.mult||.85);B.my=m;B.rage=0;B.rageOn=0;rageDraw();
   if(opt.boss)$('foe').classList.add('boss');
@@ -493,8 +493,8 @@ function end(win){
   const again=o.room?`App.explore('${o.room}',${win?Math.min(o.step+1,3):o.step})`:`App.battle(App.byUid('${m.uid}'))`;
   const againLabel=o.room?(win&&o.step<3?'다음 스테이지':'다시 하기'):'한 판 더';
   $('result').innerHTML=`<h3 class="ttl" style="color:${win?'var(--c)':'var(--mut)'}">${win?'승리!':'졌어요…'}</h3>${extra}
-   <div>경험치 +${gain}</div>${up?`<div><b style="color:var(--c)">레벨 업! Lv.${m.lv}</b></div>`:''}
-   <div class="xp"><i style="width:${m.exp/need(m.lv)*100}%"></i></div>
+   <div>${m.lv>=MAXLV?'최고 레벨이에요':'경험치 +'+gain}</div>${up?`<div><b style="color:var(--c)">레벨 업! Lv.${m.lv}</b></div>`:''}
+   <div class="xp"><i style="width:${m.lv>=MAXLV?100:m.exp/need(m.lv)*100}%"></i></div>
    ${canEvo?`<p style="margin:0 0 10px;font-weight:900">${esc(m.name)}이(가) 진화할 수 있어요!</p>`:''}
    <div style="display:flex;gap:10px">${canEvo?`<button class="btn coral" style="flex:1" onclick="App.open('${m.uid}')">진화!</button>`:''}${o.room&&win&&o.step>=3?'':`<button class="btn" style="flex:1" onclick="${again}">${againLabel}</button>`}<button class="btn alt" style="flex:1" onclick="App.go('${o.room?'explore':'dex'}')">${o.room?'탐험':'도감'}</button></div>`;
   $('result').classList.add('on');document.querySelector('#battle .ctl').style.display='none';
@@ -515,7 +515,7 @@ function explore(room,step){
   const r=repMon();if(!r)return;const R=ROOMS.find(x=>x.id===room);const boss=step>=3;
   const s=boss?BOSSES[R.boss]:SAMPLES[WILD[(step+ROOMS.indexOf(R))%WILD.length]];
   const foe={...s,lv:R.base+step*2,remote:false,legend:false};
-  battle(r,{foe,room,step,boss,mult:boss?(R.final?1.4:1.2):.9,label:`${ROOMNAME[room]} ${boss?(R.final?'최종 보스':'보스'):`${step+1}/3`}`});
+  battle(r,{foe,room,step,boss,mult:boss?1.2:.9,label:`${ROOMNAME[room]} ${boss?(R.final?'최종 보스':'보스'):`${step+1}/3`}`});
 }
 function pickRep(){if(!dex.length)return;sheet(`<h3 class="ttl" style="margin:0 0 10px;font-size:24px">대표 몬스터 고르기</h3><div class="pick">${dex.map(m=>`<button onclick="App.setRep('${m.uid}')"><img src="${img(m,'idle')}" alt=""><small>${esc(m.name)} Lv.${m.lv}</small></button>`).join('')}</div>`)}
 function setRep(u){save('jjk_rep',u);closeSheet();drawExplore();toast('대표 몬스터를 바꿨어요')}
@@ -536,7 +536,7 @@ function open(uid){const m=dex.find(x=>x.uid===uid);if(!m)return;
    <div class="big"><img id="bigImg" class="${m.legend?'legendglow':''}" src="${img(m,'idle')}" alt="${esc(m.name)}"><div class="iris" id="iris"></div><div class="was">${m.photo?`<img src="${m.photo}" alt="">`:''}<span>원래는 ${esc(m.object)}</span></div></div>
    <div class="dnm"><b>${esc(m.name)}</b><span class="lv">Lv.${m.lv}</span>${lineTag(m)}</div>
    <div class="dsub">${esc(ROOMNAME[m.room]||'기타')}에서 깨어났어요. ${fin?'지금은 최종 단계예요.':`지금은 ${m.stage}단계예요.`}</div>
-   <div class="dxp"><div class="r"><span>다음 레벨까지 ${need(m.lv)-m.exp}</span><span>${fin?'최종 단계':`Lv.${evoLv(m)}에 진화`}</span></div><div class="xp"><i style="width:${pct(m.exp/need(m.lv)*100)}%"></i></div></div>
+   <div class="dxp"><div class="r"><span>${m.lv>=MAXLV?'최고 레벨':'다음 레벨까지 '+(need(m.lv)-m.exp)}</span><span>${fin?'최종 단계':`Lv.${evoLv(m)}에 진화`}</span></div><div class="xp"><i style="width:${m.lv>=MAXLV?100:pct(m.exp/need(m.lv)*100)}%"></i></div></div>
    <div class="dst"><div><small>체력</small><b>${st.hp}</b><div class="xp"><i style="width:${pct(st.hp/2.5)}%"></i></div></div><div class="a"><small>공격</small><b>${st.atk}</b><div class="xp"><i style="width:${pct(st.atk*2)}%"></i></div></div></div>
    <div class="dmv"><h4>기술</h4><div class="mvc">${m.moves.map(x=>`<span>${esc(x)}</span>`).join('')}<span class="sp"><small>필살기</small>${esc(m.special)}</span></div></div></div>
    <div class="dact"><div class="r1">${canEvo?`<button class="btn blue" onclick="App.evolve('${m.uid}')">진화시키기</button>`:''}<button class="btn" onclick="App.closeSheet();App.battle(App.byUid('${m.uid}'))">전투</button><button class="btn alt" onclick="App.setRep('${m.uid}')">대표로</button></div>
@@ -741,7 +741,7 @@ async function pullIfEmpty(){if(!online||dex.length)return;try{const r=await fet
 /* 영어판(Monstuff): 화면 글자를 통째로 번역. 한국어면 아무것도 하지 않음 */
 let LANG=load('jjk_lang',null)||((navigator.language||'ko').toLowerCase().startsWith('ko')?'ko':'en');
 const EN={
-"찍몬":"Monstuff","새 물건 찍기":"Snap something new","다음 레벨까지":"To next level","마리":"monsters","찍기":"Snap","언어 (Language)":"Language (한국어)","집 안 물건을 찍으면 몬스터가 깨어나요":"Snap a thing at home, wake a monster","사진 찍어서 몬스터 깨우기":"Snap a photo, wake a monster","확률 안내":"Odds","기록 옮기기":"Move my data","물건을 살펴보는 중…":"Looking at your object…","어떤 몬스터가 숨어 있는지 찾는 중…":"Finding the monster inside…","몬스터를 깨우는 중…":"Waking the monster…","거의 다 깨어났어요!":"Almost awake!","깨어난다!":"It's waking up!","…뭔가 심상치 않다!":"…Something special is happening!",
+"찍몬":"Monstuff","새 물건 찍기":"Snap something new","다음 레벨까지":"To next level","최고 레벨":"Max level","최고 레벨이에요":"Max level reached","마리":"monsters","찍기":"Snap","언어 (Language)":"Language (한국어)","집 안 물건을 찍으면 몬스터가 깨어나요":"Snap a thing at home, wake a monster","사진 찍어서 몬스터 깨우기":"Snap a photo, wake a monster","확률 안내":"Odds","기록 옮기기":"Move my data","물건을 살펴보는 중…":"Looking at your object…","어떤 몬스터가 숨어 있는지 찾는 중…":"Finding the monster inside…","몬스터를 깨우는 중…":"Waking the monster…","거의 다 깨어났어요!":"Almost awake!","깨어난다!":"It's waking up!","…뭔가 심상치 않다!":"…Something special is happening!",
 "첫 전투!":"First battle!","도감에 넣기":"Add to Monsterdex","폭주!":"RAGE!","폭주 모드!":"RAGE MODE!","도망":"Run","탐험":"Explore","우리집 탐험":"Home Quest","도감":"Dex","내 도감":"My Monsterdex","퀴즈":"Quiz","원래 뭐였게?":"What was it?","홈":"Home",
 "현관":"Entrance","거실":"Living room","부엌":"Kitchen","욕실":"Bathroom","베란다":"Balcony","내 방":"My room","책상":"Desk","기타":"Other",
 "전설":"Legend","기술":"Moves","필살기":"Special","진화 없음":"No evolution","3단계 진화":"3-stage","2단계 진화":"2-stage","오늘의 미션":"Today's missions","받기":"Claim","받음":"Claimed","확인":"OK","닫기":"Close",
@@ -789,7 +789,7 @@ const EN_RULES=[
  [/^권장 Lv\.(\d+)~(\d+) · 보스: (.+?)( \(최종\))?$/,(m,a,b,c,d)=>`Lv.${a}~${b} · Boss: ${tr(c)}${d?' (final)':''}`],
  [/^다음 레벨까지 (\d+) · 다음 진화 Lv\.(\d+)$/,'Next level in $1 · Evolves at Lv.$2'],[/^다음 레벨까지 (\d+) · 최종 단계$/,'Next level in $1 · Final stage'],
  [/^(정답!|아쉬워요!) (.+)의 정체는$/,(m,a,b)=>`${tr(a)} ${tr(b)} was really a`],[/^(.+)의 정체는$/,(m,a)=>`${tr(a)} was really a`],
- [/^몬스터 (\d+)마리를 불러왔어요$/,'Loaded $1 monsters'],[/^1단계 → Lv\.15 → Lv\.35$/,'Stage 1 → Lv.15 → Lv.35'],[/^1단계 → Lv\.25$/,'Stage 1 → Lv.25'],
+ [/^몬스터 (\d+)마리를 불러왔어요$/,'Loaded $1 monsters'],[/^1단계 → Lv\.10 → Lv\.20$/,'Stage 1 → Lv.10 → Lv.20'],[/^1단계 → Lv\.10$/,'Stage 1 → Lv.10'],
  [/^오늘의 전설 물건$/,'Snap today\'s legend object'],[/^을\(를\) 찍으면 전설 확률$/,' for a'],[/^\(2배\)$/,'legend chance (2x)'],[/^전설 없이$/,'After'],[/^(\d+)번$/,'$1'],[/^깨우면 100번째는 전설 확정 \(천장\)$/,'wakes without a legend, the 100th is guaranteed (pity)'],
  [/^(.+) — 찍몬에서 맞혀 보세요!$/,(m,a)=>a+' — guess it in Monstuff!'],[/^이 몬스터 원래 뭐였게\? 「(.+)」$/,(m,a)=>`What was this monster? "${tr(a)}"`],
  [/^문제를 복사했어요\. 친구에게 붙여 넣어 보내세요$/,'Copied! Paste it to a friend'],[/^소리 끄기$/,'Sound off'],[/^소리 켜기$/,'Sound on'],[/^대표 몬스터를 바꿨어요$/,'Leader changed'],
