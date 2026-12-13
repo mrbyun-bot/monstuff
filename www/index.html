@@ -267,6 +267,7 @@ nav{background:#fff;border-top:1px solid var(--ln);padding-top:6px}nav button{co
 .frcode{font-size:34px;font-weight:900;letter-spacing:6px;background:var(--gr);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin:8px 0}.frcode button{font-size:15px;letter-spacing:0;min-height:44px;padding:0 14px;border-radius:12px;background:#fff;font-weight:900}
 .frin{width:100%;font-size:26px;font-weight:900;letter-spacing:6px;text-transform:uppercase;border:2px solid var(--ln);border-radius:14px;padding:10px 14px;min-height:56px;margin:8px 0;background:#fff;color:var(--ink)}
 .frrec{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.frrec button{background:var(--gr);border-radius:12px;padding:8px 12px;font-weight:800;min-height:44px}
+.top{flex-wrap:wrap;align-items:flex-end}.top span{flex-basis:100%;order:3;margin-top:4px}
 </style>
 <nav aria-label="메뉴">
   <button id="nav-home" class="on" onclick="App.go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
@@ -514,7 +515,7 @@ function speed(){B.spd=B.spd===1?2:1;$('spdBtn').textContent=B.spd+'배'}
 /* 우리집 탐험 */
 function drawExplore(){
   const r=repMon(),p=load('jjk_explore',{});
-  $('repBox').innerHTML=r?`<img src="${img(r,'idle')}" alt=""><div style="flex:1"><small>대표 몬스터</small><b>${esc(r.name)} Lv.${r.lv}</b></div><button class="btn alt" style="min-height:44px" onclick="App.pickRep()">바꾸기</button>`:`<div style="flex:1"><b>아직 몬스터가 없어요</b><small>먼저 사진을 찍어 몬스터를 깨워 주세요</small></div><button class="btn coral" onclick="App.shoot()">찍기</button>`;
+  $('repBox').innerHTML=r?`<img src="${img(r,'idle')}" alt=""><div style="flex:1"><small>대표 몬스터</small><b>${esc(r.name)} Lv.${r.lv}</b><button class="btn alt" style="min-height:44px;margin-top:8px;align-self:flex-start" onclick="App.pickRep()">바꾸기</button></div>`:`<div style="flex:1"><b>아직 몬스터가 없어요</b><small>먼저 사진을 찍어 몬스터를 깨워 주세요</small></div><button class="btn coral" onclick="App.shoot()">찍기</button>`;
   $('roomList').innerHTML=ROOMS.map((R,i)=>{const done=p[R.id]||0;const lock=i>0&&(p[ROOMS[i-1].id]||0)<4;
     return `<button class="card room ${lock?'lock':''}" ${lock||!r?'disabled':''} onclick="App.explore('${R.id}',${Math.min(done,3)})">
       <div class="pic" style="background-image:url(bg/${R.id}.webp)"><img src="m/${BOSSES[R.boss].id}/idle.webp" alt=""></div>
