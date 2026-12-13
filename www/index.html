@@ -211,7 +211,7 @@ body{font:16px/1.5 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',Roboto,san
 .h2{font-size:26px;margin-top:14px}
 nav{background:#fff;border-top:1px solid var(--ln);padding-top:6px}nav button{color:#A3A7B2}nav button.on{color:var(--ink)}
 #home{padding-left:24px;padding-right:24px;gap:12px}
-.hero .stg{background:var(--pn);border-radius:28px;display:grid;place-items:center;height:min(44vh,360px);overflow:hidden}.hero .stg img{height:90%;max-width:92%;object-fit:contain;filter:drop-shadow(0 10px 8px rgba(25,27,34,.18))}
+.hero .stg{background:var(--pn);border-radius:28px;display:grid;place-items:center;height:min(44vh,360px);overflow:hidden}.hero .stg img{height:min(310px,36vh);max-width:92%;object-fit:contain;filter:drop-shadow(0 10px 8px rgba(25,27,34,.18))}
 .hero .stg.peek{display:flex;align-items:flex-end;justify-content:center;height:190px;padding:0 8px}.hero .stg.peek img{height:130px;margin:0 -6px;max-width:none}.hero .stg.peek img:nth-child(2){height:160px;z-index:1}
 .nmr{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}.nmr b{font-size:26px;font-weight:900;line-height:1.2}.nmr span{color:var(--ac);font-weight:700}
 .lbr{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:6px}.xpb{height:8px;border-radius:4px;background:var(--ln);margin-top:6px}.xpb i{display:block;height:100%;border-radius:4px;background:var(--ac)}
@@ -227,7 +227,7 @@ nav{background:#fff;border-top:1px solid var(--ln);padding-top:6px}nav button{co
 .stars i{background:var(--ln)}.stars i.on{background:var(--ac)}.stars i.boss.on{background:var(--red)}.room.lock{opacity:.45}.room .pic{background-color:var(--pn)}
 .qimg{background:var(--pn);border-radius:24px}.choices button{background:var(--gr);box-shadow:none;font-weight:700}.choices button.ok{background:#1F9D55;box-shadow:none}.choices button.no{background:var(--red);box-shadow:none}.score span{background:var(--gr)}
 .sheet>div{background:#fff}.big{background:var(--pn)}.pick button{background:var(--gr);box-shadow:none}.odds td{border-bottom-color:var(--ln)}
-@media(max-height:700px){.hero .stg{height:34vh}.hero .stg.peek{height:150px}.nmr b{font-size:22px}}#hpMe{background:var(--ac)!important}#hpFoe{background:var(--red)!important}#quiz{text-align:left}.score{justify-content:flex-start}#battle{background:#fff;gap:12px}.hud{padding:0 20px;gap:18px}.hp{background:none;padding:0}.hp b{font-size:13px}.hp .g{height:6px;background:var(--ln);margin-top:5px}.hp small{font-size:11px}
+@media(max-height:700px){.hero .stg{height:34vh}.hero .stg img{height:28vh}.hero .stg.peek{height:150px}.nmr b{font-size:22px}}#hpMe{background:var(--ac)!important}#hpFoe{background:var(--red)!important}#quiz{text-align:left}.score{justify-content:flex-start}#battle{background:#fff;gap:12px}.hud{padding:0 20px;gap:18px}.hp{background:none;padding:0}.hp b{font-size:13px}.hp .g{height:6px;background:var(--ln);margin-top:5px}.hp small{font-size:11px}
 .arena{background:var(--pn)!important;background-image:none!important}
 .ft::after{content:"";position:absolute;bottom:-4px;left:14%;right:14%;height:14px;border-radius:50%;background:rgba(25,27,34,.13);z-index:-1}
 .stageTag{background:var(--ink)}
@@ -493,7 +493,7 @@ function end(win){
   const again=o.room?`App.explore('${o.room}',${win?Math.min(o.step+1,3):o.step})`:`App.battle(App.byUid('${m.uid}'))`;
   const againLabel=o.room?(win&&o.step<3?'다음 스테이지':'다시 하기'):'한 판 더';
   $('result').innerHTML=`<h3 class="ttl" style="color:${win?'var(--c)':'var(--mut)'}">${win?'승리!':'졌어요…'}</h3>${extra}
-   <div>경험치 +${gain}${up?` · <b style="color:var(--c)">레벨 업! Lv.${m.lv}</b>`:''}</div>
+   <div>경험치 +${gain}</div>${up?`<div><b style="color:var(--c)">레벨 업! Lv.${m.lv}</b></div>`:''}
    <div class="xp"><i style="width:${m.exp/need(m.lv)*100}%"></i></div>
    ${canEvo?`<p style="margin:0 0 10px;font-weight:900">${esc(m.name)}이(가) 진화할 수 있어요!</p>`:''}
    <div style="display:flex;gap:10px">${canEvo?`<button class="btn coral" style="flex:1" onclick="App.open('${m.uid}')">진화!</button>`:''}${o.room&&win&&o.step>=3?'':`<button class="btn" style="flex:1" onclick="${again}">${againLabel}</button>`}<button class="btn alt" style="flex:1" onclick="App.go('${o.room?'explore':'dex'}')">${o.room?'탐험':'도감'}</button></div>`;
