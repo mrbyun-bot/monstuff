@@ -250,7 +250,7 @@ nav{background:#fff;border-top:1px solid var(--ln);padding-top:6px}nav button{co
 .dst{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.dst>div{background:var(--gr);border-radius:14px;padding:12px 14px}.dst small{font-size:12px;color:var(--mut);font-weight:700}.dst b{display:block;font-size:24px;margin-top:2px}.dst .xp{height:5px;margin-top:8px;background:#E0E3EA}.dst .xp i{background:var(--ink)}.dst .a .xp i{background:var(--red)}
 .mvc{display:flex;flex-wrap:wrap;gap:8px}.mvc span{background:var(--gr);padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}.mvc span.sp{background:#FFE9E7;color:#B23A31}.mvc small{font-size:11px;font-weight:800;margin-right:6px;opacity:.8}
 .dmv{margin-top:12px;padding-bottom:6px}.dmv h4{margin:0 0 4px;font-size:14px}.mvr{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--ln);font-size:15px}.mvr:first-of-type{border-top:0}.mvr.sp b{color:#B23A31}.mvr em{font-style:normal;font-size:12px;font-weight:700;color:#B23A31;background:#FFE9E7;padding:3px 8px;border-radius:6px}
-.dact{position:sticky;bottom:0;background:#fff;margin:12px 0 calc(-18px - env(safe-area-inset-bottom));padding:10px 0 calc(14px + env(safe-area-inset-bottom))}
+.dwrap{display:flex;flex-direction:column;max-height:calc(92vh - 36px - env(safe-area-inset-bottom))}.dscroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}.dact{flex:none;background:#fff;padding-top:12px}
 .dact .r1,.dact .r2{display:flex;gap:10px}.dact .r1 .btn{flex:1;min-height:52px}.dact .r2{margin-top:10px}
 .btn.blue{background:var(--ac);color:#fff}.btn.danger{background:var(--red);color:#fff}
 .ghost{flex:1;min-height:44px;border-radius:14px;background:#fff;border:1.5px solid #D9DCE3;color:#3A3F4E;font:inherit;font-weight:700;font-size:14px}.ghost.del{border-color:#F3B7B9;color:#C93339}
@@ -307,7 +307,7 @@ let dex=cleanDex(load('jjk_dex',[]));
 for(const m of dex){if(m.max_stage==null){const s=SAMPLES[m.id];m.max_stage=s?s.max_stage:3;m.room=m.room||(s&&s.room)||'other'}}
 let dev=load('jjk_dev',null);if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2))).replace(/[^A-Za-z0-9_-]/g,'');save('jjk_dev',dev)}
 let online=false;
-const img=(m,p)=>m.remote?`${API}/files/${encodeURIComponent(m.id)}/${p}.png`:`m/${encodeURIComponent(m.id)}/${p}.webp`;
+const img=(m,p)=>m.remote?`${API}/files/${encodeURIComponent(m.id)}/${p==='special'?'strike':p}.png`:`m/${encodeURIComponent(m.id)}/${p}.webp`;
 const need=lv=>lv*10;
 const evoLv=m=>m.max_stage===2?25:(m.stage===1?15:35);
 const canEvoOf=m=>m.stage<(m.max_stage||1)&&m.lv>=evoLv(m);
@@ -532,15 +532,15 @@ function closeSheet(){$('sheet').classList.remove('on')}
 function open(uid){const m=dex.find(x=>x.uid===uid);if(!m)return;
   const canEvo=canEvoOf(m);const fin=m.stage>=(m.max_stage||1);const st=statsOf(m);
   const pct=n=>Math.max(4,Math.min(100,Math.round(n)));
-  sheet(`<div class="grab"></div>
+  sheet(`<div class="dwrap"><div class="dscroll"><div class="grab"></div>
    <div class="big"><img id="bigImg" class="${m.legend?'legendglow':''}" src="${img(m,'idle')}" alt="${esc(m.name)}"><div class="iris" id="iris"></div><div class="was">${m.photo?`<img src="${m.photo}" alt="">`:''}<span>원래는 ${esc(m.object)}</span></div></div>
    <div class="dnm"><b>${esc(m.name)}</b><span class="lv">Lv.${m.lv}</span>${lineTag(m)}</div>
    <div class="dsub">${esc(ROOMNAME[m.room]||'기타')}에서 깨어났어요. ${fin?'지금은 최종 단계예요.':`지금은 ${m.stage}단계예요.`}</div>
    <div class="dxp"><div class="r"><span>다음 레벨까지 ${need(m.lv)-m.exp}</span><span>${fin?'최종 단계':`Lv.${evoLv(m)}에 진화`}</span></div><div class="xp"><i style="width:${pct(m.exp/need(m.lv)*100)}%"></i></div></div>
    <div class="dst"><div><small>체력</small><b>${st.hp}</b><div class="xp"><i style="width:${pct(st.hp/2.5)}%"></i></div></div><div class="a"><small>공격</small><b>${st.atk}</b><div class="xp"><i style="width:${pct(st.atk*2)}%"></i></div></div></div>
-   <div class="dmv"><h4>기술</h4><div class="mvc">${m.moves.map(x=>`<span>${esc(x)}</span>`).join('')}<span class="sp"><small>필살기</small>${esc(m.special)}</span></div></div>
+   <div class="dmv"><h4>기술</h4><div class="mvc">${m.moves.map(x=>`<span>${esc(x)}</span>`).join('')}<span class="sp"><small>필살기</small>${esc(m.special)}</span></div></div></div>
    <div class="dact"><div class="r1">${canEvo?`<button class="btn blue" onclick="App.evolve('${m.uid}')">진화시키기</button>`:''}<button class="btn" onclick="App.closeSheet();App.battle(App.byUid('${m.uid}'))">전투</button><button class="btn alt" onclick="App.setRep('${m.uid}')">대표로</button></div>
-   <div class="r2">${m.remote?`<button class="ghost" onclick="App.report('${m.uid}')">그림 신고</button>`:''}<button class="ghost del" onclick="App.release('${m.uid}')">놓아주기</button></div></div>`);
+   <div class="r2">${m.remote?`<button class="ghost" onclick="App.report('${m.uid}')">그림 신고</button>`:''}<button class="ghost del" onclick="App.release('${m.uid}')">놓아주기</button></div></div></div>`);
   if(document.querySelector('.scr.on').id!=='dex')go('dex');
 }
 async function iris(to,ms){const el=$('iris');const from=to===0?75:0;const t0=performance.now();return new Promise(res=>{const f=t=>{const p=Math.min(1,(t-t0)/ms);const r=from+(to-from)*p;el.style.background=`radial-gradient(circle at 50% 50%,transparent ${r}%,#1B1F3B ${r+.5}%)`;p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
