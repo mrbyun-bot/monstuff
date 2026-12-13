@@ -158,6 +158,7 @@ nav button.on{color:var(--y)}nav svg{width:24px;height:24px}
 <section id="explore" class="scr">
   <h2 class="ttl h2">우리집 탐험</h2>
   <div class="card rep" id="repBox"></div>
+  <button class="card frbtn" onclick="App.friend()"><b>친구와 대결</b><small>친구 코드를 입력하면 친구의 대표 몬스터와 싸워요</small></button>
   <div id="roomList" style="display:flex;flex-direction:column;gap:12px"></div>
 </section>
 
@@ -262,6 +263,10 @@ nav{background:#fff;border-top:1px solid var(--ln);padding-top:6px}nav button{co
 #me.raging img{transform:scale(1.12)}
 #me.raging::before,#foe.boss::before{content:"";position:absolute;left:6%;right:6%;top:6%;bottom:0;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,rgba(255,59,47,.38),rgba(255,59,47,0))}
 #foe.boss img{height:245px}
+.frbtn{display:block;width:100%;text-align:left;margin:0 0 12px;background:var(--pn)!important;color:var(--ink)}.frbtn b{display:block;font-size:17px}.frbtn small{color:var(--mut);font-weight:700}
+.frcode{font-size:34px;font-weight:900;letter-spacing:6px;background:var(--gr);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin:8px 0}.frcode button{font-size:15px;letter-spacing:0;min-height:44px;padding:0 14px;border-radius:12px;background:#fff;font-weight:900}
+.frin{width:100%;font-size:26px;font-weight:900;letter-spacing:6px;text-transform:uppercase;border:2px solid var(--ln);border-radius:14px;padding:10px 14px;min-height:56px;margin:8px 0;background:#fff;color:var(--ink)}
+.frrec{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.frrec button{background:var(--gr);border-radius:12px;padding:8px 12px;font-weight:800;min-height:44px}
 </style>
 <nav aria-label="메뉴">
   <button id="nav-home" class="on" onclick="App.go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
@@ -449,7 +454,7 @@ async function battle(m,opt={}){
   B.me=fighter('me',m,1);B.foe=fighter('foe',foeM,opt.mult||.85);B.my=m;B.rage=0;B.rageOn=0;rageDraw();
   if(opt.boss)$('foe').classList.add('boss');
   $('stageTag').hidden=!opt.label;$('stageTag').textContent=opt.label||'';
-  $('hpMeN').textContent=`${m.name} Lv.${m.lv}`;$('hpFoeN').textContent=`${opt.boss?'보스 ':'야생 '}${foeM.name} Lv.${foeM.lv}`;bars();
+  $('hpMeN').textContent=`${m.name} Lv.${m.lv}`;$('hpFoeN').textContent=`${opt.boss?'보스 ':opt.friend?'친구 ':'야생 '}${foeM.name} Lv.${foeM.lv}`;bars();
   await sleep(700);if(g!==B.gen)return;
   while(!B.stop&&g===B.gen){
     await attack(B.me,B.foe);if(B.stop||g!==B.gen)return;if(B.foe.hp<=0)return end(true);await sleep(250/B.spd);
@@ -491,17 +496,17 @@ function pop(d,n,k){const s=document.createElement('span');s.className='dmg'+(k=
 function end(win){
   B.stop=true;sfx(win?'win':'lose');const W=win?B.me:B.foe,L=win?B.foe:B.me;setPose(W,'win');L.el.classList.add('down');B.me.el.classList.remove('raging');
   const m=dex.find(x=>x.uid===B.my.uid)||B.my;const o=B.opt||{};
-  const gain=win?(o.boss?60:30):10;const up=giveXp(m,gain);
-  let extra='';
+  const gain=o.friend?(win?20:5):win?(o.boss?60:30):10;const up=giveXp(m,gain);
+  let extra=o.friend?`<p style="margin:0;font-weight:900">친구 대결</p>`:'';
   if(win){bump('win');if(o.room){const p=load('jjk_explore',{});const cur=p[o.room]||0;if(o.step===cur){p[o.room]=cur+1;save('jjk_explore',p)}bump('explore');extra=o.boss?`<p style="margin:0;font-weight:900;color:var(--c)">${esc(ROOMNAME[o.room])} 보스 격파!</p>`:`<p style="margin:0;font-weight:900">스테이지 클리어</p>`}}
   const canEvo=canEvoOf(m);
-  const again=o.room?`App.explore('${o.room}',${win?Math.min(o.step+1,3):o.step})`:`App.battle(App.byUid('${m.uid}'))`;
-  const againLabel=o.room?(win&&o.step<3?'다음 스테이지':'다시 하기'):'한 판 더';
+  const again=o.friend?`App.friendFight('${o.code}')`:o.room?`App.explore('${o.room}',${win?Math.min(o.step+1,3):o.step})`:`App.battle(App.byUid('${m.uid}'))`;
+  const againLabel=o.friend?'다시 하기':o.room?(win&&o.step<3?'다음 스테이지':'다시 하기'):'한 판 더';
   $('result').innerHTML=`<h3 class="ttl" style="color:${win?'var(--c)':'var(--mut)'}">${win?'승리!':'졌어요…'}</h3>${extra}
    <div>${m.lv>=MAXLV?'최고 레벨이에요':'경험치 +'+gain}</div>${up?`<div><b style="color:var(--c)">레벨 업! Lv.${m.lv}</b></div>`:''}
    <div class="xp"><i style="width:${m.lv>=MAXLV?100:m.exp/need(m.lv)*100}%"></i></div>
    ${canEvo?`<p style="margin:0 0 10px;font-weight:900">${esc(m.name)}이(가) 진화할 수 있어요!</p>`:''}
-   <div style="display:flex;gap:10px">${canEvo?`<button class="btn coral" style="flex:1" onclick="App.open('${m.uid}')">진화!</button>`:''}${o.room&&win&&o.step>=3?'':`<button class="btn" style="flex:1" onclick="${again}">${againLabel}</button>`}<button class="btn alt" style="flex:1" onclick="App.go('${o.room?'explore':'dex'}')">${o.room?'탐험':'도감'}</button></div>`;
+   <div style="display:flex;gap:10px">${canEvo?`<button class="btn coral" style="flex:1" onclick="App.open('${m.uid}')">진화!</button>`:''}${o.room&&win&&o.step>=3?'':`<button class="btn" style="flex:1" onclick="${again}">${againLabel}</button>`}<button class="btn alt" style="flex:1" onclick="App.go('${o.room||o.friend?'explore':'dex'}')">${o.room||o.friend?'탐험':'도감'}</button></div>`;
   $('result').classList.add('on');document.querySelector('#battle .ctl').style.display='none';
 }
 function speed(){B.spd=B.spd===1?2:1;$('spdBtn').textContent=B.spd+'배'}
@@ -523,7 +528,32 @@ function explore(room,step){
   battle(r,{foe,room,step,boss,mult:boss?1.2:.9,label:`${ROOMNAME[room]} ${boss?(R.final?'최종 보스':'보스'):`${step+1}/3`}`});
 }
 function pickRep(){if(!dex.length)return;sheet(`<h3 class="ttl" style="margin:0 0 10px;font-size:24px">대표 몬스터 고르기</h3><div class="pick">${dex.map(m=>`<button onclick="App.setRep('${m.uid}')"><img src="${img(m,'idle')}" alt=""><small>${esc(m.name)} Lv.${m.lv}</small></button>`).join('')}</div>`)}
-function setRep(u){save('jjk_rep',u);closeSheet();drawExplore();toast('대표 몬스터를 바꿨어요')}
+/* 친구 대결: 친구의 대표 몬스터를 서버에서 받아 자동 전투 */
+const FR_KEY='jjk_friend';
+function friendMon(m){return {id:m.id,remote:!!m.remote,name:m.name,object:m.object,special:m.special,moves:m.moves,stage:m.stage,max_stage:m.max_stage||1,lv:m.lv,hp:m.hp,atk:m.atk,legend:!!m.legend,room:m.room||'other',en:m.en||null}}
+async function pushFriend(){const f=load(FR_KEY,{});if(!f.on||!online)return null;const r=repMon();if(!r)return null;
+  try{const res=await fetch(API+'/api/friend',{method:'PUT',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({mon:friendMon(r)})});const j=await res.json();if(res.ok&&j.code){f.code=j.code;save(FR_KEY,f);return j.code}}catch(e){}return null}
+function friend(){
+  const r=repMon();if(!r){sheet(`<h3 class="ttl" style="margin:0 0 10px;font-size:24px">친구와 대결</h3><p>먼저 몬스터를 깨워 주세요.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
+  const f=load(FR_KEY,{}),rec=load('jjk_friends',[]);
+  const mine=f.on?`<p style="margin:0">내 친구 코드를 알려 주면 친구가 ${esc(r.name)}와 싸워요</p><div class="frcode"><span id="frMine">${f.code||'······'}</span><button onclick="App.copyFriend()">복사</button></div><p style="margin:0 0 14px;color:var(--mut);font-weight:700">대표 몬스터를 바꾸면 자동으로 따라 바뀌어요</p>`
+   :`<p style="margin:0 0 10px">친구가 내 대표 몬스터와 싸우게 하려면 코드를 만들어요. 대표 몬스터의 이름, 레벨, 능력치, 기술이 코드를 아는 사람에게 보여요. 집 사진은 올라가지 않아요.</p><button class="btn blue" style="width:100%;margin-bottom:14px" onclick="App.friendOn()">내 코드 만들기</button>`;
+  sheet(`<h3 class="ttl" style="margin:0 0 10px;font-size:24px">친구와 대결</h3>${mine}
+   <h4 style="margin:0">친구 코드</h4><input class="frin" id="frIn" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="······">
+   ${rec.length?`<div class="frrec">${rec.map(x=>`<button onclick="App.friendFight('${x.code}')">${esc(x.name)} Lv.${x.lv}</button>`).join('')}</div>`:''}
+   <button class="btn" style="width:100%" onclick="App.friendFight()">대결하기</button>`);
+  if(f.on)pushFriend().then(c=>{const e=$('frMine');if(e&&c)e.textContent=c})}
+async function friendOn(){if(!online){toast('인터넷에 연결해 주세요');return}save(FR_KEY,{on:true});const c=await pushFriend();if(!c){save(FR_KEY,{});toast('코드를 만들지 못했어요. 잠시 뒤에 다시 해 주세요');return}friend()}
+function copyFriend(){const c=(load(FR_KEY,{}).code)||'';try{navigator.clipboard.writeText(c);toast('코드를 복사했어요')}catch(e){toast('코드: '+c)}}
+async function friendFight(code){
+  code=String(code||$('frIn').value||'').trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code)){toast('코드는 6자리예요');return}
+  const m=repMon();if(!m)return;if(!online){toast('인터넷에 연결해 주세요');return}
+  if(code===load(FR_KEY,{}).code){toast('내 코드예요. 친구의 코드를 넣어 주세요');return}
+  let j;try{const r=await fetch(API+'/api/friend/'+code);j=await r.json();if(!r.ok){toast(j.error||'불러오지 못했어요');return}}catch(e){toast('불러오지 못했어요. 인터넷 연결을 확인해 주세요');return}
+  const mon=j.mon;if(!mon||!mon.name){toast('불러오지 못했어요');return}
+  addNames(mon);const rec=load('jjk_friends',[]).filter(x=>x.code!==code);rec.unshift({code,name:mon.name,lv:mon.lv});save('jjk_friends',rec.slice(0,5));
+  closeSheet();battle(m,{foe:{...mon,remote:!!mon.remote},mult:1,friend:true,code,label:'친구 대결'})}
+function setRep(u){save('jjk_rep',u);closeSheet();drawExplore();toast('대표 몬스터를 바꿨어요');pushFriend()}
 
 /* 도감 */
 function drawDex(){
@@ -727,7 +757,7 @@ document.addEventListener('pointerdown',()=>{if(SND.on&&!SND.timer){const s=docu
 /* 도감 서버 저장 · 복구 코드 */
 let syncT=null;
 function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncNow,1500)}
-async function syncNow(){if(!online)return;try{await fetch(API+'/api/dex',{method:'PUT',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({dex,explore:load('jjk_explore',{})})})}catch(e){}}
+async function syncNow(){if(!online)return;try{await fetch(API+'/api/dex',{method:'PUT',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({dex,explore:load('jjk_explore',{})})})}catch(e){}pushFriend()}
 async function backup(){
   if(!online){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">기록 옮기기</h3><p style="color:var(--mut)">서버에 연결되면 도감이 자동으로 저장되고, 복구 코드로 다른 폰에서 불러올 수 있어요. 지금은 시험 모드라 이 폰에만 저장됩니다.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
   sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">기록 옮기기</h3><p style="color:var(--mut);margin:0 0 10px">도감은 서버에 자동 저장됩니다. 원래 물건 사진은 이 폰에만 남고 서버에는 저장하지 않아요.</p>
@@ -746,7 +776,7 @@ async function pullIfEmpty(){if(!online||dex.length)return;try{const r=await fet
 /* 영어판(Monstuff): 화면 글자를 통째로 번역. 한국어면 아무것도 하지 않음 */
 let LANG=load('jjk_lang',null)||((navigator.language||'ko').toLowerCase().startsWith('ko')?'ko':'en');
 const EN={
-"찍몬":"Monstuff","새 물건 찍기":"Snap something new","다음 레벨까지":"To next level","최고 레벨":"Max level","최고 레벨이에요":"Max level reached","마리":"monsters","찍기":"Snap","언어 (Language)":"Language (한국어)","집 안 물건을 찍으면 몬스터가 깨어나요":"Snap a thing at home, wake a monster","사진 찍어서 몬스터 깨우기":"Snap a photo, wake a monster","확률 안내":"Odds","기록 옮기기":"Move my data","물건을 살펴보는 중…":"Looking at your object…","어떤 몬스터가 숨어 있는지 찾는 중…":"Finding the monster inside…","몬스터를 깨우는 중…":"Waking the monster…","거의 다 깨어났어요!":"Almost awake!","깨어난다!":"It's waking up!","…뭔가 심상치 않다!":"…Something special is happening!",
+"찍몬":"Monstuff","새 물건 찍기":"Snap something new","다음 레벨까지":"To next level","최고 레벨":"Max level","친구와 대결":"Friend battle","친구 코드를 입력하면 친구의 대표 몬스터와 싸워요":"Enter a friend's code to fight their lead monster","친구 대결":"Friend battle","내 코드 만들기":"Get my code","복사":"Copy","친구 코드":"Friend code","대결하기":"Battle","먼저 몬스터를 깨워 주세요.":"Wake a monster first.","대표 몬스터를 바꾸면 자동으로 따라 바뀌어요":"Changing your lead monster updates it automatically","코드는 6자리예요":"Codes have 6 characters","내 코드예요. 친구의 코드를 넣어 주세요":"That is your code. Enter a friend's code","코드를 복사했어요":"Code copied","인터넷에 연결해 주세요":"Connect to the internet","없는 코드예요. 다시 확인해 주세요":"Code not found. Check it again","최고 레벨이에요":"Max level reached","마리":"monsters","찍기":"Snap","언어 (Language)":"Language (한국어)","집 안 물건을 찍으면 몬스터가 깨어나요":"Snap a thing at home, wake a monster","사진 찍어서 몬스터 깨우기":"Snap a photo, wake a monster","확률 안내":"Odds","기록 옮기기":"Move my data","물건을 살펴보는 중…":"Looking at your object…","어떤 몬스터가 숨어 있는지 찾는 중…":"Finding the monster inside…","몬스터를 깨우는 중…":"Waking the monster…","거의 다 깨어났어요!":"Almost awake!","깨어난다!":"It's waking up!","…뭔가 심상치 않다!":"…Something special is happening!",
 "첫 전투!":"First battle!","도감에 넣기":"Add to Monsterdex","폭주!":"RAGE!","폭주 모드!":"RAGE MODE!","도망":"Run","탐험":"Explore","우리집 탐험":"Home Quest","도감":"Dex","내 도감":"My Monsterdex","퀴즈":"Quiz","원래 뭐였게?":"What was it?","홈":"Home",
 "현관":"Entrance","거실":"Living room","부엌":"Kitchen","욕실":"Bathroom","베란다":"Balcony","내 방":"My room","책상":"Desk","기타":"Other",
 "전설":"Legend","기술":"Moves","필살기":"Special","진화 없음":"No evolution","3단계 진화":"3-stage","2단계 진화":"2-stage","오늘의 미션":"Today's missions","받기":"Claim","받음":"Claimed","확인":"OK","닫기":"Close",
@@ -798,7 +828,7 @@ const EN_RULES=[
  [/^오늘의 전설 물건$/,'Snap today\'s legend object'],[/^을\(를\) 찍으면 전설 확률$/,' for a'],[/^\(2배\)$/,'legend chance (2x)'],[/^전설 없이$/,'After'],[/^(\d+)번$/,'$1'],[/^깨우면 100번째는 전설 확정 \(천장\)$/,'wakes without a legend, the 100th is guaranteed (pity)'],
  [/^(.+) — 찍몬에서 맞혀 보세요!$/,(m,a)=>a+' — guess it in Monstuff!'],[/^이 몬스터 원래 뭐였게\? 「(.+)」$/,(m,a)=>`What was this monster? "${tr(a)}"`],
  [/^문제를 복사했어요\. 친구에게 붙여 넣어 보내세요$/,'Copied! Paste it to a friend'],[/^소리 끄기$/,'Sound off'],[/^소리 켜기$/,'Sound on'],[/^대표 몬스터를 바꿨어요$/,'Leader changed'],
- [/^(.+) 경험치$/,(m,a)=>`${tr(a)} XP`],[/^진화한 (.+)$/,(m,a)=>`Evolved ${tr(a)}`],[/^최종 (.+)$/,(m,a)=>`Final ${tr(a)}`],[/^전설의 (.+)$/,(m,a)=>`Legendary ${tr(a)}`],[/^(보스|야생) (.+) Lv\.(\d+)$/,(m,a,b,c)=>`${a==='보스'?'Boss':'Wild'} ${tr(b)} Lv.${c}`],[/^(.+) Lv\.(\d+)$/,(m,a,b)=>`${tr(a)} Lv.${b}`]];
+ [/^(.+) 경험치$/,(m,a)=>`${tr(a)} XP`],[/^진화한 (.+)$/,(m,a)=>`Evolved ${tr(a)}`],[/^최종 (.+)$/,(m,a)=>`Final ${tr(a)}`],[/^전설의 (.+)$/,(m,a)=>`Legendary ${tr(a)}`],[/^(보스|야생|친구) (.+) Lv\.(\d+)$/,(m,a,b,c)=>`${a==='보스'?'Boss':a==='친구'?'Friend':'Wild'} ${tr(b)} Lv.${c}`],[/^내 친구 코드를 알려 주면 친구가 (.+)와 싸워요$/,(m,a)=>`Share your code and a friend can fight ${tr(a)}`],[/^(.+) Lv\.(\d+)$/,(m,a,b)=>`${tr(a)} Lv.${b}`]];
 function tr(s){if(LANG==='ko'||s==null)return s;const k=String(s);const t=k.trim();if(!t||!/[가-힣]/.test(t))return k;
   if(EN[t]!=null)return k.replace(t,EN[t]);for(const [re,rep] of EN_RULES){if(re.test(t))return k.replace(t,t.replace(re,rep))}return k}
 function addNames(m){if(!m||!m.en)return;for(const [a,b] of [[m.name,m.en.name],[m.object,m.en.object],[m.special,m.en.special]])if(a&&b)EN[a]=b;(m.moves||[]).forEach((x,i)=>{if(m.en.moves&&m.en.moves[i])EN[x]=m.en.moves[i]})}
@@ -812,7 +842,7 @@ function applyLang(){document.documentElement.lang=LANG;document.title=LANG==='e
   if(LANG==='en'){dex.forEach(addNames);trTree(document.body);trObs.observe(document.body,{subtree:true,childList:true,characterData:true})}}
 function toggleLang(){LANG=LANG==='ko'?'en':'ko';save('jjk_lang',LANG);location.reload()}
 
-window.App={CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,quizNext,answer,share,byUid:u=>dex.find(x=>x.uid===u),refill(){save('jjk_free',{d:today(),n:0});closeSheet();drawFree()},last:null};
+window.App={friend,friendOn,friendFight,copyFriend,CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,quizNext,answer,share,byUid:u=>dex.find(x=>x.uid===u),refill(){save('jjk_free',{d:today(),n:0});closeSheet();drawFree()},last:null};
 drawFree();drawMis();drawSnd();applyLang();const ready=check().then(()=>Promise.all([pullIfEmpty(),refreshMe()]));
 }
 </script>
