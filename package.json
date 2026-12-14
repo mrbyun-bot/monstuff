@@ -12,7 +12,8 @@
     "@capacitor/splash-screen": "latest",
     "@capacitor/filesystem": "latest",
     "@capacitor/share": "latest",
-    "@capacitor/haptics": "latest"
+    "@capacitor/haptics": "latest",
+    "@capacitor-community/admob": "latest"
   },
   "devDependencies": {
     "@capacitor/assets": "latest",

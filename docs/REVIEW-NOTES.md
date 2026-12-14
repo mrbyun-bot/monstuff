@@ -25,7 +25,7 @@ User-generated / AI content safeguards (Guideline 1.2, 5.1.2)
 - Photos are deleted from our server right after the monster is made and are never used for AI training.
 
 Privacy policy and terms are in Settings and at the URLs in App Store Connect.
-The App contains no ads, no tracking and no third-party analytics.
+The App shows optional rewarded video ads (Google AdMob) only when the player taps "Watch an ad" (to get 1 extra free snap, or double XP after a win). There are no banner or interstitial ads, no ads during battles, and no tracking prompt; ads are non-personalized unless the player consents where required. No third-party analytics.
 Odds for random elements (evolution line, legendary) are disclosed in-app under Settings → "Odds" and no loot boxes are sold.
 
 ---

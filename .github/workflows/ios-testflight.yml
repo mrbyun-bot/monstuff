@@ -10,6 +10,10 @@ on:
         description: "앱 버전(스토어에 보이는 번호, 예: 1.0.0)"
         type: string
         default: "1.0.0"
+      real_ads:
+        description: "실제 AdMob ID 로 올리기(끄면 구글 시험 광고)"
+        type: boolean
+        default: false
       runner:
         description: "맥 러너 이미지"
         type: choice
@@ -63,6 +67,22 @@ jobs:
         with:
           node-version: 24
 
+      - name: 광고 설정 (기본은 구글 시험 광고, real_ads 를 켜면 실제 ID)
+        env:
+          ADMOB_IOS_APP_ID: ${{ secrets.ADMOB_IOS_APP_ID }}
+          ADMOB_IOS_REWARDED: ${{ secrets.ADMOB_IOS_REWARDED }}
+        run: |
+          if [ "${{ inputs.real_ads }}" = "true" ]; then
+            for n in ADMOB_IOS_APP_ID ADMOB_IOS_REWARDED; do
+              if [ -z "${!n}" ]; then echo "::error::real_ads 를 켰지만 $n 비밀 값이 없습니다."; exit 1; fi
+            done
+            perl -0pi -e "s#const AD_UNIT='[^']*',AD_TEST=true;#const AD_UNIT='$ADMOB_IOS_REWARDED',AD_TEST=false;#" www/index.html
+            grep -q "AD_TEST=false" www/index.html || { echo "::error::광고 ID 치환 실패"; exit 1; }
+            echo "GAD_APP_ID=$ADMOB_IOS_APP_ID" >> "$GITHUB_ENV"
+          else
+            echo "GAD_APP_ID=ca-app-pub-3940256099942544~1458002511" >> "$GITHUB_ENV"
+          fi
+
       - name: iOS 프로젝트 만들기
         run: |
           npm install --no-audit --no-fund --legacy-peer-deps
@@ -86,6 +106,11 @@ jobs:
           $PB -c "Add :NSCameraUsageDescription string Take a photo of an object to wake up its monster." $P 2>/dev/null || true
           $PB -c "Add :NSPhotoLibraryUsageDescription string Choose a photo of an object to wake up its monster." $P 2>/dev/null || true
           $PB -c "Add :ITSAppUsesNonExemptEncryption bool false" $P 2>/dev/null || true
+          $PB -c "Delete :GADApplicationIdentifier" $P 2>/dev/null || true
+          $PB -c "Add :GADApplicationIdentifier string $GAD_APP_ID" $P
+          $PB -c "Add :SKAdNetworkItems array" $P 2>/dev/null || true
+          $PB -c "Add :SKAdNetworkItems:0 dict" $P 2>/dev/null || true
+          $PB -c "Add :SKAdNetworkItems:0:SKAdNetworkIdentifier string cstr6suwn9.skadnetwork" $P 2>/dev/null || true
           $PB -c "Add :CFBundleAllowMixedLocalizations bool true" $P 2>/dev/null || true
           $PB -c "Delete :UISupportedInterfaceOrientations" $P 2>/dev/null || true
           $PB -c "Add :UISupportedInterfaceOrientations array" $P
