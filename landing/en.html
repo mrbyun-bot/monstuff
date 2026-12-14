@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monstuff - Snap an object, wake a monster</title>
+<meta name="description" content="Take a photo of a mouse, a toothbrush or a remote, and AI turns it into a monster. Collect them, train them, and battle your friends.">
+<style>
+:root{--ink:#191B22;--mut:#5C6270;--blue:#3B6FD8;--panel:#EAF1FF;--gray:#F1F3F6;--line:#EDEFF3}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fff;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.65;font-size:17px;word-break:keep-all}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{display:flex;align-items:center;gap:12px;padding:20px 0}
+header img{width:40px;height:40px;border-radius:10px}
+header b{font-size:20px}
+header span{margin-left:auto;display:flex;gap:18px;font-size:15px;color:var(--mut)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:36px 0 72px}
+h1{font-size:46px;line-height:1.25;margin:0 0 18px;letter-spacing:-.02em}
+.lead{font-size:19px;color:var(--mut);max-width:30em;margin:0 0 28px}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:15px 26px;border-radius:14px}
+.note{margin:12px 0 0;font-size:14px;color:var(--mut)}
+.phone{border:8px solid var(--ink);border-radius:38px;overflow:hidden;background:#fff;line-height:0}
+.phone img{width:100%;height:auto;display:block}
+.hero .phone{max-width:300px;justify-self:center}
+.band{background:var(--panel);padding:64px 0}
+.band h2,.sec h2{font-size:30px;margin:0 0 14px;letter-spacing:-.01em}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:28px}
+.steps p{margin:6px 0 0;color:var(--mut)}
+.steps b{font-size:19px}
+.sec{padding:72px 0}
+.split{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:center}
+.split.rev{grid-template-columns:1.2fr .8fr}
+.split .phone{max-width:280px}
+.bosses{display:flex;gap:8px;margin-top:22px}
+.bosses img{width:96px;height:96px;object-fit:contain;background:var(--gray);border-radius:12px}
+.facts{background:var(--gray);padding:56px 0}
+.facts ul{margin:14px 0 0;padding-left:20px;max-width:40em}
+.facts li{margin:6px 0}
+footer{padding:36px 0 56px;font-size:14px;color:var(--mut)}
+footer a{margin-right:18px}
+@media(max-width:760px){
+ body{font-size:16px}
+ h1{font-size:32px}
+ .hero,.split,.split.rev{grid-template-columns:1fr;gap:28px}
+ .hero{padding:12px 0 48px}
+ .steps{grid-template-columns:1fr;gap:20px}
+ .sec{padding:48px 0}.band{padding:44px 0}
+ .split .phone,.hero .phone{max-width:260px;justify-self:start}
+ .split.rev .phone{order:2}
+ header span{display:none}
+}
+.btn.soon{background:var(--gray);color:var(--ink)}
+</style></head><body>
+<div class="wrap">
+<header><img src="img/icon.webp" alt=""><b>Monstuff</b><span><a href="#how">How it works</a><a href="#safe">Safety and privacy</a><a href="index.html">한국어</a></span></header>
+<section class="hero">
+ <div>
+  <h1>Snap something at home. A monster wakes up.</h1>
+  <p class="lead">Photograph a mouse, a toothbrush, a remote. The object becomes a one-of-a-kind monster. Collect them, level them up, and fight your friends' monsters.</p>
+  <span class="btn soon">Coming soon to the App Store</span>
+  <p class="note">For iPhone. You can wake up to 3 monsters free every day.</p>
+ </div>
+ <div class="phone"><img src="img/home_en.webp" alt="Monstuff home screen with a mouse monster"></div>
+</section>
+</div>
+
+<section class="band" id="how"><div class="wrap">
+ <h2>How it works</h2>
+ <div class="steps">
+  <div><b>Snap an object</b><p>A cup, a shoe, a remote, anything. Keep faces out of the shot and photograph only the object.</p></div>
+  <div><b>Wait about 30 seconds</b><p>AI recognizes the object and creates the monster's look and powers.</p></div>
+  <div><b>Collect and grow</b><p>Monsters level up as they fight, and evolve at levels 10 and 20.</p></div>
+ </div>
+</div></section>
+
+<div class="wrap">
+<section class="sec"><div class="split">
+ <div class="phone"><img src="img/dex_en.webp" alt="Monsterdex screen"></div>
+ <div>
+  <h2>Same object, different monster</h2>
+  <p>Legendary monsters wake up golden with much higher stats. Fill in the empty slots in your Dex one by one.</p>
+ </div>
+</div></section>
+
+<section class="sec" style="padding-top:0"><div class="split rev">
+ <div>
+  <h2>Every room has a boss</h2>
+  <p>The shoe cabinet at the door, the fridge in the kitchen, the toilet overlord in the bathroom. Beat a room's boss to unlock the next room. Enter a friend's code to battle their lead monster too.</p>
+  <div class="bosses"><img src="img/fridge.webp" alt=""><img src="img/toilet.webp" alt=""><img src="img/mouse.webp" alt=""></div>
+ </div>
+ <div class="phone"><img src="img/battle_en.webp" alt="Battle screen"></div>
+</div></section>
+</div>
+
+<section class="facts" id="safe"><div class="wrap">
+ <h2 style="font-size:26px;margin:0">Safety and privacy</h2>
+ <ul>
+  <li>No sign-up and no login.</li>
+  <li>Photos are deleted from our server right after the monster is made, and are never used for AI training.</li>
+  <li>You can report any odd image from the Dex, and delete all your data in Settings.</li>
+  <li>No ads and no tracking. All odds are shown in Settings under Odds.</li>
+ </ul>
+</div></section>
+
+<div class="wrap"><footer>
+ <a href="privacy_en.html">Privacy Policy</a><a href="terms_en.html">Terms of Use</a><a href="mailto:mrbyun11@gmail.com">Contact mrbyun11@gmail.com</a>
+ <p>Operated by Mr.Byun</p>
+</footer></div>
+</body></html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>찍몬 - 집에 있는 물건을 찍으면 몬스터가 깨어나요</title>
+<meta name="description" content="마우스, 칫솔, 리모컨 같은 집 안 물건을 사진으로 찍으면 AI가 몬스터로 만들어 줘요. 모으고, 키우고, 친구와 겨뤄 보세요.">
+<style>
+:root{--ink:#191B22;--mut:#5C6270;--blue:#3B6FD8;--panel:#EAF1FF;--gray:#F1F3F6;--line:#EDEFF3}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fff;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.65;font-size:17px;word-break:keep-all}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{display:flex;align-items:center;gap:12px;padding:20px 0}
+header img{width:40px;height:40px;border-radius:10px}
+header b{font-size:20px}
+header span{margin-left:auto;display:flex;gap:18px;font-size:15px;color:var(--mut)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:36px 0 72px}
+h1{font-size:46px;line-height:1.25;margin:0 0 18px;letter-spacing:-.02em}
+.lead{font-size:19px;color:var(--mut);max-width:30em;margin:0 0 28px}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:15px 26px;border-radius:14px}
+.note{margin:12px 0 0;font-size:14px;color:var(--mut)}
+.phone{border:8px solid var(--ink);border-radius:38px;overflow:hidden;background:#fff;line-height:0}
+.phone img{width:100%;height:auto;display:block}
+.hero .phone{max-width:300px;justify-self:center}
+.band{background:var(--panel);padding:64px 0}
+.band h2,.sec h2{font-size:30px;margin:0 0 14px;letter-spacing:-.01em}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:28px}
+.steps p{margin:6px 0 0;color:var(--mut)}
+.steps b{font-size:19px}
+.sec{padding:72px 0}
+.split{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:center}
+.split.rev{grid-template-columns:1.2fr .8fr}
+.split .phone{max-width:280px}
+.bosses{display:flex;gap:8px;margin-top:22px}
+.bosses img{width:96px;height:96px;object-fit:contain;background:var(--gray);border-radius:12px}
+.facts{background:var(--gray);padding:56px 0}
+.facts ul{margin:14px 0 0;padding-left:20px;max-width:40em}
+.facts li{margin:6px 0}
+footer{padding:36px 0 56px;font-size:14px;color:var(--mut)}
+footer a{margin-right:18px}
+@media(max-width:760px){
+ body{font-size:16px}
+ h1{font-size:32px}
+ .hero,.split,.split.rev{grid-template-columns:1fr;gap:28px}
+ .hero{padding:12px 0 48px}
+ .steps{grid-template-columns:1fr;gap:20px}
+ .sec{padding:48px 0}.band{padding:44px 0}
+ .split .phone,.hero .phone{max-width:260px;justify-self:start}
+ .split.rev .phone{order:2}
+ header span{display:none}
+}
+.btn.soon{background:var(--gray);color:var(--ink)}
+</style></head><body>
+<div class="wrap">
+<header><img src="img/icon.webp" alt=""><b>찍몬</b><span><a href="#how">어떻게 해요</a><a href="#safe">안전과 개인정보</a><a href="en.html">English</a></span></header>
+<section class="hero">
+ <div>
+  <h1>집에 있는 물건을 찍으면 몬스터가 깨어나요</h1>
+  <p class="lead">마우스, 칫솔, 리모컨을 사진으로 찍어 보세요. 사진 속 물건이 하나뿐인 몬스터가 돼요. 모으고, 키우고, 친구의 몬스터와 겨뤄 보세요.</p>
+  <span class="btn soon">App Store 출시 준비 중</span>
+  <p class="note">아이폰용이에요. 매일 3마리까지 무료로 깨울 수 있어요.</p>
+ </div>
+ <div class="phone"><img src="img/home.webp" alt="찍몬 홈 화면: 클릭마우스 몬스터"></div>
+</section>
+</div>
+
+<section class="band" id="how"><div class="wrap">
+ <h2>이렇게 해요</h2>
+ <div class="steps">
+  <div><b>물건을 찍어요</b><p>컵, 신발, 리모컨, 무엇이든 괜찮아요. 사람 얼굴은 빼고 물건만 찍어 주세요.</p></div>
+  <div><b>30초쯤 기다려요</b><p>AI가 물건을 알아보고 몬스터 모습과 능력을 만들어요.</p></div>
+  <div><b>도감에 모아 키워요</b><p>싸울수록 레벨이 올라요. 레벨 10과 20에는 진화해요.</p></div>
+ </div>
+</div></section>
+
+<div class="wrap">
+<section class="sec"><div class="split">
+ <div class="phone"><img src="img/dex.webp" alt="도감 화면"></div>
+ <div>
+  <h2>같은 물건도 몬스터는 달라요</h2>
+  <p>전설 몬스터는 금빛으로 깨어나고 능력치가 훨씬 높아요. 도감의 빈칸을 하나씩 채워 보세요.</p>
+ </div>
+</div></section>
+
+<section class="sec" style="padding-top:0"><div class="split rev">
+ <div>
+  <h2>집 안 방마다 보스가 있어요</h2>
+  <p>현관의 신발장, 부엌의 냉장고, 욕실의 변기 대마왕. 방의 보스를 쓰러뜨리면 다음 방이 열려요. 친구 코드를 입력하면 친구의 대표 몬스터와도 싸울 수 있어요.</p>
+  <div class="bosses"><img src="img/fridge.webp" alt=""><img src="img/toilet.webp" alt=""><img src="img/mouse.webp" alt=""></div>
+ </div>
+ <div class="phone"><img src="img/battle.webp" alt="전투 화면"></div>
+</div></section>
+</div>
+
+<section class="facts" id="safe"><div class="wrap">
+ <h2 style="font-size:26px;margin:0">안전과 개인정보</h2>
+ <ul>
+  <li>가입도 로그인도 없어요.</li>
+  <li>사진은 몬스터를 만든 뒤 서버에서 바로 지우고, AI 학습에 쓰지 않아요.</li>
+  <li>이상한 그림은 도감에서 바로 신고할 수 있고, 설정에서 모든 기록을 지울 수 있어요.</li>
+  <li>광고와 추적이 없어요. 확률은 설정의 확률 안내에 모두 공개해요.</li>
+ </ul>
+</div></section>
+
+<div class="wrap"><footer>
+ <a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a><a href="mailto:mrbyun11@gmail.com">문의 mrbyun11@gmail.com</a>
+ <p>운영자 Mr.Byun</p>
+</footer></div>
+</body></html>
