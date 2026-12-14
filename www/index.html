@@ -54,6 +54,18 @@ nav button.on{color:var(--y)}nav svg{width:24px;height:24px}
 .mi button{min-height:40px;font-size:14px;padding:0 12px;box-shadow:0 3px 0 #C9921A}
 .setl{display:flex;flex-direction:column;gap:0}.setl button{display:flex;justify-content:space-between;align-items:center;min-height:52px;border:0;border-top:1px solid #DFE5EF;background:none;font:inherit;font-weight:700;font-size:16px;color:var(--ink);padding:0 4px;text-align:left}.setl button:first-child{border-top:0}.setl button.red{color:#C4382B}
 .aiul{margin:8px 0 10px;padding-left:18px;color:var(--ink)}.aiul li{margin:4px 0}.minor{display:flex;justify-content:center;gap:18px;margin-top:10px}.minor button{background:none;border:0;color:var(--mut);font:inherit;font-weight:700;font-size:14px;min-height:40px;text-decoration:underline}
+#moves{display:flex;gap:8px;padding:0 20px 10px}
+#moves button{flex:1;min-height:60px;border:0;border-radius:14px;background:#F1F3F6;color:#191B22;font-weight:800;font-size:14px;line-height:1.25;padding:6px 4px;font-family:inherit}
+#moves button small{display:block;font-weight:600;font-size:11px;color:#5C6270;margin-top:2px}
+#moves button.go{background:#191B22;color:#fff}#moves button.go small{color:#C9CEDA}
+#moves button:disabled{opacity:.45}
+#foe.boss img{height:275px}
+#foe.boss::before{background:radial-gradient(closest-side,rgba(255,59,47,.6),rgba(255,59,47,0));animation:bossp .9s ease-in-out infinite alternate}
+@keyframes bossp{to{transform:scale(1.14)}}
+.bossin{position:absolute;inset:0;z-index:9;background:rgba(10,12,20,.82);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;gap:6px}
+.bossin.on{display:flex;animation:bshake .35s linear 2}.bossin b{font-size:34px;color:#FF5A4E}.bossin span{font-size:18px;font-weight:700}
+@keyframes bshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.expinfo{margin:0;color:#5C6270;font-size:14px}
 </style>
 <section id="home" class="scr on">
   <div class="top"><b>찍몬</b><span id="freeBox"></span></div>
@@ -136,7 +148,9 @@ nav button.on{color:var(--y)}nav svg{width:24px;height:24px}
     <div class="ft" id="me"><span class="say"></span><img alt="내 몬스터"></div>
     <div class="ft" id="foe"><span class="say"></span><img alt="상대 몬스터"></div>
     <div class="cut" id="cut"><img alt=""><p class="ttl"></p></div>
+    <div class="bossin" id="bossin"><b></b><span>보스 등장!</span></div>
   </div>
+  <div id="moves"></div>
   <div class="ctl">
     <button class="btn rage" id="rageBtn" onclick="App.rage()" disabled><i id="rageBar"></i><span id="rageTxt">폭주 게이지</span></button>
     <button class="btn alt" style="flex:1" id="spdBtn" onclick="App.speed()">1배</button>
@@ -159,6 +173,7 @@ nav button.on{color:var(--y)}nav svg{width:24px;height:24px}
   <h2 class="ttl h2">우리집 탐험</h2>
   <div class="card rep" id="repBox"></div>
   <button class="card frbtn" onclick="App.friend()"><b>친구와 대결</b><small>친구 코드를 입력하면 친구의 대표 몬스터와 싸워요</small></button>
+  <p class="expinfo" id="expInfo"></p>
   <div id="roomList" style="display:flex;flex-direction:column;gap:12px"></div>
 </section>
 
@@ -459,13 +474,15 @@ function rageDraw(){const r=B.rage,b=$('rageBtn');$('rageBar').style.width=(B.ra
 async function rage(){if(B.rage<100||B.rageOn||B.stop)return;B.rage=0;B.rageOn=3;B.me.el.classList.add('raging');
   const c=$('cut');c.classList.add('rg');c.querySelector('img').src=img(B.me.m,'special');c.querySelector('img').style.transform='';c.querySelector('p').textContent='폭주 모드!';c.classList.add('on');sfx('rage');await sleep(900);c.classList.remove('on','rg');rageDraw()}
 async function battle(m,opt={}){
-  if(!m)return;go('battle');B.stop=false;const g=B.gen=(B.gen||0)+1;B.opt=opt;$('result').classList.remove('on');document.querySelector('#battle .ctl').style.display='';
+  if(!m)return;go('battle');B.stop=false;const g=B.gen=(B.gen||0)+1;B.opt=opt;$('result').classList.remove('on');document.querySelector('#battle .ctl').style.display='';$('moves').style.display='';
   let foeM=opt.foe;if(!foeM){const pool=WILD.filter(id=>id!==m.id);foeM={...SAMPLES[pool[Math.floor(Math.random()*pool.length)]],lv:Math.max(1,m.lv-1),remote:false}}
   $('arena').dataset.room=opt.room||'living';$('foe').classList.remove('boss');
   B.me=fighter('me',m,1);B.foe=fighter('foe',foeM,opt.mult||.85);B.my=m;B.rage=0;B.rageOn=0;rageDraw();
+  B.cd=[0,0,0];B.guard=0;B.pickRes=null;renderMoves();
   if(opt.boss)$('foe').classList.add('boss');
   $('stageTag').hidden=!opt.label;$('stageTag').textContent=opt.label||'';
   $('hpMeN').textContent=`${m.name} Lv.${m.lv}`;$('hpFoeN').textContent=`${opt.boss?'보스 ':opt.friend?'친구 ':'야생 '}${foeM.name} Lv.${foeM.lv}`;bars();
+  if(opt.boss){const bi=$('bossin');bi.querySelector('b').textContent=foeM.name;bi.classList.add('on');sfx('rage');await sleep(1500);bi.classList.remove('on');if(g!==B.gen)return}
   await sleep(700);if(g!==B.gen)return;
   while(!B.stop&&g===B.gen){
     await attack(B.me,B.foe);if(B.stop||g!==B.gen)return;if(B.foe.hp<=0)return end(true);await sleep(250/B.spd);
@@ -473,15 +490,22 @@ async function battle(m,opt={}){
   }
 }
 const CRIT=.1;
+const MVLAB=[['빠른 공격','치명타가 잘 나와요'],['강타','세게 때려요, 2턴 쉬어요'],['버티기','다음 피해를 줄여요']];
+function renderMoves(){const mv=B.me.m.moves;$('moves').innerHTML=MVLAB.map((l,i)=>`<button data-i="${i}" onclick="App.pickMove(${i})" disabled><span>${esc(mv[i]||l[0])}</span><small>${l[0]}</small></button>`).join('')}
+function updMoves(){document.querySelectorAll('#moves button').forEach((b,i)=>{const c=B.cd[i]||0;b.disabled=!B.pickRes||c>0;b.classList.toggle('go',!!B.pickRes&&c===0);b.querySelector('small').textContent=c>0?`${c}턴 쉬는 중`:MVLAB[i][0]})}
+function chooseMove(){return new Promise(res=>{B.pickRes=res;updMoves();clearTimeout(B.pickT);B.pickT=setTimeout(()=>{if(B.pickRes===res){B.pickRes=null;updMoves();res(0)}},2800/B.spd)})}
+function pickMove(i){if(!B.pickRes||(B.cd[i]||0)>0)return;const r=B.pickRes;B.pickRes=null;clearTimeout(B.pickT);updMoves();r(i)}
 async function attack(a,d){
   a.n++;const sp=a.n%(a.key==='me'?3:4)===0;const w=ms=>sleep(ms/B.spd);
-  const mv=sp?a.m.special:a.m.moves[(a.n-1)%a.m.moves.length];
-  const rg=a.key==='me'&&B.rageOn>0;
-  const crit=!sp&&!rg&&Math.random()<CRIT;const tier=(sp||rg)?2:crit?1:0;
+  const gg=B.gen;const rg=a.key==='me'&&B.rageOn>0;let mi=-1;
+  if(a.key==='me'&&!sp&&!rg){mi=await chooseMove();if(B.stop||gg!==B.gen)return;B.cd=B.cd.map(c=>Math.max(0,c-1));if(mi===1)B.cd[1]=2;if(mi===2){B.cd[2]=2;B.guard=1}}
+  const mm=mi===1?1.7:mi===2?.6:1;
+  const mv=sp?a.m.special:mi>=0?(a.m.moves[mi]||a.m.moves[0]):a.m.moves[(a.n-1)%a.m.moves.length];
+  const crit=!sp&&!rg&&Math.random()<(mi===0?.22:CRIT);const tier=(sp||rg)?2:crit?1:0;
   a.say.textContent=rg?'폭주 '+mv:mv;a.say.classList.add('on');setPose(a,'windup');await w(rg?260:380);
   if(sp){const c=$('cut');c.querySelector('img').src=img(a.m,'special');c.querySelector('img').style.transform=a.key==='foe'?'scaleX(-1)':'';c.querySelector('p').textContent=mv;c.classList.add('on');sfx('special');await w(1200);c.classList.remove('on');setPose(a,'special')}else setPose(a,'strike');
   a.el.classList.add('lunge');sfx('swing');await w(170);
-  const dmg=Math.round(a.atk*(sp?2.2:1)*(rg?1.5:1)*(crit?1.5:1)*(.85+Math.random()*.3));d.hp-=dmg;
+  const dmg=Math.round(a.atk*(sp?2.2:1)*(rg?1.5:1)*(crit?1.5:1)*mm*(a.key==='foe'&&B.guard?(B.guard=0,.4):1)*(.85+Math.random()*.3));d.hp-=dmg;
   setPose(d,'hit');sfx(tier?'crit':'hit');buzz(tier);flashA(tier);burst(d,tier);
   await w([70,100,140][tier]);
   knock(d,tier);quake(tier);pop(d,dmg,tier);bars();
@@ -518,13 +542,13 @@ function end(win){
    <div class="xp"><i style="width:${m.lv>=MAXLV?100:m.exp/need(m.lv)*100}%"></i></div>
    ${canEvo?`<p style="margin:0 0 10px;font-weight:900">${esc(m.name)}이(가) 진화할 수 있어요!</p>`:''}
    <div style="display:flex;gap:10px">${canEvo?`<button class="btn coral" style="flex:1" onclick="App.open('${m.uid}')">진화!</button>`:''}${o.room&&win&&o.step>=3?'':`<button class="btn" style="flex:1" onclick="${again}">${againLabel}</button>`}<button class="btn alt" style="flex:1" onclick="App.go('${o.room||o.friend?'explore':'dex'}')">${o.room||o.friend?'탐험':'도감'}</button></div>`;
-  $('result').classList.add('on');document.querySelector('#battle .ctl').style.display='none';
+  $('result').classList.add('on');document.querySelector('#battle .ctl').style.display='none';$('moves').style.display='none';
 }
 function speed(){B.spd=B.spd===1?2:1;$('spdBtn').textContent=B.spd+'배'}
 
 /* 우리집 탐험 */
 function drawExplore(){
-  const r=repMon(),p=load('jjk_explore',{});
+  const r=repMon(),p=load('jjk_explore',{});const ed=load('jjk_expday',{d:'',n:0});$('expInfo').textContent=`오늘 탐험 ${Math.min(EXP_DAILY,ed.d===today()?ed.n:0)}/${EXP_DAILY}번`;
   $('repBox').innerHTML=r?`<img src="${img(r,'idle')}" alt=""><div style="flex:1"><small>대표 몬스터</small><b>${esc(r.name)} Lv.${r.lv}</b><button class="btn alt" style="min-height:44px;margin-top:8px;align-self:flex-start" onclick="App.pickRep()">바꾸기</button></div>`:`<div style="flex:1"><b>아직 몬스터가 없어요</b><small>먼저 사진을 찍어 몬스터를 깨워 주세요</small></div><button class="btn coral" onclick="App.shoot()">찍기</button>`;
   $('roomList').innerHTML=ROOMS.map((R,i)=>{const done=p[R.id]||0;const lock=i>0&&(p[ROOMS[i-1].id]||0)<4;
     return `<button class="card room ${lock?'lock':''}" ${lock||!r?'disabled':''} onclick="App.explore('${R.id}',${Math.min(done,3)})">
@@ -534,13 +558,16 @@ function drawExplore(){
 }
 function explore(room,step){
   const r=repMon();if(!r)return;const R=ROOMS.find(x=>x.id===room);const boss=step>=3;
+  const ed=load('jjk_expday',{d:'',n:0});const used=ed.d===today()?ed.n:0;
+  if(used>=EXP_DAILY){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px">오늘 탐험은 여기까지예요</h3><p style="color:var(--mut)">탐험은 하루에 ${EXP_DAILY}번 도전할 수 있어요. 내일 다시 오면 이어서 갈 수 있어요. 친구와 대결은 계속 할 수 있어요.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
+  save('jjk_expday',{d:today(),n:used+1});
   const s=boss?BOSSES[R.boss]:SAMPLES[WILD[(step+ROOMS.indexOf(R))%WILD.length]];
   const foe={...s,lv:R.base+step*2,remote:false,legend:false};
-  battle(r,{foe,room,step,boss,mult:boss?1.2:.9,label:`${ROOMNAME[room]} ${boss?(R.final?'최종 보스':'보스'):`${step+1}/3`}`});
+  battle(r,{foe,room,step,boss,mult:boss?1.45:.95,label:`${ROOMNAME[room]} ${boss?(R.final?'최종 보스':'보스'):`${step+1}/3`}`});
 }
 function pickRep(){if(!dex.length)return;sheet(`<h3 class="ttl" style="margin:0 0 10px;font-size:24px">대표 몬스터 고르기</h3><div class="pick">${dex.map(m=>`<button onclick="App.setRep('${m.uid}')"><img src="${img(m,'idle')}" alt=""><small>${esc(m.name)} Lv.${m.lv}</small></button>`).join('')}</div>`)}
 /* 친구 대결: 친구의 대표 몬스터를 서버에서 받아 자동 전투 */
-const FR_KEY='jjk_friend';
+const FR_KEY='jjk_friend';const EXP_DAILY=8;
 function friendMon(m){return {id:m.id,remote:!!m.remote,name:m.name,object:m.object,special:m.special,moves:m.moves,stage:m.stage,max_stage:m.max_stage||1,lv:m.lv,hp:m.hp,atk:m.atk,legend:!!m.legend,room:m.room||'other',en:m.en||null}}
 async function pushFriend(renew){const f=load(FR_KEY,{});if(!f.on||!online)return null;const r=repMon();if(!r)return null;
   try{const res=await fetch(API+'/api/friend',{method:'PUT',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify(renew?{mon:friendMon(r),renew:true}:{mon:friendMon(r)})});const j=await res.json();if(res.ok&&j.code){f.code=j.code;save(FR_KEY,f);return j.code}}catch(e){}return null}
@@ -813,7 +840,7 @@ async function pullIfEmpty(){if(!online||dex.length)return;try{const r=await fet
 /* 영어판(Monstuff): 화면 글자를 통째로 번역. 한국어면 아무것도 하지 않음 */
 let LANG=load('jjk_lang',null)||((navigator.language||'ko').toLowerCase().startsWith('ko')?'ko':'en');
 const EN={
-"찍몬":"Monstuff","새 물건 찍기":"Snap something new","다음 레벨까지":"To next level","최고 레벨":"Max level","친구와 대결":"Friend battle","인터넷에 연결되지 않았어요. 연결되면 자동으로 다시 확인해요.":"You are offline. We will check again automatically.","인터넷에 연결되지 않았어요":"You are offline","몬스터를 깨우려면 인터넷이 필요해요. 연결을 확인하고 다시 시도해 주세요.":"Waking a monster needs the internet. Check your connection and try again.","다시 시도":"Try again","서버에 연결하는 중이에요…":"Connecting to the server…","인터넷에 연결되지 않았어요. 연결을 확인하고 다시 찍어 주세요.":"You are offline. Check your connection and snap again.","몬스터 모습을 그리는 중…":"Drawing the monster…","색을 입히고 다듬는 중…":"Adding color and polish…","능력치와 기술을 정하는 중…":"Choosing stats and moves…","조금만 더 기다려 주세요. 곧 깨어나요…":"Almost there. Hang on a little longer…","서버에 연결되면 진화 모습을 만들 수 있어요. 인터넷 연결을 확인하고 다시 해 주세요.":"Once you are connected, the evolved form can be made. Check your connection and try again.","서버에 연결되면 도감이 자동으로 저장되고, 복구 코드로 다른 폰에서 불러올 수 있어요. 지금은 연결되지 않아 이 폰에만 저장돼 있어요.":"Once connected, your dex saves automatically and can be moved to another phone with a recovery code. You are offline, so it is only on this phone for now.","친구 목록":"Friends","친구 추가":"Add friend","추가":"Add","대결":"Battle","삭제":"Remove","내 코드":"My code","코드 다시 만들기":"Get a new code","한 번 더 누르면 바뀌고 이전 코드는 쓸 수 없어요":"Tap again to change it. The old code stops working","이미 목록에 있어요":"Already on your list","아직 친구가 없어요. 친구의 코드를 넣어 추가해 보세요":"No friends yet. Enter a friend's code to add them","코드가 바뀌었거나 지워졌어요":"Code changed or removed","친구를 추가했어요":"Friend added","친구를 지웠어요":"Friend removed","새 코드를 만들었어요":"New code created","친구는 30명까지 추가할 수 있어요":"You can add up to 30 friends","친구 코드를 입력하면 친구의 대표 몬스터와 싸워요":"Enter a friend's code to fight their lead monster","친구 대결":"Friend battle","내 코드 만들기":"Get my code","복사":"Copy","친구 코드":"Friend code","대결하기":"Battle","먼저 몬스터를 깨워 주세요.":"Wake a monster first.","대표 몬스터를 바꾸면 자동으로 따라 바뀌어요":"Changing your lead monster updates it automatically","코드는 6자리예요":"Codes have 6 characters","내 코드예요. 친구의 코드를 넣어 주세요":"That is your code. Enter a friend's code","코드를 복사했어요":"Code copied","인터넷에 연결해 주세요":"Connect to the internet","없는 코드예요. 다시 확인해 주세요":"Code not found. Check it again","최고 레벨이에요":"Max level reached","마리":"monsters","찍기":"Snap","언어 (Language)":"Language (한국어)","집 안 물건을 찍으면 몬스터가 깨어나요":"Snap a thing at home, wake a monster","사진 찍어서 몬스터 깨우기":"Snap a photo, wake a monster","확률 안내":"Odds","기록 옮기기":"Move my data","물건을 살펴보는 중…":"Looking at your object…","어떤 몬스터가 숨어 있는지 찾는 중…":"Finding the monster inside…","거의 다 깨어났어요!":"Almost awake!","깨어난다!":"It's waking up!","…뭔가 심상치 않다!":"…Something special is happening!",
+"찍몬":"Monstuff","새 물건 찍기":"Snap something new","다음 레벨까지":"To next level","최고 레벨":"Max level","친구와 대결":"Friend battle","빠른 공격":"Quick hit","치명타가 잘 나와요":"Crits more often","강타":"Heavy hit","세게 때려요, 2턴 쉬어요":"Hits hard, rests 2 turns","버티기":"Brace","다음 피해를 줄여요":"Cuts the next hit","보스 등장!":"Boss appears!","오늘 탐험은 여기까지예요":"That is it for today's exploring","인터넷에 연결되지 않았어요. 연결되면 자동으로 다시 확인해요.":"You are offline. We will check again automatically.","인터넷에 연결되지 않았어요":"You are offline","몬스터를 깨우려면 인터넷이 필요해요. 연결을 확인하고 다시 시도해 주세요.":"Waking a monster needs the internet. Check your connection and try again.","다시 시도":"Try again","서버에 연결하는 중이에요…":"Connecting to the server…","인터넷에 연결되지 않았어요. 연결을 확인하고 다시 찍어 주세요.":"You are offline. Check your connection and snap again.","몬스터 모습을 그리는 중…":"Drawing the monster…","색을 입히고 다듬는 중…":"Adding color and polish…","능력치와 기술을 정하는 중…":"Choosing stats and moves…","조금만 더 기다려 주세요. 곧 깨어나요…":"Almost there. Hang on a little longer…","서버에 연결되면 진화 모습을 만들 수 있어요. 인터넷 연결을 확인하고 다시 해 주세요.":"Once you are connected, the evolved form can be made. Check your connection and try again.","서버에 연결되면 도감이 자동으로 저장되고, 복구 코드로 다른 폰에서 불러올 수 있어요. 지금은 연결되지 않아 이 폰에만 저장돼 있어요.":"Once connected, your dex saves automatically and can be moved to another phone with a recovery code. You are offline, so it is only on this phone for now.","친구 목록":"Friends","친구 추가":"Add friend","추가":"Add","대결":"Battle","삭제":"Remove","내 코드":"My code","코드 다시 만들기":"Get a new code","한 번 더 누르면 바뀌고 이전 코드는 쓸 수 없어요":"Tap again to change it. The old code stops working","이미 목록에 있어요":"Already on your list","아직 친구가 없어요. 친구의 코드를 넣어 추가해 보세요":"No friends yet. Enter a friend's code to add them","코드가 바뀌었거나 지워졌어요":"Code changed or removed","친구를 추가했어요":"Friend added","친구를 지웠어요":"Friend removed","새 코드를 만들었어요":"New code created","친구는 30명까지 추가할 수 있어요":"You can add up to 30 friends","친구 코드를 입력하면 친구의 대표 몬스터와 싸워요":"Enter a friend's code to fight their lead monster","친구 대결":"Friend battle","내 코드 만들기":"Get my code","복사":"Copy","친구 코드":"Friend code","대결하기":"Battle","먼저 몬스터를 깨워 주세요.":"Wake a monster first.","대표 몬스터를 바꾸면 자동으로 따라 바뀌어요":"Changing your lead monster updates it automatically","코드는 6자리예요":"Codes have 6 characters","내 코드예요. 친구의 코드를 넣어 주세요":"That is your code. Enter a friend's code","코드를 복사했어요":"Code copied","인터넷에 연결해 주세요":"Connect to the internet","없는 코드예요. 다시 확인해 주세요":"Code not found. Check it again","최고 레벨이에요":"Max level reached","마리":"monsters","찍기":"Snap","언어 (Language)":"Language (한국어)","집 안 물건을 찍으면 몬스터가 깨어나요":"Snap a thing at home, wake a monster","사진 찍어서 몬스터 깨우기":"Snap a photo, wake a monster","확률 안내":"Odds","기록 옮기기":"Move my data","물건을 살펴보는 중…":"Looking at your object…","어떤 몬스터가 숨어 있는지 찾는 중…":"Finding the monster inside…","거의 다 깨어났어요!":"Almost awake!","깨어난다!":"It's waking up!","…뭔가 심상치 않다!":"…Something special is happening!",
 "첫 전투!":"First battle!","도감에 넣기":"Add to Monsterdex","폭주!":"RAGE!","폭주 모드!":"RAGE MODE!","도망":"Run","탐험":"Explore","우리집 탐험":"Home Quest","도감":"Dex","내 도감":"My Monsterdex","퀴즈":"Quiz","원래 뭐였게?":"What was it?","홈":"Home",
 "현관":"Entrance","거실":"Living room","부엌":"Kitchen","욕실":"Bathroom","베란다":"Balcony","내 방":"My room","책상":"Desk","기타":"Other",
 "전설":"Legend","기술":"Moves","필살기":"Special","진화 없음":"No evolution","3단계 진화":"3-stage","2단계 진화":"2-stage","오늘의 미션":"Today's missions","받기":"Claim","받음":"Claimed","확인":"OK","닫기":"Close",
@@ -862,6 +889,7 @@ const EN_RULES=[
  [/^다음 레벨까지 (\d+) · 다음 진화 Lv\.(\d+)$/,'Next level in $1 · Evolves at Lv.$2'],[/^다음 레벨까지 (\d+) · 최종 단계$/,'Next level in $1 · Final stage'],
  [/^(정답!|아쉬워요!) (.+)의 정체는$/,(m,a,b)=>`${tr(a)} ${tr(b)} was really a`],[/^(.+)의 정체는$/,(m,a)=>`${tr(a)} was really a`],
  [/^몬스터 (\d+)마리를 불러왔어요$/,'Loaded $1 monsters'],[/^1단계 → Lv\.10 → Lv\.20$/,'Stage 1 → Lv.10 → Lv.20'],[/^1단계 → Lv\.10$/,'Stage 1 → Lv.10'],
+ [/^(\d+)턴 쉬는 중$/,'Resting $1'],[/^오늘 탐험 (\d+)\/(\d+)번$/,'Exploring today: $1/$2'],[/^탐험은 하루에 (\d+)번 도전할 수 있어요\. 내일 다시 오면 이어서 갈 수 있어요\. 친구와 대결은 계속 할 수 있어요\.$/,'You can explore $1 times a day. Come back tomorrow to continue. Friend battles have no limit.'],
  [/^오늘의 전설 물건$/,'Snap today\'s legend object'],[/^을\(를\) 찍으면 전설 확률$/,' for a'],[/^\(2배\)$/,'legend chance (2x)'],[/^전설 없이$/,'After'],[/^(\d+)번$/,'$1'],[/^깨우면 100번째는 전설 확정 \(천장\)$/,'wakes without a legend, the 100th is guaranteed (pity)'],
  [/^(.+) — 찍몬에서 맞혀 보세요!$/,(m,a)=>a+' — guess it in Monstuff!'],[/^이 몬스터 원래 뭐였게\? 「(.+)」$/,(m,a)=>`What was this monster? "${tr(a)}"`],
  [/^문제를 복사했어요\. 친구에게 붙여 넣어 보내세요$/,'Copied! Paste it to a friend'],[/^소리 끄기$/,'Sound off'],[/^소리 켜기$/,'Sound on'],[/^대표 몬스터를 바꿨어요$/,'Leader changed'],
@@ -879,7 +907,7 @@ function applyLang(){document.documentElement.lang=LANG;document.title=LANG==='e
   if(LANG==='en'){dex.forEach(addNames);trTree(document.body);trObs.observe(document.body,{subtree:true,childList:true,characterData:true})}}
 function toggleLang(){LANG=LANG==='ko'?'en':'ko';save('jjk_lang',LANG);location.reload()}
 
-window.App={friend,friendOn,friendFight,copyFriend,friendAdd,friendDel,friendRenew,CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,quizNext,answer,share,byUid:u=>dex.find(x=>x.uid===u),last:null};
+window.App={pickMove,friend,friendOn,friendFight,copyFriend,friendAdd,friendDel,friendRenew,CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,quizNext,answer,share,byUid:u=>dex.find(x=>x.uid===u),last:null};
 drawFree();drawMis();drawSnd();applyLang();const ready=check().then(()=>Promise.all([pullIfEmpty(),refreshMe()]));
 }
 </script>
