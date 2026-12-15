@@ -392,7 +392,7 @@ function claim(k){const m=mis();if(m.got.includes(k))return;const x=missionList(
 function repMon(){const u=load('jjk_rep',null);return dex.find(m=>m.uid===u)||dex[0]||null}
 function giveXp(m,n){let up=0;if(m.lv>=MAXLV){m.exp=0;return 0}m.exp+=n;while(m.lv<MAXLV&&m.exp>=need(m.lv)){m.exp-=need(m.lv);m.lv++;up++}if(m.lv>=MAXLV)m.exp=0;save('jjk_dex',dex);return up}
 function statsOf(m){const f=.6+.4*m.lv/14;return {hp:Math.round(m.hp*f),atk:Math.round(m.atk*f)}}
-function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1B1F3B;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;z-index:30;max-width:90%';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function toast(t){const d=document.createElement('div');d.textContent=t;const up=$('sheet')&&$('sheet').classList.contains('on');d.style.cssText='position:fixed;left:50%;'+(up?'top:70px;':'bottom:110px;')+'transform:translateX(-50%);background:#1B1F3B;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;z-index:30;max-width:90%';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 
 const OFFNOTE='인터넷에 연결되지 않았어요. 연결되면 자동으로 다시 확인해요.';
 async function ping(ms){try{const r=await fetch(API+'/health',{signal:AbortSignal.timeout(ms),cache:'no-store'});return r.ok}catch(e){return false}}
@@ -526,7 +526,7 @@ const CRIT=.1;
 const MVLAB=[['빠른 공격','치명타가 잘 나와요'],['강타','세게 때려요, 2턴 쉬어요'],['버티기','다음 피해를 줄여요']];
 function renderMoves(){const mv=B.me.m.moves;if(!$('tele')){const t=document.createElement('div');t.id='tele';$('moves').parentNode.insertBefore(t,$('moves'))}$('tele').textContent='';$('moves').innerHTML=MVLAB.map((l,i)=>`<button data-i="${i}" onclick="App.pickMove(${i})" disabled><span>${esc(mv[i]||l[0])}</span><small>${l[0]}</small></button>`).join('')}
 function updMoves(){document.querySelectorAll('#moves button').forEach((b,i)=>{const c=B.cd[i]||0;b.disabled=!B.pickRes||c>0;b.classList.toggle('go',!!B.pickRes&&c===0);b.querySelector('small').textContent=c>0?`${c}턴 쉬는 중`:MVLAB[i][0]})}
-function chooseMove(){return new Promise(res=>{B.pickRes=res;updMoves();const big=(B.foe.n+1)%4===0,t=$('tele');if(t){t.textContent=big?'적이 필살기를 준비해요! 버티기로 막아 보세요':'적은 보통 공격을 해요';t.classList.toggle('warn',big)}const gb=document.querySelectorAll('#moves button')[2];if(gb)gb.classList.toggle('hint',big&&(B.cd[2]||0)===0);clearTimeout(B.pickT);B.pickT=setTimeout(()=>{if(B.pickRes===res){B.pickRes=null;updMoves();res(0)}},2800/B.spd)})}
+function chooseMove(){return new Promise(res=>{B.pickRes=res;updMoves();const big=(B.foe.n+1)%4===0,t=$('tele');if(t){t.textContent=big?((B.cd[2]||0)>0?'적이 필살기를 준비해요! 버티기는 쉬는 중이라 빠른 공격으로 버텨요':'적이 필살기를 준비해요! 버티기로 막아 보세요'):'적은 보통 공격을 해요';t.classList.toggle('warn',big)}const gb=document.querySelectorAll('#moves button')[2];if(gb)gb.classList.toggle('hint',big&&(B.cd[2]||0)===0);clearTimeout(B.pickT);B.pickT=setTimeout(()=>{if(B.pickRes===res){B.pickRes=null;updMoves();res(0)}},2800/B.spd)})}
 function pickMove(i){if(!B.pickRes||(B.cd[i]||0)>0)return;const gb=document.querySelectorAll('#moves button')[2];if(gb)gb.classList.remove('hint');const r=B.pickRes;B.pickRes=null;clearTimeout(B.pickT);updMoves();r(i)}
 async function attack(a,d){
   a.n++;const sp=a.n%(a.key==='me'?3:4)===0;const w=ms=>sleep(ms/B.spd);
@@ -683,6 +683,8 @@ async function iris(to,ms){const el=$('iris');const from=to===0?75:0;const t0=pe
 let evolving=false;
 async function evolve(uid){
   if(evolving)return;
+  if(!online){toast('서버에 연결하는 중이에요…');await recheck()}
+  if(!online){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">인터넷에 연결되지 않았어요</h3><p style="color:var(--mut)">진화 모습을 만들려면 인터넷이 필요해요. 연결을 확인하고 다시 눌러 주세요.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
   const m=dex.find(x=>x.uid===uid);if(!m||!canEvoOf(m))return;let next=null;
   if(m.remote&&online){evolving=true;let done=false;
     sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">진화 모습을 만드는 중</h3><p id="evSt" style="font-weight:700;margin:0 0 10px">서버에 요청하는 중…</p><div class="bar" style="margin:0 0 10px"><b id="evBar"></b></div><p style="color:var(--mut);margin:0">30초쯤 걸려요. 이 창을 닫지 말고 기다려 주세요.</p>`);
