@@ -47,7 +47,7 @@
 
 ## English (App Store / Google Play)
 
-**App name (30):** Monstuff: Snap a Monster
+**App name (30):** 찍몬: Snap a Monster
 
 **Subtitle (30):** Snap anything. Wake a monster.
 
@@ -60,7 +60,7 @@ monster,collect,camera,photo,ai,evolve,battle,auto battle,casual,creature,pet,id
 **Description:**
 What if every object in your home had a monster inside?
 
-In Monstuff, you snap a photo of anything around the house and it wakes up as a monster. Your remote becomes a button-mashing brawler. Your toothbrush unleashes a 3-minute Deep Clean Burst. Every snap makes a new monster, even of the same object.
+In 찍몬, you snap a photo of anything around the house and it wakes up as a monster. Your remote becomes a button-mashing brawler. Your toothbrush unleashes a 3-minute Deep Clean Burst. Every snap makes a new monster, even of the same object.
 
 ■ SNAP TO WAKE
 One photo is all it takes. Each monster gets its own name, moves, special attack and stats. Once in a while, a golden Legendary wakes up.

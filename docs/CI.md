@@ -1,9 +1,9 @@
-# 찍몬(Monstuff) 빌드·출시 설정 (GitHub Actions)
+# 찍몬 빌드·출시 설정 (GitHub Actions)
 
 맥북 없이 GitHub의 클라우드 맥·리눅스 서버가 앱을 만들어 스토어에 올립니다. 레시팝과 같은 방식입니다.
 
 - 번들 ID / 패키지 이름: `com.mrbyun.monstuff`
-- 홈 화면 이름: 한국어 폰은 **찍몬**, 그 밖의 언어는 **Monstuff**
+- 홈 화면 이름: 모든 언어에서 **찍몬**
 - 비밀 값(키, ID, 비밀번호)은 채팅·문서·코드에 적지 않습니다. 저장소 **Settings → Secrets and variables → Actions**에만 넣습니다.
 
 ## 1. iOS (TestFlight)
@@ -23,7 +23,7 @@ Actions → **asc-setup** → Run workflow. 번들 ID를 등록하고 앱 기록
 
 ### 1-3. App Store Connect에 앱 만들기 (처음 한 번, 손으로)
 https://appstoreconnect.apple.com/apps → `+` → 새로운 앱
-- 플랫폼 iOS, 이름 **Monstuff** (한국어 현지화 이름은 나중에 **찍몬**으로 추가), 기본 언어 한국어, 번들 ID `com.mrbyun.monstuff`, SKU `monstuff`
+- 플랫폼 iOS, 이름 **찍몬** (한국어 현지화 이름은 나중에 **찍몬**으로 추가), 기본 언어 한국어, 번들 ID `com.mrbyun.monstuff`, SKU `monstuff`
 
 ### 1-4. 빌드 올리기
 Actions → **ios-testflight** → Run workflow. 10~30분 뒤 TestFlight에 빌드가 보입니다.

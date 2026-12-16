@@ -1,4 +1,4 @@
-# 홈 화면 이름과 카메라·사진 권한 문구를 한국어(찍몬)·영어(Monstuff)로 나눈다.
+# 홈 화면 이름과 카메라·사진 권한 문구를 한국어(찍몬)·영어(찍몬)로 나눈다.
 require 'xcodeproj'
 require 'fileutils'
 proj = Xcodeproj::Project.open('ios/App/App.xcodeproj')
@@ -6,7 +6,7 @@ target = proj.targets.find { |t| t.name == 'App' }
 group = proj.main_group.children.find { |g| g.respond_to?(:path) && g.path == 'App' } || proj.main_group
 vg = group.new_variant_group('InfoPlist.strings')
 texts = {
-  'en' => { 'CFBundleDisplayName' => 'Monstuff', 'CFBundleName' => 'Monstuff',
+  'en' => { 'CFBundleDisplayName' => '찍몬', 'CFBundleName' => '찍몬',
             'NSCameraUsageDescription' => 'Take a photo of an object to wake up its monster.',
             'NSPhotoLibraryUsageDescription' => 'Choose a photo of an object to wake up its monster.' },
   'ko' => { 'CFBundleDisplayName' => '찍몬', 'CFBundleName' => '찍몬',

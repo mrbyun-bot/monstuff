@@ -1,6 +1,6 @@
 {
   "appId": "com.mrbyun.monstuff",
-  "appName": "Monstuff",
+  "appName": "찍몬",
   "webDir": "www",
   "backgroundColor": "#EEF1F6",
   "ios": { "contentInset": "never", "backgroundColor": "#EEF1F6" },

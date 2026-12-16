@@ -5,7 +5,7 @@
 
 ---
 
-Monstuff (찍몬 in Korea) is a casual game: take a photo of any everyday object and AI turns it into a monster you collect, level up, evolve and battle in auto-battles.
+찍몬 is a casual game: take a photo of any everyday object and AI turns it into a monster you collect, level up, evolve and battle in auto-battles.
 
 No account or login is required. An internet connection is needed to wake a monster; if the connection is slow, the app keeps retrying and shows a "Try again" button.
 

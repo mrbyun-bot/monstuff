@@ -118,7 +118,7 @@ jobs:
         run: |
           P=ios/App/App/Info.plist
           PB=/usr/libexec/PlistBuddy
-          $PB -c "Add :CFBundleDisplayName string Monstuff" $P 2>/dev/null || $PB -c "Set :CFBundleDisplayName Monstuff" $P
+          $PB -c "Add :CFBundleDisplayName string 찍몬" $P 2>/dev/null || $PB -c "Set :CFBundleDisplayName 찍몬" $P
           $PB -c "Add :NSCameraUsageDescription string Take a photo of an object to wake up its monster." $P 2>/dev/null || true
           $PB -c "Add :NSPhotoLibraryUsageDescription string Choose a photo of an object to wake up its monster." $P 2>/dev/null || true
           $PB -c "Add :ITSAppUsesNonExemptEncryption bool false" $P 2>/dev/null || true
