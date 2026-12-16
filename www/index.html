@@ -921,6 +921,10 @@ function music(name){if(SND.track===name)return;SND.track=name;clearInterval(SND
    SND.next+=sp;SND.step++}},90)}
 function toggleSnd(){SND.on=!SND.on;save('jjk_snd',SND.on);if(!SND.on){clearInterval(SND.timer);SND.timer=null;SND.track=null}else{const s=document.querySelector('.scr.on').id;music(s==='battle'?'battle':'home');sfx('tap')}drawSnd()}
 function drawSnd(){const b=$('sndBtn');if(b){b.setAttribute('aria-label',SND.on?'소리 끄기':'소리 켜기');b.innerHTML=SND.on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}}
+function sndUnlock(){if(!SND.on)return;const c=ac();if(!c)return;try{if(c.state!=='running')c.resume();const b=c.createBuffer(1,1,22050),o=c.createBufferSource();o.buffer=b;o.connect(c.destination);o.start(0)}catch(e){}
+  if(!SND.timer){const s=document.querySelector('.scr.on');SND.track=null;music(s&&s.id==='battle'?'battle':'home')}else if(SND.ctx&&SND.next<SND.ctx.currentTime)SND.next=SND.ctx.currentTime+.1}
+['touchend','click','pointerup','keydown'].forEach(e=>document.addEventListener(e,sndUnlock,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sndUnlock()});
 document.addEventListener('pointerdown',()=>{if(SND.on&&!SND.timer){const s=document.querySelector('.scr.on');music(s&&s.id==='battle'?'battle':'home')}},{passive:true});
 
 /* 도감 서버 저장 · 복구 코드 */
