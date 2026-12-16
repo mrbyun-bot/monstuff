@@ -35,7 +35,7 @@
 레벨을 올리면 몬스터가 더 멋진 모습으로 진화해요. 진화 단계와 확률은 앱에서 모두 공개해요.
 
 ■ 일터에서 코인을 벌어요
-몬스터가 일터에서 일해서 코인을 벌어요. 앱을 닫아 둔 동안에도 최대 8시간 치가 쌓여요. 코인으로 몬스터를 강화하고, 일터와 동네를 넓혀요.
+몬스터가 일터에서 일해서 코인을 벌어요. 앱을 닫아 둔 동안에도 최대 8시간 치가 쌓여요. 코인으로 몬스터를 강화하고, 일터와 시장, 서당을 넓혀요.
 
 ■ 깨어나는 순간을 영상으로
 몬스터가 깨어나는 장면을 짧은 세로 영상으로 저장해서 바로 공유할 수 있어요.
@@ -75,7 +75,7 @@ From the entrance to the living room, kitchen, bathroom, balcony and your room. 
 Level up and watch your monster evolve into a cooler form. All evolution odds are shown in the app.
 
 ■ PUT THEM TO WORK
-Your monsters work and earn coins, even while the app is closed (up to 8 hours). Spend coins to power them up and grow your workplace and neighborhood.
+Your monsters work and earn coins, even while the app is closed (up to 8 hours). Spend coins to power them up and grow your workplace and new places.
 
 ■ SHARE THE WAKE-UP MOMENT
 Save the moment your monster wakes up as a short vertical video and share it anywhere.
