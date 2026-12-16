@@ -34,10 +34,13 @@
 ■ 키우고 진화시켜요
 레벨을 올리면 몬스터가 더 멋진 모습으로 진화해요. 진화 단계와 확률은 앱에서 모두 공개해요.
 
+■ 일터에서 코인을 벌어요
+몬스터가 일터에서 일해서 코인을 벌어요. 앱을 닫아 둔 동안에도 최대 8시간 치가 쌓여요. 코인으로 몬스터를 강화하고, 일터와 동네를 넓혀요.
+
 ■ 깨어나는 순간을 영상으로
 몬스터가 깨어나는 장면을 짧은 세로 영상으로 저장해서 바로 공유할 수 있어요.
 
-매일 무료로 3마리를 깨울 수 있어요. 회원가입은 필요 없어요.
+첫날은 무료로 3마리, 다음 날부터는 하루 1마리를 깨울 수 있어요. 오늘의 미션을 끝내면 1마리 더 깨울 수 있어요. 회원가입은 필요 없어요.
 찍은 사진은 몬스터를 만든 뒤 바로 지워요. 사람 얼굴은 찍지 말고 물건만 찍어 주세요.
 
 ---
@@ -52,7 +55,7 @@
 Your remote, toothbrush and mouse are hiding monsters. Snap a photo to wake them, level them up, evolve them and beat the overlords of your home!
 
 **Keywords (100):**
-monster,collect,camera,photo,ai,evolve,battle,auto battle,casual,creature,pet,quiz,cute,dex,snap
+monster,collect,camera,photo,ai,evolve,battle,auto battle,casual,creature,pet,idle,cute,dex,snap
 
 **Description:**
 What if every object in your home had a monster inside?
@@ -71,20 +74,29 @@ From the entrance to the living room, kitchen, bathroom, balcony and your room. 
 ■ LEVEL UP AND EVOLVE
 Level up and watch your monster evolve into a cooler form. All evolution odds are shown in the app.
 
-■ WHAT WAS IT?
-Guess the original object from the monster alone, then quiz your friends.
+■ PUT THEM TO WORK
+Your monsters work and earn coins, even while the app is closed (up to 8 hours). Spend coins to power them up and grow your workplace and neighborhood.
 
 ■ SHARE THE WAKE-UP MOMENT
 Save the moment your monster wakes up as a short vertical video and share it anywhere.
 
-Wake 3 monsters free every day. No sign-up needed.
+Wake 3 monsters free on your first day, then 1 free monster every day. Finish today's missions to wake 1 more. No sign-up needed.
 Your photos are deleted right after your monster is made. Please snap objects, not people.
 
 ---
 
 ## 공통 입력값
 - 카테고리: 게임 → 캐주얼 (보조: 롤플레잉)
-- 연령 등급: 만 9세 이상 예상(만화풍 가벼운 폭력, AI 생성 콘텐츠). 설문에서 사용자 간 소통 없음, 광고 없음
+- 연령 등급: 새 연령 체계(4+, 9+, 13+, 16+, 18+)의 질문지에 따라 정해짐. 만화풍 가벼운 폭력, AI 생성 콘텐츠, 보상형 광고 있음. 사용자 간 자유 대화 없음. 미국은 주별 연령 확인 법이 있어 13+ 이상으로 둘지 점검(아래 미국 출시 점검 참고)
 - 개인정보처리방침 URL: `https://<서버 주소>/privacy.html` (영어 `privacy_en.html`)
 - 지원 URL: 같은 서버의 `terms.html` 또는 mrbyun11@gmail.com
 - 저작권: © 2026 Mr.Byun
+
+---
+
+## 미국 출시 점검 (2026-12-16 기준, 제출 전 다시 확인)
+- 영어 설명, 키워드, 심사 메모는 위에 있음. 영어 개인정보처리방침과 이용약관은 앱 안 설정과 서버에 있음.
+- 연령 등급: 새 질문지(4+, 9+, 13+, 16+, 18+)에 AI 생성 콘텐츠, 보상형 광고, 가벼운 만화 폭력을 정직하게 답한다.
+- 주별 앱스토어 연령 확인 법: 텍사스(2026-06 시행 재개), 유타(2026-05), 루이지애나(2026-07). 애플은 이 지역에서 개발자가 Declared Age Range API와 Significant Change API를 쓰도록 안내함. 앱에 넣을지, 판매 지역에서 뺄지 사용자와 정해야 함.
+- 광고: 아동 대상이 아닌 일반 앱으로 설정(AdMob 아동 대상 처리 표시 안 함). 동의 창은 이미 연결됨.
+- 개인정보: 사진은 AI 업체(fal.ai, 미국)로 전송 후 삭제. 방침과 앱 개인정보 항목이 같은지 제출 전 대조.

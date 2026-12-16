@@ -14,7 +14,7 @@ How to test
 2. Back on Home, tap "Snap something new". The first time, a consent screen explains that the photo is sent to our server and the AI provider fal.ai (USA), which uses Google Gemini (object recognition) and Krea (image generation). Tap "Agree and snap".
 3. Photograph any household object (a cup, a remote, a shoe). The monster appears in about 30 seconds; a progress bar and changing messages are shown while it wakes up.
 4. "Save & share the wake-up video" exports a 5-second video through the share sheet.
-5. Dex, Explore (Home Quest) and Quiz tabs work with any monster. Tap a monster in the Dex to see details and to start a battle. New monsters start at Lv.1. Two-stage monsters can evolve at Lv.10, and three-stage monsters at Lv.10 and Lv.20 (tap a monster in the Dex, then "Evolve"). Max level is Lv.30.
+5. Work, Explore (Home Quest) and Dex tabs work with any monster. On the Work tab, monsters earn coins automatically (also while the app is closed, up to 8 hours). Coins are only earned by playing and cannot be bought with real money; they are spent to level up monsters and to expand the workplace. Coins never pay for photo/AI generation. Tap a monster in the Dex to see details and to start a battle. New monsters start at Lv.1. Two-stage monsters can evolve at Lv.10, and three-stage monsters at Lv.10 and Lv.20 (tap a monster in the Dex, then "Evolve"). Max level is Lv.30.
 6. Friend battle (optional): on the Explore tab, tap "Friend battle". Players can create a 6-character code, and a friend who enters it can fight the creator's lead monster in an automatic battle. Only the lead monster's name, level, stats and moves are shared; no photo, no chat, no free text. The code can be replaced at any time ("Get a new code"), and friends can be removed from the list.
 
 User-generated / AI content safeguards (Guideline 1.2, 5.1.2)
@@ -25,7 +25,7 @@ User-generated / AI content safeguards (Guideline 1.2, 5.1.2)
 - Photos are deleted from our server right after the monster is made and are never used for AI training.
 
 Privacy policy and terms are in Settings and at the URLs in App Store Connect.
-The App shows optional rewarded video ads (Google AdMob) only when the player taps "Watch an ad" (to get 1 extra free snap, or double XP after a win). There are no banner or interstitial ads, no ads during battles, and no tracking prompt; ads are non-personalized unless the player consents where required. No third-party analytics.
+The App shows optional rewarded video ads (Google AdMob) only when the player taps a button (to get 1 extra free snap, double XP after a win, 2x coin income for 5 minutes, or double the coins earned while away). There are no banner or interstitial ads, no ads during battles, and no tracking prompt; ads are non-personalized unless the player consents where required. No third-party analytics.
 Odds for random elements (evolution line, legendary) are disclosed in-app under Settings → "Odds" and no loot boxes are sold.
 
 ---
