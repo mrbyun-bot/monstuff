@@ -76,7 +76,7 @@ nav button.on{color:var(--y)}nav svg{width:24px;height:24px}
   <div class="hero" id="hero"></div>
   <button class="wcard" onclick="App.go('work')" aria-label="코인 벌기"><span>코인 <b id="hCoin">0</b></span><span id="hInc">초당 0</span></button>
   <button class="btn cta" onclick="App.shoot()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.8"/></svg>새 물건 찍기</button>
-  <div class="tools"><span class="grow"></span><button id="sndBtn" class="ib" onclick="App.toggleSnd()"></button><button class="ib" onclick="App.go('guide')" aria-label="게임 설명서"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg></button><button class="ib" onclick="App.settings()" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button></div>
+  <div class="tools"><span class="grow"></span><button id="gcB" class="ib" hidden onclick="App.gcBoard()" aria-label="순위표"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8M10 17h4"/></svg></button><button id="gcA" class="ib" hidden onclick="App.gcAch()" aria-label="업적"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5 4.5 2.5L15 13.5"/></svg></button><button id="sndBtn" class="ib" onclick="App.toggleSnd()"></button><button class="ib" onclick="App.go('guide')" aria-label="게임 설명서"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg></button><button class="ib" onclick="App.settings()" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button></div>
   <div class="mis" id="misBox"></div>
 </section>
 
@@ -484,7 +484,7 @@ function go(s){
   for(const k of ['home','work','explore','dex'])$('nav-'+k).classList.toggle('on',s===k);navLock();
   if(s!=='battle')B.stop=true;music(s==='battle'?'battle':'home');
   if(s==='dex')drawDex();if(s==='work')drawWork();if(s==='home'){drawFree();drawMis()}setTimeout(tryOff,300);if(s==='explore')drawExplore();
-  window.scrollTo(0,0);tutCheck(s);
+  window.scrollTo(0,0);tutCheck(s);gcCheck();
 }
 
 /* 확률 안내 (서버 규칙과 같은 값) */
@@ -1132,8 +1132,23 @@ function tutCheck(s){
   if(s==='home'){if(!dex.length&&!tutGet('home'))setTimeout(tutHome,250);else if(dex.length&&tutGet('tip')&&!tutGet('first'))setTimeout(tutFirst,500)}
   if(s==='explore')coachCard('exp','coachExp','expInfo','탐험은 이렇게 해요',['방마다 일반 스테이지 3개를 깨면 보스가 나와요.','보스를 쓰러뜨리면 다음 방이 열려요.','대표 몬스터가 싸워요. 하루에 8번 도전할 수 있어요.']);
   if(s==='dex')coachCard('dex','coachDex','dexN','도감은 이렇게 써요',['몬스터를 누르면 능력치와 기술을 볼 수 있어요.','대표 몬스터로 정하면 전투와 탐험에 나가요.','Lv.10이 되면 진화할 수 있어요. 진화 가능 표시를 찾아보세요.'])}
-window.App={tipGo,tutWork,coachOk,enh,buySlot,buyImp,openReg,adIncome,adOff,devSkip,devCoin,devAd,adMore,adXp,guideDone,pickMove,friend,friendOn,friendFight,copyFriend,friendAdd,friendDel,friendRenew,CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,byUid:u=>dex.find(x=>x.uid===u),last:null};
-if(dex.length&&!load('jjk_tut',0))save('jjk_tut',{home:1,tip:1,first:1,exp:1,dex:1});adInit();drawFree();drawMis();drawSnd();idleInit();applyLang();if(!load('jjk_guide',0)&&!dex.length){save('jjk_guide',1);go('guide');$('guideBtn').textContent='시작하기'}const ready=check().then(()=>Promise.all([pullIfEmpty(),refreshMe()]));
+/* 게임센터 (iOS 앱에서 로그인된 사람에게만 버튼이 보임) */
+const GCP=()=>{try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.GameCenter||null}catch(e){return null}};
+let gcIn=false;
+const GC_DEX='monstuff.dex',GC_INC='monstuff.income';
+async function gcSignIn(){const P=GCP();if(!P)return;try{const r=await P.signIn();gcIn=!!(r&&r.ok)}catch(e){gcIn=false}
+  ['gcB','gcA'].forEach(i=>{const b=$(i);if(b)b.hidden=!gcIn});if(gcIn)gcCheck()}
+function gcCheck(){const P=GCP();if(!P||!gcIn)return;const g=load('jjk_gc',{a:{},d:0,i:0});const ex=load('jjk_explore',{});
+  const want={first_monster:dex.length>=1,dex_10:dex.length>=10,dex_30:dex.length>=30,legend:dex.some(m=>m.legend),first_evolve:dex.some(m=>(m.stage||1)>1),slots_5:IDLE.slots>=5,market:IDLE.reg>=1,boss:Object.keys(ex).some(k=>ex[k]>=4)};
+  let ch=false;for(const k in want){if(want[k]&&!g.a[k]){g.a[k]=1;ch=true;P.unlockAchievement({achievementID:'monstuff.'+k}).catch(()=>{})}}
+  if(dex.length>g.d){g.d=dex.length;ch=true;P.submitScore({leaderboardID:GC_DEX,score:dex.length}).catch(()=>{})}
+  const iv=Math.min(9e15,Math.floor(inc()));if(iv>g.i){g.i=iv;ch=true;P.submitScore({leaderboardID:GC_INC,score:iv}).catch(()=>{})}
+  if(ch)save('jjk_gc',g)}
+async function gcBoard(){const P=GCP();if(!P||!gcIn){toast('게임센터에 로그인되어 있지 않아요');return}try{await P.showLeaderboard({leaderboardID:GC_DEX})}catch(e){toast('순위표를 열지 못했어요')}}
+async function gcAch(){const P=GCP();if(!P||!gcIn){toast('게임센터에 로그인되어 있지 않아요');return}try{await P.showAchievements()}catch(e){toast('업적을 열지 못했어요')}}
+setInterval(gcCheck,20000);
+window.App={gcBoard,gcAch,gcCheck,tipGo,tutWork,coachOk,enh,buySlot,buyImp,openReg,adIncome,adOff,devSkip,devCoin,devAd,adMore,adXp,guideDone,pickMove,friend,friendOn,friendFight,copyFriend,friendAdd,friendDel,friendRenew,CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,byUid:u=>dex.find(x=>x.uid===u),last:null};
+if(dex.length&&!load('jjk_tut',0))save('jjk_tut',{home:1,tip:1,first:1,exp:1,dex:1});setTimeout(gcSignIn,1500);adInit();drawFree();drawMis();drawSnd();idleInit();applyLang();if(!load('jjk_guide',0)&&!dex.length){save('jjk_guide',1);go('guide');$('guideBtn').textContent='시작하기'}const ready=check().then(()=>Promise.all([pullIfEmpty(),refreshMe()]));
 }
 </script>
 </body>
