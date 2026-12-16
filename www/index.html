@@ -278,6 +278,8 @@ nav{border-radius:22px 22px 0 0;box-shadow:0 -6px 18px rgba(30,50,100,.08);borde
 .wr .wb:not(.up){background:#222B45;color:#fff}
 .wr .wmax{background:#EAF1FF;color:#2A57B8;border-radius:12px;padding:12px 14px;font-weight:900;white-space:nowrap}
 .wmax.lock{color:var(--ac)}
+@keyframes tkf{from{color:#3B6FD8}to{color:inherit}}.tk{animation:tkf .6s ease-out}
+#wCoin,#hCoin{font-variant-numeric:tabular-nums;white-space:nowrap}
 .tips{display:flex;flex-direction:column;gap:8px}.tips>div{background:#F3F7FF;border:1px solid #DCE6F8;border-radius:14px;padding:12px 14px}.tips b{display:block;font-size:16px;color:var(--ink)}.tips small{display:block;margin-top:2px;color:var(--mut);font-size:13px;line-height:1.4}
 #sheetIn .btn.coral{background:linear-gradient(180deg,#3F73DC,#2A57B8);color:#fff;box-shadow:0 3px 0 #2A57B8}
 .tutov{position:fixed;inset:0;background:rgba(20,30,60,.55);z-index:20}
@@ -326,7 +328,7 @@ nav{border-radius:22px 22px 0 0;box-shadow:0 -6px 18px rgba(30,50,100,.08);borde
 .vf::before{--l:linear-gradient(#fff,#fff)}.scan{background:linear-gradient(transparent,rgba(255,255,255,.35),transparent)}
 .bar{background:#2A3350}.bar b{background:#fff}.rays:not(.gold){display:none}
 #reveal .mcard{background:rgba(255,255,255,.08);color:#fff;border-radius:18px}#reveal .mcard .orig,#reveal .stats small{color:#B9C1D9}#reveal .chips span,#reveal .chips span.sp{background:rgba(255,255,255,.14);color:#fff}
-#reveal .btn.coral{background:#fff;color:var(--ink)}#reveal .btn.alt{background:rgba(255,255,255,.14);color:#fff}#clipBtn{background:transparent!important;color:#B9C1D9!important}
+#reveal .btn.coral{background:#fff;color:var(--ink)}#reveal .btn.alt{background:rgba(255,255,255,.14);color:#fff}#clipBtn{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.4);font-weight:800}#clipBtn:disabled{opacity:.75}
 
 /* 도감 상세 */
 .grab{width:40px;height:4px;border-radius:2px;background:#D9DCE3;margin:-6px auto 12px}
@@ -819,7 +821,7 @@ async function doWipe(){
 /* 깨어나는 장면 영상 (세로 720×1280, 약 5초, 효과음 포함) */
 function loadImg(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
 function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
-async function makeClip(m){
+async function makeClip(m,noAudio){
   const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];
   const type=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));if(!type)throw new Error('이 기기에서는 영상 저장을 지원하지 않아요');
   const W=720,H=1280,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -827,9 +829,9 @@ async function makeClip(m){
   if(!mon)throw new Error('몬스터 그림을 불러오지 못했어요');
   try{await document.fonts.load('64px "Black Han Sans"')}catch(e){}
   const stream=c.captureStream(30);let ad=null;
-  if(SND.on&&ac()){ad=SND.ctx.createMediaStreamDestination();SND.master.connect(ad);ad.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
+  if(!noAudio&&SND.on&&ac()){ad=SND.ctx.createMediaStreamDestination();SND.master.connect(ad);ad.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
   const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4e6}),chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  const stopped=new Promise(r=>rec.onstop=r);
+  const stopped=new Promise(r=>{rec.onstop=r;rec.onerror=r});
   const gold=!!m.legend,T=5200,FL=2300,fired={};const once=(k,f)=>{if(!fired[k]){fired[k]=1;f()}};
   const t1=s=>s, name=tr(m.name), sub=LANG==='en'?`Was a ${String(tr(m.object)).toLowerCase()}`:`원래는 ${m.object}`;
   const frame=t=>{
@@ -862,13 +864,16 @@ async function makeClip(m){
   };
   frame(0);rec.start(100);const t0=performance.now();
   await new Promise(res=>{const f=()=>{const t=performance.now()-t0;frame(t);t<T?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
-  rec.stop();await stopped;if(ad){try{SND.master.disconnect(ad)}catch(e){}}
+  rec.stop();await Promise.race([stopped,new Promise(r=>setTimeout(r,4000))]);if(ad){try{SND.master.disconnect(ad)}catch(e){}}
+  if(!chunks.length)throw new Error('영상을 만들지 못했어요');
   return new Blob(chunks,{type:type.split(';')[0]});
 }
 function b64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)})}
 let clipBusy=false;
 async function shareClip(){const m=App.last;if(!m||clipBusy)return;clipBusy=true;const b=$('clipBtn');const old=b.textContent;b.textContent=tr('영상 만드는 중…');b.disabled=true;
-  try{const blob=await makeClip(m);const ext=blob.type.includes('mp4')?'mp4':'webm';const name=`jjikmon_${Date.now()}.${ext}`;
+  try{const lim=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('영상을 만들지 못했어요')),ms))]);
+    let blob;try{blob=await lim(makeClip(m,false),16000)}catch(e1){b.textContent=tr('영상 다시 만드는 중…');blob=await lim(makeClip(m,true),16000)}
+    const ext=blob.type.includes('mp4')?'mp4':'webm';const name=`jjikmon_${Date.now()}.${ext}`;
     const title=LANG==='en'?'My Monstuff monster':'찍몬에서 깨어난 몬스터';
     const P=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins;
     if(P&&P.Filesystem&&P.Share){const w=await P.Filesystem.writeFile({path:name,data:await b64(blob),directory:'CACHE'});await P.Share.share({title,files:[w.uri]});return}
@@ -1061,8 +1066,9 @@ async function adIncome(){if(IDLE.adL>0)return;const ok=await adShow();if(!ok){t
   IDLE.adL=AD_SEC;idleSave();toast('5분 동안 수입이 2배예요');updIdle()}
 function winCoins(o){if(!dex.length)return 0;const v=inc()*(o&&o.boss?60:30);addCoins(v);idleSave();return v}
 function mmss(s){s=Math.ceil(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function updIdle(){const c=fmt(IDLE.c),i=fmt(inc());
-  for(const [id,v] of [['hCoin',c],['hInc','초당 '+i],['wCoin',c],['wInc','초당 '+i]]){const e=$(id);if(e&&e.textContent!==v)e.textContent=v}
+const fmtFull=n=>{n=Math.floor(n||0);return n<1e12?n.toLocaleString('ko-KR'):fmt(n)};
+function updIdle(){const c=fmt(IDLE.c),cf=fmtFull(IDLE.c),i=fmt(inc());
+  for(const [id,v] of [['hCoin',cf],['hInc','초당 '+i],['wCoin',cf],['wInc','초당 '+i]]){const e=$(id);if(e&&e.textContent!==v){e.textContent=v;if(id==='wCoin'||id==='hCoin'){e.style.fontSize=v.length>15?'24px':v.length>12?'30px':v.length>9?'36px':'';e.classList.remove('tk');void e.offsetWidth;e.classList.add('tk')}}}
   const a=$('wAd');if(a){if(!adOk()){a.hidden=true}else{a.hidden=false;const t=IDLE.adL>0?'수입 2배 '+mmss(IDLE.adL):'광고 보고 5분 동안 수입 2배';if(a.textContent!==t)a.textContent=t;a.disabled=IDLE.adL>0}}
   document.querySelectorAll('#work [data-cost]').forEach(b=>{b.disabled=IDLE.c<+b.dataset.cost})}
 const WI={w:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5" fill="currentColor"/><path d="M9 8V6.5A1.5 1.5 0 0110.5 5h3A1.5 1.5 0 0115 6.5V8" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
