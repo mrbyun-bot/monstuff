@@ -403,6 +403,15 @@ const load=(k,d)=>{let raw=null;try{raw=localStorage.getItem(k);return raw?JSON.
   try{if(raw&&!localStorage.getItem(k+'_bad'))localStorage.setItem(k+'_bad',raw);const p=localStorage.getItem(k+'_prev');if(p){const v=JSON.parse(p);localStorage.setItem(k,p);return v}}catch(e2){}
   return d}};
 const save=(k,v)=>{try{if(KEEP2.includes(k)){const cur=localStorage.getItem(k);if(cur){try{JSON.parse(cur);localStorage.setItem(k+'_prev',cur)}catch(e){}}}localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k==='jjk_dex'||k==='jjk_explore')queueSync()};
+/* 문제 기록: 앱이 직접 남기는 최근 기록. 설정에서 복사해 개발자에게 보낼 수 있음(개인 정보·사진은 담지 않음) */
+const LOGK='jjk_log';
+const LGERR=['오류','약속 거부','영상 실패','광고 실패','녹화 오류'],LGQ=[],LGSEEN={};let lgT=null;
+/* 오류는 운영자 알림을 위해 서버로도 보냄(사진·이름 없음, 같은 오류는 2번까지만) */
+function lgSend(k,m){try{const key=k+m.slice(0,60);LGSEEN[key]=(LGSEEN[key]||0)+1;if(LGSEEN[key]>2)return;LGQ.push({k,m:m.slice(0,300)});if(!lgT)lgT=setTimeout(lgFlush,4000)}catch(e){}}
+function lgFlush(){lgT=null;try{if(!LGQ.length||!navigator.onLine||typeof API==='undefined')return;const items=LGQ.splice(0,10);fetch(API+'/api/log',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({items}),keepalive:true}).catch(()=>{})}catch(e){}}
+function lg(t,d){if(LGERR.includes(t))lgSend(t,d===undefined?'':(typeof d==='string'?d:JSON.stringify(d)));try{const a=JSON.parse(localStorage.getItem(LOGK)||'[]');a.push(new Date().toISOString().slice(5,19).replace('T',' ')+' '+t+(d===undefined?'':' '+(typeof d==='string'?d:JSON.stringify(d))));while(a.length>150)a.shift();localStorage.setItem(LOGK,JSON.stringify(a))}catch(e){}}
+addEventListener('error',e=>lg('오류',String(e.message||'')+' @'+(e.lineno||'')));
+addEventListener('unhandledrejection',e=>lg('약속 거부',String(e.reason&&e.reason.message||e.reason)));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* 서버·저장소에서 온 도감 값은 화면 코드(onclick, src)에 들어가므로, 글자 종류가 안전한 칸만 받는다 */
 function cleanDex(a){return(Array.isArray(a)?a:[]).filter(m=>m&&typeof m==='object'&&/^[A-Za-z0-9_-]{1,64}$/.test(String(m.uid))&&/^[A-Za-z0-9_-]{1,64}$/.test(String(m.id))).map(m=>{m.uid=String(m.uid);m.id=String(m.id);if(!/^[a-z_]{1,20}$/.test(String(m.room)))m.room='other';return m})}
@@ -443,7 +452,7 @@ function adPlugin(){try{return window.Capacitor&&Capacitor.isNativePlatform&&Cap
 function adOk(){return !!adPlugin()}
 async function adInit(){const A=adPlugin();if(!A)return;try{await A.initialize({initializeForTesting:AD_TEST});try{const c=await A.requestConsentInfo();if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')await A.showConsentForm()}catch(e){}}catch(e){}}
 async function adShow(){const A=adPlugin();if(!A||adBusy)return false;adBusy=true;
-  try{await A.prepareRewardVideoAd({adId:AD_UNIT,isTesting:AD_TEST});const r=await A.showRewardVideoAd();return !!(r&&(r.amount>0||r.type))}catch(e){return false}finally{adBusy=false}}
+  try{await A.prepareRewardVideoAd({adId:AD_UNIT,isTesting:AD_TEST});const r=await A.showRewardVideoAd();return !!(r&&(r.amount>0||r.type))}catch(e){lg('광고 실패',String(e&&e.message||e));return false}finally{adBusy=false}}
 async function adMore(){closeSheet();const ok=await adShow();if(!ok){toast('광고를 끝까지 보면 받을 수 있어요');return}
   try{const r=await fetch(API+'/api/adbonus',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:'{}'});const j=await r.json();await refreshMe();toast(j&&j.given?'무료 촬영 1번을 받았어요':'오늘은 광고로 더 받을 수 없어요')}catch(e){toast('서버에 연결하지 못했어요')}}
 async function adXp(uid,gain){const b=$('adXpBtn');if(b)b.disabled=true;const ok=await adShow();if(!ok){if(b)b.disabled=false;toast('광고를 끝까지 보면 받을 수 있어요');return}
@@ -792,6 +801,13 @@ function doRelease(uid){dex=dex.filter(x=>x.uid!==uid);save('jjk_dex',dex);if(lo
 
 /* 설정 */
 const CONTACT='mrbyun11@gmail.com';
+function logText(){let a=[];try{a=JSON.parse(localStorage.getItem(LOGK)||'[]')}catch(e){}
+  const nat=(()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}})();
+  return ['[찍몬 문제 기록]','앱:'+(nat?'네이티브':'웹'),'기기:'+navigator.userAgent.slice(0,120),'온라인:'+online,'소리 켜짐:'+SND.on+' 상태:'+(SND.ctx?SND.ctx.state:'없음'),'도감:'+dex.length+'마리',''].concat(a).join('\n')}
+function logView(){const t=logText();sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">문제 기록</h3><p style="color:var(--mut);margin:0 0 8px;font-size:14px">사진이나 이름은 들어 있지 않아요. 복사해서 개발자에게 보내 주세요.</p><textarea id="logTa" readonly style="width:100%;height:220px;font-size:12px;border:1px solid #D9DEEA;border-radius:12px;padding:8px;box-sizing:border-box">${esc(t)}</textarea><button class="btn" style="width:100%;margin-top:10px" onclick="App.logCopy()">복사하기</button><button class="btn alt" style="width:100%;margin-top:8px" onclick="App.closeSheet()">닫기</button>`)}
+async function logCopy(){const t=logText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){try{const ta=$('logTa');ta.focus();ta.select();ok=document.execCommand('copy')}catch(e){}}
+  toast(ok?'복사했어요':'글자를 길게 눌러 직접 복사해 주세요')}
 function settings(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px">설정</h3><div class="setl">
   <button onclick="App.closeSheet();App.go('guide')">게임 설명서<span>›</span></button>
   <button onclick="App.backup()">기록 옮기기 (복구 코드)<span>›</span></button>
@@ -800,6 +816,7 @@ function settings(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px"
   <button onclick="App.coupon()">쿠폰 코드 입력<span>›</span></button>
   <button onclick="App.doc('privacy')">개인정보처리방침<span>›</span></button>
   <button onclick="App.doc('terms')">이용약관<span>›</span></button>
+  <button onclick="App.logView()">문제 기록 보기·복사<span>›</span></button>
   <button onclick="location.href='mailto:'+App.CONTACT">문의하기<span>›</span></button>
   <button class="red" onclick="App.wipe()">모든 기록 지우기<span>›</span></button></div>
   <p style="color:var(--mut);font-size:13px;margin:10px 0 0">문의: ${CONTACT}</p>
@@ -835,7 +852,7 @@ async function makeClip(m,noAudio){
   const stream=c.captureStream(30);let ad=null;
   if(!noAudio&&SND.on&&ac()){ad=SND.ctx.createMediaStreamDestination();SND.master.connect(ad);ad.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
   const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4e6}),chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  const stopped=new Promise(r=>{rec.onstop=r;rec.onerror=r});
+  lg('영상 시작',{type,audio:!!ad});const stopped=new Promise(r=>{rec.onstop=r;rec.onerror=e=>{lg('녹화 오류',String(e&&e.error&&e.error.message||''));r()}});
   const gold=!!m.legend,T=5200,FL=2300,fired={};const once=(k,f)=>{if(!fired[k]){fired[k]=1;f()}};
   const t1=s=>s, name=tr(m.name), sub=LANG==='en'?`Was a ${String(tr(m.object)).toLowerCase()}`:`원래는 ${m.object}`;
   const frame=t=>{
@@ -869,14 +886,14 @@ async function makeClip(m,noAudio){
   frame(0);rec.start(100);const t0=performance.now();
   await new Promise(res=>{const f=()=>{const t=performance.now()-t0;frame(t);t<T?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
   rec.stop();await Promise.race([stopped,new Promise(r=>setTimeout(r,4000))]);if(ad){try{SND.master.disconnect(ad)}catch(e){}}
-  if(!chunks.length)throw new Error('영상을 만들지 못했어요');
+  lg('영상 끝',{chunks:chunks.length});if(!chunks.length)throw new Error('영상을 만들지 못했어요');
   return new Blob(chunks,{type:type.split(';')[0]});
 }
 function b64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)})}
 let clipBusy=false;
 async function shareClip(){const m=App.last;if(!m||clipBusy)return;clipBusy=true;const b=$('clipBtn');const old=b.textContent;b.textContent=tr('영상 만드는 중…');b.disabled=true;
   try{const lim=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('영상을 만들지 못했어요')),ms))]);
-    let blob;try{blob=await lim(makeClip(m,false),16000)}catch(e1){b.textContent=tr('영상 다시 만드는 중…');blob=await lim(makeClip(m,true),16000)}
+    let blob;try{blob=await lim(makeClip(m,false),16000)}catch(e1){lg('영상 소리 없이 재시도');b.textContent=tr('영상 다시 만드는 중…');blob=await lim(makeClip(m,true),16000)}
     const ext=blob.type.includes('mp4')?'mp4':'webm';const name=`jjikmon_${Date.now()}.${ext}`;
     const title=LANG==='en'?'My 찍몬 monster':'찍몬에서 깨어난 몬스터';
     const P=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins;
@@ -884,7 +901,7 @@ async function shareClip(){const m=App.last;if(!m||clipBusy)return;clipBusy=true
     const file=new File([blob],name,{type:blob.type});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title})}catch(e){}return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('영상을 저장했어요')}
-  catch(e){toast(e.message||'영상을 만들지 못했어요')}
+  catch(e){lg('영상 실패',String(e&&e.message||e));toast(e.message||'영상을 만들지 못했어요')}
   finally{clipBusy=false;b.textContent=old;b.disabled=false}}
 
 /* 소리: 직접 작곡·합성 (파일 없음, 저작권 문제 없음) */
@@ -925,7 +942,7 @@ function music(name){if(SND.track===name)return;SND.track=name;clearInterval(SND
    SND.next+=sp;SND.step++}},90)}
 function toggleSnd(){SND.on=!SND.on;save('jjk_snd',SND.on);if(!SND.on){clearInterval(SND.timer);SND.timer=null;SND.track=null}else{const s=document.querySelector('.scr.on').id;music(s==='battle'?'battle':'home');sfx('tap')}drawSnd()}
 function drawSnd(){const b=$('sndBtn');if(b){b.setAttribute('aria-label',SND.on?'소리 끄기':'소리 켜기');b.innerHTML=SND.on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}}
-function sndUnlock(){if(!SND.on)return;const c=ac();if(!c)return;try{if(c.state!=='running')c.resume();const b=c.createBuffer(1,1,22050),o=c.createBufferSource();o.buffer=b;o.connect(c.destination);o.start(0)}catch(e){}
+function sndUnlock(){if(!SND.on)return;const c=ac();if(!c)return;if(SND.lastSt!==c.state){SND.lastSt=c.state;lg('소리 상태',c.state)}try{if(c.state!=='running')c.resume();const b=c.createBuffer(1,1,22050),o=c.createBufferSource();o.buffer=b;o.connect(c.destination);o.start(0)}catch(e){}
   if(!SND.timer){const s=document.querySelector('.scr.on');SND.track=null;music(s&&s.id==='battle'?'battle':'home')}else if(SND.ctx&&SND.next<SND.ctx.currentTime)SND.next=SND.ctx.currentTime+.1}
 ['touchend','click','pointerup','keydown'].forEach(e=>document.addEventListener(e,sndUnlock,{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sndUnlock()});
@@ -1163,8 +1180,8 @@ function gcCheck(){const P=GCP();if(!P||!gcIn)return;const g=load('jjk_gc',{a:{}
 async function gcBoard(){const P=GCP();if(!P||!gcIn){toast('게임센터에 로그인되어 있지 않아요');return}try{await P.showLeaderboard({leaderboardID:GC_DEX})}catch(e){toast('순위표를 열지 못했어요')}}
 async function gcAch(){const P=GCP();if(!P||!gcIn){toast('게임센터에 로그인되어 있지 않아요');return}try{await P.showAchievements()}catch(e){toast('업적을 열지 못했어요')}}
 setInterval(gcCheck,20000);
-window.App={gcBoard,gcAch,gcCheck,tipGo,tutWork,coachOk,enh,buySlot,buyImp,openReg,adIncome,adOff,devSkip,devCoin,devAd,adMore,adXp,guideDone,pickMove,friend,friendOn,friendFight,copyFriend,friendAdd,friendDel,friendRenew,CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,byUid:u=>dex.find(x=>x.uid===u),last:null};
-if(dex.length&&!load('jjk_tut',0))save('jjk_tut',{home:1,tip:1,first:1,exp:1,dex:1});setTimeout(gcSignIn,1500);adInit();drawFree();drawMis();drawSnd();idleInit();applyLang();if(!load('jjk_guide',0)&&!dex.length){save('jjk_guide',1);go('guide');$('guideBtn').textContent='시작하기'}const ready=check().then(()=>Promise.all([pullIfEmpty(),refreshMe()]));
+window.App={logView,logCopy,gcBoard,gcAch,gcCheck,tipGo,tutWork,coachOk,enh,buySlot,buyImp,openReg,adIncome,adOff,devSkip,devCoin,devAd,adMore,adXp,guideDone,pickMove,friend,friendOn,friendFight,copyFriend,friendAdd,friendDel,friendRenew,CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,byUid:u=>dex.find(x=>x.uid===u),last:null};
+if(dex.length&&!load('jjk_tut',0))save('jjk_tut',{home:1,tip:1,first:1,exp:1,dex:1});lg('시작',{v:1,native:!!adPlugin(),lang:LANG});setTimeout(gcSignIn,1500);adInit();drawFree();drawMis();drawSnd();idleInit();applyLang();if(!load('jjk_guide',0)&&!dex.length){save('jjk_guide',1);go('guide');$('guideBtn').textContent='시작하기'}const ready=check().then(()=>Promise.all([pullIfEmpty(),refreshMe()]));
 }
 </script>
 </body>
