@@ -55,7 +55,6 @@ nav button.on{color:var(--y)}nav svg{width:24px;height:24px}
 .mi .ck svg{width:14px;height:14px;color:#fff}.mi p{margin:0;flex:1;font-size:15px;font-weight:700}.mi small{color:var(--mut);font-weight:700}
 .mi button{min-height:40px;font-size:14px;padding:0 12px;box-shadow:0 3px 0 #C9921A}
 .setl{display:flex;flex-direction:column;gap:0}.setl button{display:flex;justify-content:space-between;align-items:center;min-height:52px;border:0;border-top:1px solid #DFE5EF;background:none;font:inherit;font-weight:700;font-size:16px;color:var(--ink);padding:0 4px;text-align:left}.setl button:first-child{border-top:0}.setl button.red{color:#C4382B}
-.pni{padding:8px 0;border-top:1px solid rgba(0,0,0,.08)}.pni:first-child{border-top:0}
 .aiul{margin:8px 0 10px;padding-left:18px;color:var(--ink)}.aiul li{margin:4px 0}.minor{display:flex;justify-content:center;gap:18px;margin-top:10px}.minor button{background:none;border:0;color:var(--mut);font:inherit;font-weight:700;font-size:14px;min-height:40px;text-decoration:underline}
 #moves{display:flex;gap:8px;padding:0 20px 10px}
 #moves button{flex:1;min-height:60px;border:0;border-radius:14px;background:#F1F3F6;color:#191B22;font-weight:800;font-size:14px;line-height:1.25;padding:6px 4px;font-family:inherit}
@@ -524,24 +523,8 @@ async function shoot(){
   if(load('jjk_ai_ok',0)<AI_OK_VER){consent();return}
   sfx('shutter');$('file').value='';$('file').click();
 }
-/* 처리방침 변경 안내 (앱을 열 때 한 번) */
-const PN_VER=1;
-function pnHtml(btns){return `<h3 class="ttl" style="margin:0 0 4px;font-size:24px">개인정보처리방침이 바뀌어요</h3>
-  <p style="margin:0 0 8px;color:var(--mut);font-size:14px">12월 24일부터 적용돼요. 바뀌는 내용을 먼저 알려 드려요.</p>
-  <div style="max-height:52vh;overflow:auto;font-size:14px;line-height:1.5">
-  <div class="pni"><b>사진 확인 업체가 늘어요</b><br>사진이 건너가는 국외 업체에 OpenRouter와 Google이 더해져요. 얼굴이 나온 사진도 걸러내기 위해 한 번은 외부로 나가요.</div>
-  <div class="pni"><b>친구 코드가 공개돼요</b><br>내 친구 코드를 다른 사람이 볼 수 있어요.</div>
-  <div class="pni"><b>광고 보상 안내를 바로잡았어요</b><br>광고를 보면 받는 보상 설명이 실제와 맞게 고쳐졌어요.</div>
-  <div class="pni"><b>만 14세 미만은 보호자 동의가 필요해요</b><br>보호자 동의 안내가 들어갔어요.</div>
-  <div class="pni"><b>신고하거나 삭제한 뒤에도 기록이 남아요</b><br>처리한 내역이 일정 기간 남아요.</div>
-  <div class="pni"><b>앱 오류 기록을 모아요</b><br>오류 문구, 기기 ID, 시각을 최대 3개월 보관해요. 사진과 몬스터 이름은 담기지 않아요.</div></div>
-  <div style="display:flex;gap:10px;margin-top:12px">${btns}</div>`}
-function pnView(){sheet(pnHtml(`<button class="btn alt" style="flex:1" onclick="App.doc('privacy')">처리방침 보기</button><button class="btn coral" style="flex:2" onclick="App.closeSheet()">닫기</button>`))}
-function pnShow(){sheet(pnHtml(`<button class="btn alt" style="flex:1" onclick="App.doc('privacy')">처리방침 보기</button><button class="btn coral" style="flex:2" onclick="App.pnOk()">확인</button>`))}
-function pnOk(){save('jjk_pn',PN_VER);closeSheet()}
-function pnInit(first){if(load('jjk_pn',0)>=PN_VER)return;if(first){save('jjk_pn',PN_VER);return}setTimeout(()=>{if(!$('sheet').classList.contains('on'))pnShow()},1200)}
 /* 사진을 처음 보내기 전 AI 전송 동의 (Apple 5.1.2) */
-function consent(){const chg=load('jjk_ai_ok',0)>=1?`<div style="margin:0 0 10px;padding:9px 11px;background:var(--bg-warning,#fdf3d8);border-radius:8px;font-size:14px;line-height:1.5"><b>처리방침이 바뀌었어요</b><br>사진 확인에 OpenRouter와 Google도 써요. 얼굴이 나온 사진도 걸러내기 위해 한 번은 외부로 나가요. <button class="link" style="padding:0" onclick="App.pnView()">바뀐 내용 전체 보기</button></div>`:'';sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">사진을 보내기 전에 알려 드려요</h3>${chg}
+function consent(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">사진을 보내기 전에 알려 드려요</h3>
   <p style="margin:0">찍은 물건 사진은 몬스터를 만들기 위해 찍몬 서버를 거쳐 AI 서비스 <b>fal.ai</b>(미국)로 보내져요.</p>
   <ul class="aiul"><li>Google Gemini 모델: 사진 속 물건 알아보기</li><li>Krea 모델: 몬스터 그림 그리기·배경 지우기</li><li>사진 확인: OpenRouter, Google</li></ul>
   <p style="margin:0 0 6px;color:var(--mut)">사진은 몬스터를 만든 뒤 바로 지우고, 광고나 AI 학습 등 다른 목적에 쓰지 않아요. 사람 얼굴이 나오지 않게 물건만 찍어 주세요.</p>
@@ -838,7 +821,8 @@ function settings(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px"
   <button class="red" onclick="App.wipe()">모든 기록 지우기<span>›</span></button></div>
   <p style="color:var(--mut);font-size:13px;margin:10px 0 0">문의: ${CONTACT}</p>
   <button class="btn" style="width:100%;margin-top:10px" onclick="App.closeSheet()">닫기</button>`)}
-function doc(k){const u=(k==='privacy'?'privacy':'terms')+(LANG==='en'?'_en':'')+'.html';
+function doc(k){if(k==='privacy'&&LANG!=='en'){window.open('https://monstuff.mrbyun.dev/privacy.html','_blank');return}
+  const u=(k==='privacy'?'privacy':'terms')+(LANG==='en'?'_en':'')+'.html';
   if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){location.href=u;return}
   window.open(u,'_blank')||(location.href=u)}
 function coupon(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">쿠폰 코드 입력</h3>
@@ -1197,8 +1181,8 @@ function gcCheck(){const P=GCP();if(!P||!gcIn)return;const g=load('jjk_gc',{a:{}
 async function gcBoard(){const P=GCP();if(!P||!gcIn){toast('게임센터에 로그인되어 있지 않아요');return}try{await P.showLeaderboard({leaderboardID:GC_DEX})}catch(e){toast('순위표를 열지 못했어요')}}
 async function gcAch(){const P=GCP();if(!P||!gcIn){toast('게임센터에 로그인되어 있지 않아요');return}try{await P.showAchievements()}catch(e){toast('업적을 열지 못했어요')}}
 setInterval(gcCheck,20000);
-window.App={pnView,pnOk,logView,logCopy,gcBoard,gcAch,gcCheck,tipGo,tutWork,coachOk,enh,buySlot,buyImp,openReg,adIncome,adOff,devSkip,devCoin,devAd,adMore,adXp,guideDone,pickMove,friend,friendOn,friendFight,copyFriend,friendAdd,friendDel,friendRenew,CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,byUid:u=>dex.find(x=>x.uid===u),last:null};
-if(dex.length&&!load('jjk_tut',0))save('jjk_tut',{home:1,tip:1,first:1,exp:1,dex:1});lg('시작',{v:1,native:!!adPlugin(),lang:LANG});pnInit(!load('jjk_guide',0)&&!dex.length);setTimeout(gcSignIn,1500);adInit();drawFree();drawMis();drawSnd();idleInit();applyLang();if(!load('jjk_guide',0)&&!dex.length){save('jjk_guide',1);go('guide');$('guideBtn').textContent='시작하기'}const ready=check().then(()=>Promise.all([pullIfEmpty(),refreshMe()]));
+window.App={logView,logCopy,gcBoard,gcAch,gcCheck,tipGo,tutWork,coachOk,enh,buySlot,buyImp,openReg,adIncome,adOff,devSkip,devCoin,devAd,adMore,adXp,guideDone,pickMove,friend,friendOn,friendFight,copyFriend,friendAdd,friendDel,friendRenew,CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,byUid:u=>dex.find(x=>x.uid===u),last:null};
+if(dex.length&&!load('jjk_tut',0))save('jjk_tut',{home:1,tip:1,first:1,exp:1,dex:1});lg('시작',{v:1,native:!!adPlugin(),lang:LANG});setTimeout(gcSignIn,1500);adInit();drawFree();drawMis();drawSnd();idleInit();applyLang();if(!load('jjk_guide',0)&&!dex.length){save('jjk_guide',1);go('guide');$('guideBtn').textContent='시작하기'}const ready=check().then(()=>Promise.all([pullIfEmpty(),refreshMe()]));
 }
 </script>
 </body>
