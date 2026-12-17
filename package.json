@@ -13,7 +13,8 @@
     "@capacitor/filesystem": "latest",
     "@capacitor/share": "latest",
     "@capacitor/haptics": "latest",
-    "@capacitor-community/admob": "latest"
+    "@capacitor-community/admob": "latest",
+    "@capacitor/browser": "latest"
   },
   "devDependencies": {
     "@capacitor/assets": "latest",
