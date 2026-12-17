@@ -912,23 +912,31 @@ async function shareClip(){const m=App.last;if(!m||clipBusy)return;clipBusy=true
 /* 몬스터 카드 이미지 공유 (원래 물건 사진은 넣지 않음) */
 async function makeCardImg(m){
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const mon=await loadImg(img(m,'idle'));if(!mon)throw new Error('몬스터 그림을 불러오지 못했어요');
+  const [mon,logo]=await Promise.all([loadImg(img(m,'idle')),loadImg(LANG==='en'?'logo_en.webp':'logo.webp')]);if(!mon)throw new Error('몬스터 그림을 불러오지 못했어요');
   try{await document.fonts.load('64px "Black Han Sans"')}catch(e){}
-  const gold=!!m.legend,st=statsOf(m),name=tr(m.name),F='"Black Han Sans","Pretendard",sans-serif',B='"Pretendard","Apple SD Gothic Neo",sans-serif';
+  const gold=!!m.legend,st=statsOf(m),name=tr(m.name),F='"Black Han Sans","Pretendard",sans-serif',B='"Pretendard","Apple SD Gothic Neo",sans-serif',en=LANG==='en';
+  const NAVY='#1B2347',BLUE='#2A57B8',GOLD='#E0A800';
   const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+  x.textBaseline='alphabetic';x.textAlign='left';
   x.fillStyle=gold?'#FFF3C9':'#E8EFFF';x.fillRect(0,0,W,H);
-  if(gold){x.strokeStyle='#E0A800';x.lineWidth=14;x.strokeRect(7,7,W-14,H-14)}
-  x.fillStyle='#2A57B8';x.font=`56px ${F}`;x.textBaseline='alphabetic';x.textAlign='left';x.fillText('찍몬',64,110);
-  x.textAlign='right';x.font=`800 54px ${B}`;x.fillText('Lv.'+m.lv,W-64,110);
-  rr(64,150,W-128,640,48);x.fillStyle=gold?'#FFE79A':'#D3DFFB';x.fill();
-  const sc=Math.min(560/mon.width,600/mon.height),mw=mon.width*sc,mh=mon.height*sc;x.drawImage(mon,(W-mw)/2,150+(640-mh)/2,mw,mh);
-  x.textAlign='left';x.fillStyle='#191B22';let fs=104;x.font=`${fs}px ${F}`;while(x.measureText(name).width>W-128&&fs>50){fs-=4;x.font=`${fs}px ${F}`}x.fillText(name,64,920);
-  const sub=LANG==='en'?`Was a ${String(tr(m.object)).toLowerCase()}`:`원래는 ${m.object}`;
-  x.fillStyle='#4A5373';x.font=`600 42px ${B}`;x.fillText(sub,64,985);
-  const chip=(a,b,t,bg,fg)=>{x.font=`800 44px ${B}`;const w=x.measureText(t).width+56;rr(a,b,w,84,42);x.fillStyle=bg;x.fill();x.fillStyle=fg;x.fillText(t,a+28,b+58);return a+w+20};
-  let cx=64;cx=chip(cx,1030,(LANG==='en'?'HP ':'체력 ')+st.hp,'#fff','#191B22');cx=chip(cx,1030,(LANG==='en'?'ATK ':'공격 ')+st.atk,'#fff','#191B22');
-  const sp=(LANG==='en'?'Special ':'필살기 ')+tr(m.special);x.font=`800 44px ${B}`;chip(64,1134,sp,gold?'#E0A800':'#2A57B8','#fff');
-  x.fillStyle='#4A5373';x.font=`600 36px ${B}`;x.textAlign='left';x.fillText(LANG==='en'?'Snap an object, wake a monster':'물건을 찍으면 몬스터가 깨어나요',64,1290);
+  if(logo){const lw=250,lh=logo.height*lw/logo.width;x.drawImage(logo,44,20,lw,lh)}else{x.fillStyle='#FF9A3C';x.font=`80px ${F}`;x.fillText('찍몬',56,130)}
+  const lvT='Lv.'+m.lv;x.font=`800 52px ${B}`;const lvW=x.measureText(lvT).width+60;rr(W-56-lvW,64,lvW,88,44);x.fillStyle=gold?GOLD:BLUE;x.fill();x.fillStyle=gold?NAVY:'#fff';x.fillText(lvT,W-56-lvW+30,127);
+  rr(56,208,W-112,512,48);x.fillStyle=gold?'#FFE79A':'#D3DFFB';x.fill();
+  const sc=Math.min((W-200)/mon.width,470/mon.height),mw=mon.width*sc,mh=mon.height*sc;x.drawImage(mon,(W-mw)/2,208+(512-mh)/2,mw,mh);
+  x.fillStyle='#191B22';let fs=96;x.font=`${fs}px ${F}`;while(x.measureText(name).width>W-112&&fs>48){fs-=4;x.font=`${fs}px ${F}`}x.fillText(name,56,830);
+  x.fillStyle='#4A5373';x.font=`600 40px ${B}`;x.fillText(en?`Was a ${String(tr(m.object)).toLowerCase()}`:`원래는 ${m.object}`,56,892);
+  const chip=(a,t)=>{x.font=`800 42px ${B}`;const w=x.measureText(t).width+52;rr(a,930,w,80,40);x.fillStyle='#fff';x.fill();x.fillStyle='#191B22';x.fillText(t,a+26,986);return a+w+18};
+  let cx=56;cx=chip(cx,(en?'HP ':'체력 ')+st.hp);chip(cx,(en?'ATK ':'공격 ')+st.atk);
+  const lab=en?'Special':'필살기';x.font=`800 40px ${B}`;const lw2=x.measureText(lab).width+56;
+  x.save();rr(56,1042,W-112,100,30);x.clip();x.fillStyle=NAVY;x.fillRect(56,1042,lw2,100);x.fillStyle='#fff';x.fillRect(56+lw2,1042,W-112-lw2,100);x.restore();
+  x.fillStyle='#FFD84D';x.font=`800 40px ${B}`;x.fillText(lab,56+28,1106);
+  const sn=tr(m.special);let sf=46;x.font=`800 ${sf}px ${B}`;while(x.measureText(sn).width>W-112-lw2-48&&sf>26){sf-=2;x.font=`800 ${sf}px ${B}`}
+  x.fillStyle=gold?'#7A5A00':BLUE;x.fillText(sn,56+lw2+24,1106-(46-sf)/2);
+  x.fillStyle=gold?GOLD:BLUE;x.fillRect(0,1182,W,168);
+  x.fillStyle=gold?NAVY:'#fff';x.font=`800 52px ${B}`;x.fillText(en?'Your stuff can be a monster too':'당신의 물건도 몬스터가 됩니다',56,1262);
+  x.fillStyle=gold?'#4A3600':'#CFDDFB';x.font=`600 38px ${B}`;x.fillText(en?'Wake it up in 찍몬':'찍몬에서 깨워 보세요',56,1318);
+  x.beginPath();x.arc(W-56-52,1266,52,0,Math.PI*2);x.fillStyle=NAVY;x.fill();x.beginPath();x.arc(W-56-52,1266,38,0,Math.PI*2);x.fillStyle='#2F7F9C';x.fill();x.beginPath();x.arc(W-56-52-12,1266-12,10,0,Math.PI*2);x.fillStyle='rgba(255,255,255,.55)';x.fill();
+  if(gold){x.strokeStyle=GOLD;x.lineWidth=16;x.strokeRect(8,8,W-16,H-16)}
   return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('카드를 만들지 못했어요')),'image/png'))}
 let cardBusy=false;
 async function shareCard(uid){const m=uid?dex.find(x=>x.uid===uid):App.last;if(!m||cardBusy)return;cardBusy=true;toast(tr('카드 만드는 중…'));
