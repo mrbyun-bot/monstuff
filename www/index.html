@@ -137,6 +137,7 @@ nav{grid-template-columns:repeat(5,1fr)}
     <div class="mcard" id="rvCard"></div>
     <div style="display:flex;gap:10px;width:100%"><button class="btn coral" style="flex:1" onclick="App.battle(App.last)">첫 전투!</button><button class="btn alt" style="flex:1" onclick="App.go('dex')">도감에 넣기</button></div>
     <button class="btn" id="clipBtn" style="width:100%;background:#fff;color:var(--ink)" onclick="App.shareClip()">깨어나는 영상 저장·공유</button>
+    <button class="btn" id="cardBtn" style="width:100%" onclick="App.shareCard()">몬스터 카드 이미지 공유</button>
   </div>
 </section>
 
@@ -328,7 +329,7 @@ nav{border-radius:22px 22px 0 0;box-shadow:0 -6px 18px rgba(30,50,100,.08);borde
 .vf::before{--l:linear-gradient(#fff,#fff)}.scan{background:linear-gradient(transparent,rgba(255,255,255,.35),transparent)}
 .bar{background:#2A3350}.bar b{background:#fff}.rays:not(.gold){display:none}
 #reveal .mcard{background:rgba(255,255,255,.08);color:#fff;border-radius:18px}#reveal .mcard .orig,#reveal .stats small{color:#B9C1D9}#reveal .chips span,#reveal .chips span.sp{background:rgba(255,255,255,.14);color:#fff}
-#reveal .btn.coral{background:#fff;color:var(--ink)}#reveal .btn.alt{background:rgba(255,255,255,.14);color:#fff}#clipBtn{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.4);font-weight:800}#clipBtn:disabled{opacity:.75}
+#reveal .btn.coral{background:#fff;color:var(--ink)}#reveal .btn.alt{background:rgba(255,255,255,.14);color:#fff}#clipBtn,#cardBtn{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.4);font-weight:800}#clipBtn:disabled{opacity:.75}
 
 /* 도감 상세 */
 .grab{width:40px;height:4px;border-radius:2px;background:#D9DCE3;margin:-6px auto 12px}
@@ -761,7 +762,7 @@ function open(uid){const m=dex.find(x=>x.uid===uid);if(!m)return;
    <div class="dst"><div><small>체력</small><b>${st.hp}</b><div class="xp"><i style="width:${pct(st.hp/2.5)}%"></i></div></div><div class="a"><small>공격</small><b>${st.atk}</b><div class="xp"><i style="width:${pct(st.atk*2)}%"></i></div></div></div>
    <div class="dmv"><h4>기술</h4><div class="mvc">${m.moves.map(x=>`<span>${esc(x)}</span>`).join('')}<span class="sp"><small>필살기</small>${esc(m.special)}</span></div></div></div>
    <div class="dact"><div class="r1">${canEvo?`<button class="btn blue" onclick="App.evolve('${m.uid}')">진화시키기</button>`:''}<button class="btn" onclick="App.closeSheet();App.battle(App.byUid('${m.uid}'))">전투</button><button class="btn alt" onclick="App.setRep('${m.uid}')">대표로</button></div>
-   <div class="r2">${m.remote?`<button class="ghost" onclick="App.report('${m.uid}')">그림 신고</button>`:''}<button class="ghost del" onclick="App.release('${m.uid}')">놓아주기</button></div></div></div>`);
+   <div class="r2"><button class="ghost" onclick="App.shareCard('${m.uid}')">카드 공유</button>${m.remote?`<button class="ghost" onclick="App.report('${m.uid}')">그림 신고</button>`:''}<button class="ghost del" onclick="App.release('${m.uid}')">놓아주기</button></div></div></div>`);
   if(document.querySelector('.scr.on').id!=='dex')go('dex');
 }
 async function iris(to,ms){const el=$('iris');const from=to===0?75:0;const t0=performance.now();return new Promise(res=>{const f=t=>{const p=Math.min(1,(t-t0)/ms);const r=from+(to-from)*p;el.style.background=`radial-gradient(circle at 50% 50%,transparent ${r}%,#1B1F3B ${r+.5}%)`;p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
@@ -907,6 +908,38 @@ async function shareClip(){const m=App.last;if(!m||clipBusy)return;clipBusy=true
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('영상을 저장했어요')}
   catch(e){lg('영상 실패',String(e&&e.message||e));toast(e.message||'영상을 만들지 못했어요')}
   finally{clipBusy=false;b.textContent=old;b.disabled=false}}
+
+/* 몬스터 카드 이미지 공유 (원래 물건 사진은 넣지 않음) */
+async function makeCardImg(m){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const mon=await loadImg(img(m,'idle'));if(!mon)throw new Error('몬스터 그림을 불러오지 못했어요');
+  try{await document.fonts.load('64px "Black Han Sans"')}catch(e){}
+  const gold=!!m.legend,st=statsOf(m),name=tr(m.name),F='"Black Han Sans","Pretendard",sans-serif',B='"Pretendard","Apple SD Gothic Neo",sans-serif';
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+  x.fillStyle=gold?'#FFF3C9':'#E8EFFF';x.fillRect(0,0,W,H);
+  if(gold){x.strokeStyle='#E0A800';x.lineWidth=14;x.strokeRect(7,7,W-14,H-14)}
+  x.fillStyle='#2A57B8';x.font=`56px ${F}`;x.textBaseline='alphabetic';x.textAlign='left';x.fillText('찍몬',64,110);
+  x.textAlign='right';x.font=`800 54px ${B}`;x.fillText('Lv.'+m.lv,W-64,110);
+  rr(64,150,W-128,640,48);x.fillStyle=gold?'#FFE79A':'#D3DFFB';x.fill();
+  const sc=Math.min(560/mon.width,600/mon.height),mw=mon.width*sc,mh=mon.height*sc;x.drawImage(mon,(W-mw)/2,150+(640-mh)/2,mw,mh);
+  x.textAlign='left';x.fillStyle='#191B22';let fs=104;x.font=`${fs}px ${F}`;while(x.measureText(name).width>W-128&&fs>50){fs-=4;x.font=`${fs}px ${F}`}x.fillText(name,64,920);
+  const sub=LANG==='en'?`Was a ${String(tr(m.object)).toLowerCase()}`:`원래는 ${m.object}`;
+  x.fillStyle='#4A5373';x.font=`600 42px ${B}`;x.fillText(sub,64,985);
+  const chip=(a,b,t,bg,fg)=>{x.font=`800 44px ${B}`;const w=x.measureText(t).width+56;rr(a,b,w,84,42);x.fillStyle=bg;x.fill();x.fillStyle=fg;x.fillText(t,a+28,b+58);return a+w+20};
+  let cx=64;cx=chip(cx,1030,(LANG==='en'?'HP ':'체력 ')+st.hp,'#fff','#191B22');cx=chip(cx,1030,(LANG==='en'?'ATK ':'공격 ')+st.atk,'#fff','#191B22');
+  const sp=(LANG==='en'?'Special ':'필살기 ')+tr(m.special);x.font=`800 44px ${B}`;chip(64,1134,sp,gold?'#E0A800':'#2A57B8','#fff');
+  x.fillStyle='#4A5373';x.font=`600 36px ${B}`;x.textAlign='left';x.fillText(LANG==='en'?'Snap an object, wake a monster':'물건을 찍으면 몬스터가 깨어나요',64,1290);
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('카드를 만들지 못했어요')),'image/png'))}
+let cardBusy=false;
+async function shareCard(uid){const m=uid?dex.find(x=>x.uid===uid):App.last;if(!m||cardBusy)return;cardBusy=true;toast(tr('카드 만드는 중…'));
+  try{const blob=await makeCardImg(m);const name=`jjikmon_card_${Date.now()}.png`;const title=LANG==='en'?'My 찍몬 monster':'내 찍몬 몬스터';
+    const P=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins;
+    if(P&&P.Filesystem&&P.Share){const w=await P.Filesystem.writeFile({path:name,data:await b64(blob),directory:'CACHE'});await P.Share.share({title,files:[w.uri]});return}
+    const file=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title})}catch(e){}return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('카드를 저장했어요')}
+  catch(e){lg('오류','카드 공유 '+String(e&&e.message||e));toast(e.message||'카드를 만들지 못했어요')}
+  finally{cardBusy=false}}
 
 /* 소리: 직접 작곡·합성 (파일 없음, 저작권 문제 없음) */
 const SND={ctx:null,on:load('jjk_snd',true),track:null,timer:null,step:0,next:0,master:null};
@@ -1184,7 +1217,7 @@ function gcCheck(){const P=GCP();if(!P||!gcIn)return;const g=load('jjk_gc',{a:{}
 async function gcBoard(){const P=GCP();if(!P||!gcIn){toast('게임센터에 로그인되어 있지 않아요');return}try{await P.showLeaderboard({leaderboardID:GC_DEX})}catch(e){toast('순위표를 열지 못했어요')}}
 async function gcAch(){const P=GCP();if(!P||!gcIn){toast('게임센터에 로그인되어 있지 않아요');return}try{await P.showAchievements()}catch(e){toast('업적을 열지 못했어요')}}
 setInterval(gcCheck,20000);
-window.App={logView,logCopy,gcBoard,gcAch,gcCheck,tipGo,tutWork,coachOk,enh,buySlot,buyImp,openReg,adIncome,adOff,devSkip,devCoin,devAd,adMore,adXp,guideDone,pickMove,friend,friendOn,friendFight,copyFriend,friendAdd,friendDel,friendRenew,CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,byUid:u=>dex.find(x=>x.uid===u),last:null};
+window.App={shareCard,logView,logCopy,gcBoard,gcAch,gcCheck,tipGo,tutWork,coachOk,enh,buySlot,buyImp,openReg,adIncome,adOff,devSkip,devCoin,devAd,adMore,adXp,guideDone,pickMove,friend,friendOn,friendFight,copyFriend,friendAdd,friendDel,friendRenew,CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,byUid:u=>dex.find(x=>x.uid===u),last:null};
 if(dex.length&&!load('jjk_tut',0))save('jjk_tut',{home:1,tip:1,first:1,exp:1,dex:1});lg('시작',{v:1,native:!!adPlugin(),lang:LANG});setTimeout(gcSignIn,1500);adInit();drawFree();drawMis();drawSnd();idleInit();applyLang();if(!load('jjk_guide',0)&&!dex.length){save('jjk_guide',1);go('guide');$('guideBtn').textContent='시작하기'}const ready=check().then(()=>Promise.all([pullIfEmpty(),refreshMe()]));
 }
 </script>
