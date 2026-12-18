@@ -69,7 +69,7 @@ c, ar = call('GET', f'/v1/appInfos/{AI}/ageRatingDeclaration'); AR = ar['data'][
 want = {'alcoholTobaccoOrDrugUseOrReferences': 'NONE', 'contests': 'NONE', 'gamblingSimulated': 'NONE', 'gunsOrOtherWeapons': 'NONE', 'horrorOrFearThemes': 'NONE',
         'matureOrSuggestiveThemes': 'NONE', 'medicalOrTreatmentInformation': 'NONE', 'profanityOrCrudeHumor': 'NONE', 'sexualContentGraphicAndNudity': 'NONE',
         'sexualContentOrNudity': 'NONE', 'violenceCartoonOrFantasy': 'INFREQUENT_OR_MILD', 'violenceRealistic': 'NONE', 'violenceRealisticProlongedGraphicOrSadistic': 'NONE',
-        'gambling': False, 'lootBoxes': False, 'messagingAndChat': False, 'parentalControls': False, 'ageAssurance': False, 'unrestrictedWebAccess': False,
+        'gambling': False, 'lootBox': False, 'socialMedia': False, 'sharedLocation': False, 'datingAndRelationships': 'NONE', 'messagingAndChat': False, 'parentalControls': False, 'ageAssurance': False, 'unrestrictedWebAccess': False,
         'userGeneratedContent': False, 'healthOrWellnessTopics': False, 'advertising': True}
 print('  설문 항목:', sorted(ar['data']['attributes']))
 want = {k: v for k, v in want.items() if k in ar['data']['attributes']}
