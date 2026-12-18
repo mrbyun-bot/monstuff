@@ -71,6 +71,9 @@ want = {'alcoholTobaccoOrDrugUseOrReferences': 'NONE', 'contests': 'NONE', 'gamb
         'sexualContentOrNudity': 'NONE', 'violenceCartoonOrFantasy': 'INFREQUENT_OR_MILD', 'violenceRealistic': 'NONE', 'violenceRealisticProlongedGraphicOrSadistic': 'NONE',
         'gambling': False, 'lootBoxes': False, 'messagingAndChat': False, 'parentalControls': False, 'ageAssurance': False, 'unrestrictedWebAccess': False,
         'userGeneratedContent': False, 'healthOrWellnessTopics': False, 'advertising': True}
+print('  설문 항목:', sorted(ar['data']['attributes']))
+want = {k: v for k, v in want.items() if k in ar['data']['attributes']}
+print('  보낼 항목:', sorted(want))
 code, js = call('PATCH', f'/v1/ageRatingDeclarations/{AR}', {'data': {'type': 'ageRatingDeclarations', 'id': AR, 'attributes': want}})
 if code >= 300:
     print('  전체 한 번에 실패', code, json.dumps(js.get('errors', js), ensure_ascii=False)[:700]); FAIL.append('연령 등급')
