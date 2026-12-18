@@ -71,10 +71,10 @@ want = {'alcoholTobaccoOrDrugUseOrReferences': 'NONE', 'contests': 'NONE', 'gamb
         'sexualContentOrNudity': 'NONE', 'violenceCartoonOrFantasy': 'INFREQUENT_OR_MILD', 'violenceRealistic': 'NONE', 'violenceRealisticProlongedGraphicOrSadistic': 'NONE',
         'gambling': False, 'lootBoxes': False, 'messagingAndChat': False, 'parentalControls': False, 'ageAssurance': False, 'unrestrictedWebAccess': False,
         'userGeneratedContent': False, 'healthOrWellnessTopics': False, 'advertising': True}
-for k, v in list(want.items()):
-    code, js = call('PATCH', f'/v1/ageRatingDeclarations/{AR}', {'data': {'type': 'ageRatingDeclarations', 'id': AR, 'attributes': {k: v}}})
-    if code >= 300: print(f'  · {k} 건너뜀({code})')
-    else: print(f'  ✓ {k} = {v}')
+code, js = call('PATCH', f'/v1/ageRatingDeclarations/{AR}', {'data': {'type': 'ageRatingDeclarations', 'id': AR, 'attributes': want}})
+if code >= 300:
+    print('  전체 한 번에 실패', code, json.dumps(js.get('errors', js), ensure_ascii=False)[:700]); FAIL.append('연령 등급')
+else: print('  ✓ 연령 등급 설문 저장:', {k: v for k, v in js['data']['attributes'].items() if v not in (None,)})
 print('[심사 정보]')
 c, rd = call('GET', f'/v1/appStoreVersions/{V}/appStoreReviewDetail')
 if c == 200 and rd.get('data'):
