@@ -69,7 +69,7 @@ c, ar = call('GET', f'/v1/appInfos/{AI}/ageRatingDeclaration'); AR = ar['data'][
 want = {'alcoholTobaccoOrDrugUseOrReferences': 'NONE', 'contests': 'NONE', 'gamblingSimulated': 'NONE', 'gunsOrOtherWeapons': 'NONE', 'horrorOrFearThemes': 'NONE',
         'matureOrSuggestiveThemes': 'NONE', 'medicalOrTreatmentInformation': 'NONE', 'profanityOrCrudeHumor': 'NONE', 'sexualContentGraphicAndNudity': 'NONE',
         'sexualContentOrNudity': 'NONE', 'violenceCartoonOrFantasy': 'INFREQUENT_OR_MILD', 'violenceRealistic': 'NONE', 'violenceRealisticProlongedGraphicOrSadistic': 'NONE',
-        'gambling': False, 'lootBox': False, 'socialMedia': False, 'sharedLocation': False, 'datingAndRelationships': 'NONE', 'messagingAndChat': False, 'parentalControls': False, 'ageAssurance': False, 'unrestrictedWebAccess': False,
+        'gambling': False, 'lootBox': False, 'socialMedia': False, 'sharedLocation': False, 'datingAndRelationships': False, 'messagingAndChat': False, 'parentalControls': False, 'ageAssurance': False, 'unrestrictedWebAccess': False,
         'userGeneratedContent': False, 'healthOrWellnessTopics': False, 'advertising': True}
 print('  설문 항목:', sorted(ar['data']['attributes']))
 want = {k: v for k, v in want.items() if k in ar['data']['attributes']}
@@ -89,7 +89,11 @@ terr = get_all('/v1/territories?limit=200'); ids = [t['id'] for t in terr]; prin
 inc = [{'type': 'territoryAvailabilities', 'id': '${t%s}' % i, 'attributes': {'available': t != 'CHN'}, 'relationships': {'territory': rel('territories', t)}} for i, t in enumerate(ids)]
 body = {'data': {'type': 'appAvailabilities', 'attributes': {'availableInNewTerritories': True}, 'relationships': {'app': rel('apps', APP),
         'territoryAvailabilities': {'data': [{'type': 'territoryAvailabilities', 'id': x['id']} for x in inc]}}}, 'included': inc}
-step('판매 국가 설정(중국 본토 제외)', call('POST', '/v2/appAvailabilities', body))
+c0, a0 = call('GET', f'/v1/apps/{APP}/appAvailabilityV2')
+if c0 == 200 and a0.get('data'):
+    print('  · 판매 국가는 이미 설정돼 있음')
+else:
+    step('판매 국가 설정(중국 본토 제외)', call('POST', '/v2/appAvailabilities', body))
 print('[스크린샷]')
 sets = get_all(f'/v1/appStoreVersionLocalizations/{VL}/appScreenshotSets'); S = None
 for s in sets:
