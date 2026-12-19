@@ -24,7 +24,7 @@ def call(method, path, body=None, raw=None, headers=None, noauth=False):
         return e.code, js
 def rel(t, i): return {'data': {'type': t, 'id': i}}
 c, j = call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}'); APP = j['data'][0]['id']
-c, j = call('GET', f'/v1/apps/{APP}/appStoreVersions?filter[appStoreState]=PREPARE_FOR_SUBMISSION'); V = j['data'][0]['id']
+c, j = call('GET', f'/v1/apps/{APP}/appStoreVersions?filter[appStoreState]=PREPARE_FOR_SUBMISSION,REJECTED'); V = j['data'][0]['id']
 print('[빌드 붙이기]')
 c, j = call('GET', f'/v1/builds?filter[app]={APP}&filter[preReleaseVersion.version]=1.0.0&sort=-uploadedDate&limit=5')
 for b in j.get('data', []): print('  후보', b['attributes']['version'], b['attributes']['processingState'], b['attributes']['uploadedDate'][:16])
