@@ -52,3 +52,11 @@ else:
             if cc >= 300: print('  ✗ 올리기', cc)
         c, r = call('PATCH', f'/v1/appStoreReviewAttachments/{AID}', {'data': {'type': 'appStoreReviewAttachments', 'id': AID, 'attributes': {'uploaded': True, 'sourceFileChecksum': hashlib.md5(blob).hexdigest()}}})
         print('  ', '✓ 영상 첨부' if c < 300 else f'✗ 확정 {c} {json.dumps(r.get("errors", r), ensure_ascii=False)[:300]}')
+print('[거절된 제출 항목 해결 표시]')
+c, rs = call('GET', f'/v1/apps/{APP}/reviewSubmissions?limit=10')
+for s in rs.get('data', []):
+    if s['attributes'].get('state') != 'UNRESOLVED_ISSUES': continue
+    c, its = call('GET', f'/v1/reviewSubmissions/{s["id"]}/items?limit=20')
+    for it in its.get('data', []):
+        cc, rr = call('PATCH', f'/v1/reviewSubmissionItems/{it["id"]}', {'data': {'type': 'reviewSubmissionItems', 'id': it['id'], 'attributes': {'resolved': True}}})
+        print('  ', '✓ 해결 표시' if cc < 300 else f'✗ {cc} {json.dumps(rr.get("errors", rr), ensure_ascii=False)[:300]}')
