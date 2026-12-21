@@ -10,6 +10,10 @@ on:
         description: "앱 버전(스토어에 보이는 번호, 예: 1.0.0)"
         type: string
         default: "1.0.0"
+      real_ads:
+        description: "실제 광고 ID 사용(스토어용은 켬, 기본은 구글 시험 광고)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -66,6 +70,28 @@ jobs:
             if [ -z "${!n}" ]; then echo "::error::비밀 값 $n 이(가) 비었습니다. 먼저 android-keystore 를 실행하세요(docs/CI.md)."; exit 1; fi
           done
 
+      - name: 광고 설정 (기본은 구글 시험 광고, real_ads 를 켜면 실제 ID)
+        env:
+          ADMOB_ANDROID_APP_ID: ${{ secrets.ADMOB_ANDROID_APP_ID }}
+          ADMOB_ANDROID_REWARDED: ${{ secrets.ADMOB_ANDROID_REWARDED }}
+          ADMOB_ANDROID_BANNER: ${{ secrets.ADMOB_ANDROID_BANNER }}
+        run: |
+          if [ "${{ inputs.real_ads }}" = "true" ]; then
+            for n in ADMOB_ANDROID_APP_ID ADMOB_ANDROID_REWARDED; do
+              if [ -z "${!n}" ]; then echo "::error::real_ads 를 켰지만 $n 비밀 값이 없습니다."; exit 1; fi
+            done
+            perl -0pi -e "s#const AD_UNIT='[^']*',AD_TEST=true;#const AD_UNIT='$ADMOB_ANDROID_REWARDED',AD_TEST=false;#" www/index.html
+            perl -0pi -e "s#const BN_UNIT='[^']*',#const BN_UNIT='$ADMOB_ANDROID_BANNER',#" www/index.html
+            grep -q "AD_TEST=false" www/index.html || { echo "::error::광고 ID 치환 실패"; exit 1; }
+            echo "GAD_APP_ID=$ADMOB_ANDROID_APP_ID" >> "$GITHUB_ENV"
+            if [ -z "$ADMOB_ANDROID_BANNER" ]; then echo "배너: 꺼짐(비밀 값 없음)"; else echo "배너: 켜짐"; fi
+          else
+            # 안드로이드용 구글 시험 광고 ID (코드의 기본값은 iOS 용이라 바꿔 줘야 함)
+            perl -0pi -e "s#const AD_UNIT='[^']*',AD_TEST=true;#const AD_UNIT='ca-app-pub-3940256099942544/5224354917',AD_TEST=true;#" www/index.html
+            perl -0pi -e "s#const BN_UNIT='[^']*',#const BN_UNIT='ca-app-pub-3940256099942544/6300978111',#" www/index.html
+            echo "GAD_APP_ID=ca-app-pub-3940256099942544~3347511713" >> "$GITHUB_ENV"
+          fi
+
       - name: Android 프로젝트 만들기
         run: |
           npm install --no-audit --no-fund --legacy-peer-deps
@@ -82,6 +108,9 @@ jobs:
           grep -nE "applicationId|versionCode|versionName" $G
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<activity#<activity android:screenOrientation="portrait"#' $M
+          # 애드몹 SDK 는 앱 ID 가 없으면 시작하자마자 꺼진다
+          perl -0pi -e 's#(<application\b[^>]*>)#$1\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="$ENV{GAD_APP_ID}"/>#' $M
+          grep -q 'gms.ads.APPLICATION_ID' $M || { echo "::error::애드몹 앱 ID 넣기 실패"; exit 1; }
           grep -q 'android.permission.CAMERA' $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n</manifest>#' $M
           grep -n "permission" $M
           R=android/app/src/main/res
