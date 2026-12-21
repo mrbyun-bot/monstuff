@@ -460,13 +460,15 @@ async function adInit(){const A=adPlugin();if(!A)return;try{await A.initialize({
 const BN_UNIT='ca-app-pub-3940256099942544/2934735716',BN_GAP=10;
 let bnReady=false,bnMade=false,bnShown=false,bnLoaded=false;
 function bnWant(){const on=document.querySelector('.scr.on'),id=on&&on.id;return ['home','work','dex'].includes(id)&&!$('sheet').classList.contains('on')&&!document.querySelector('.tutov')&&!adBusy&&document.visibilityState==='visible'}
+/* 아이폰은 배너 간격을 안전영역(아래 홈 막대) 위에서부터 재므로, 그만큼 빼야 메뉴 줄 바로 위에 붙는다 */
+function bnSafe(){try{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;width:0;height:0;padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(d);const v=parseFloat(getComputedStyle(d).paddingBottom)||0;d.remove();return v}catch(e){return 0}}
 function bnApply(){document.body.classList.toggle('bn',bnShown&&bnLoaded)}
 function bnInit(A){try{A.addListener('bannerAdLoaded',()=>{bnLoaded=true;bnApply()});
   A.addListener('bannerAdFailedToLoad',e=>{bnLoaded=false;bnApply();lg('배너 실패',String(e&&e.message||e&&e.code||''));setTimeout(async()=>{try{await A.removeBanner()}catch(x){}bnMade=false;bnShown=false;bnSync()},60000)});
   setInterval(bnSync,300);document.addEventListener('visibilitychange',bnSync)}catch(e){}}
 async function bnSync(){const A=adPlugin();if(!A||!bnReady||!BN_UNIT)return;const want=bnWant();
   try{const nv=document.querySelector('nav'),h=Math.round(nv.getBoundingClientRect().height);document.documentElement.style.setProperty('--navh',h+'px');
-    if(want&&!bnMade){bnMade=true;bnShown=true;await A.showBanner({adId:BN_UNIT,adSize:'BANNER',position:'BOTTOM_CENTER',margin:h+BN_GAP,isTesting:AD_TEST})}
+    if(want&&!bnMade){bnMade=true;bnShown=true;await A.showBanner({adId:BN_UNIT,adSize:'BANNER',position:'BOTTOM_CENTER',margin:Math.max(0,h+BN_GAP-bnSafe()),isTesting:AD_TEST})}
     else if(bnMade&&want&&!bnShown){bnShown=true;await A.resumeBanner()}
     else if(bnMade&&!want&&bnShown){bnShown=false;bnApply();await A.hideBanner()}
     bnApply()}catch(e){lg('배너 오류',String(e&&e.message||e))}}
