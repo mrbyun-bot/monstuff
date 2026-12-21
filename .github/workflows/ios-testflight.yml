@@ -71,6 +71,7 @@ jobs:
         env:
           ADMOB_IOS_APP_ID: ${{ secrets.ADMOB_IOS_APP_ID }}
           ADMOB_IOS_REWARDED: ${{ secrets.ADMOB_IOS_REWARDED }}
+          ADMOB_IOS_BANNER: ${{ secrets.ADMOB_IOS_BANNER }}
         run: |
           if [ "${{ inputs.real_ads }}" = "true" ]; then
             for n in ADMOB_IOS_APP_ID ADMOB_IOS_REWARDED; do
@@ -78,6 +79,10 @@ jobs:
             done
             perl -0pi -e "s#const AD_UNIT='[^']*',AD_TEST=true;#const AD_UNIT='$ADMOB_IOS_REWARDED',AD_TEST=false;#" www/index.html
             grep -q "AD_TEST=false" www/index.html || { echo "::error::광고 ID 치환 실패"; exit 1; }
+            # 배너 ID 는 선택: 없으면 배너를 아예 끈다(시험 배너가 실제 앱에 나가지 않게)
+            perl -0pi -e "s#const BN_UNIT='[^']*',#const BN_UNIT='$ADMOB_IOS_BANNER',#" www/index.html
+            grep -q "const BN_UNIT=" www/index.html || { echo "::error::배너 설정 치환 실패"; exit 1; }
+            if [ -z "$ADMOB_IOS_BANNER" ]; then echo "배너: 꺼짐(비밀 값 없음)"; else echo "배너: 켜짐"; fi
             echo "GAD_APP_ID=$ADMOB_IOS_APP_ID" >> "$GITHUB_ENV"
           else
             echo "GAD_APP_ID=ca-app-pub-3940256099942544~1458002511" >> "$GITHUB_ENV"

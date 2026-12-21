@@ -35,6 +35,9 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;display:grid;grid-template-columns:repeat(4,1fr);background:var(--ink);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
 nav button{background:none;color:#9AA0C8;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;min-height:50px;justify-content:center;border-radius:14px}
 nav button.on{color:var(--y)}nav svg{width:24px;height:24px}
+#bnSlot{display:none;position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:440px;bottom:var(--navh,70px);height:calc(50px + 20px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--ln);z-index:4}
+body.bn #bnSlot{display:block}
+body.bn #app{padding-bottom:calc(76px + env(safe-area-inset-bottom) + 50px + 20px + 16px)}
 </style>
 <div id="app">
 
@@ -359,6 +362,7 @@ nav{border-radius:22px 22px 0 0;box-shadow:0 -6px 18px rgba(30,50,100,.08);borde
 .frrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--ln)}.frrow img{width:52px;height:52px;object-fit:contain;flex:none}.frrow .frt{flex:1;min-width:0}.frrow .frt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frrow small{color:var(--mut);font-weight:700}.frrow .btn{min-height:44px;padding:0 16px;width:auto}.frrow .btn:disabled{opacity:.4}.frdel{min-height:44px;padding:0 8px;color:var(--mut);font-weight:800;background:none;text-align:left}
 .top{flex-wrap:wrap;align-items:flex-end}.top span{flex-basis:100%;order:3;margin-top:4px}
 </style>
+<div id="bnSlot" aria-hidden="true"></div>
 <nav aria-label="메뉴">
   <button id="nav-home" class="on" onclick="App.go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
   <button id="nav-work" onclick="App.go('work')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.6 10h3.6a1.6 1.6 0 010 3.2h-2.6a1.6 1.6 0 000 3.2h3.8"/></svg>코인</button>
@@ -451,7 +455,21 @@ const AD_UNIT='ca-app-pub-3940256099942544/1712485313',AD_TEST=true;
 let adBusy=false;
 function adPlugin(){try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.AdMob||null}catch(e){return null}}
 function adOk(){return !!adPlugin()}
-async function adInit(){const A=adPlugin();if(!A)return;try{await A.initialize({initializeForTesting:AD_TEST});try{const c=await A.requestConsentInfo();if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')await A.showConsentForm()}catch(e){}}catch(e){}}
+async function adInit(){const A=adPlugin();if(!A)return;try{await A.initialize({initializeForTesting:AD_TEST});bnReady=true;bnInit(A);try{const c=await A.requestConsentInfo();if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')await A.showConsentForm()}catch(e){}}catch(e){}}
+/* 하단 배너: 메뉴 줄 바로 위에만 놓는다. 시트·안내창·전투·광고 시청 중에는 숨겨서 화면 버튼과 겹치지 않게 한다 */
+const BN_UNIT='ca-app-pub-3940256099942544/2934735716',BN_GAP=10;
+let bnReady=false,bnMade=false,bnShown=false,bnLoaded=false;
+function bnWant(){const on=document.querySelector('.scr.on'),id=on&&on.id;return ['home','work','dex'].includes(id)&&!$('sheet').classList.contains('on')&&!document.querySelector('.tutov')&&!adBusy&&document.visibilityState==='visible'}
+function bnApply(){document.body.classList.toggle('bn',bnShown&&bnLoaded)}
+function bnInit(A){try{A.addListener('bannerAdLoaded',()=>{bnLoaded=true;bnApply()});
+  A.addListener('bannerAdFailedToLoad',e=>{bnLoaded=false;bnApply();lg('배너 실패',String(e&&e.message||e&&e.code||''));setTimeout(async()=>{try{await A.removeBanner()}catch(x){}bnMade=false;bnShown=false;bnSync()},60000)});
+  setInterval(bnSync,300);document.addEventListener('visibilitychange',bnSync)}catch(e){}}
+async function bnSync(){const A=adPlugin();if(!A||!bnReady||!BN_UNIT)return;const want=bnWant();
+  try{const nv=document.querySelector('nav'),h=Math.round(nv.getBoundingClientRect().height);document.documentElement.style.setProperty('--navh',h+'px');
+    if(want&&!bnMade){bnMade=true;bnShown=true;await A.showBanner({adId:BN_UNIT,adSize:'BANNER',position:'BOTTOM_CENTER',margin:h+BN_GAP,isTesting:AD_TEST})}
+    else if(bnMade&&want&&!bnShown){bnShown=true;await A.resumeBanner()}
+    else if(bnMade&&!want&&bnShown){bnShown=false;bnApply();await A.hideBanner()}
+    bnApply()}catch(e){lg('배너 오류',String(e&&e.message||e))}}
 async function adShow(){const A=adPlugin();if(!A||adBusy)return false;adBusy=true;
   /* 광고를 불러오지 못한 경우(광고 없음·시간 초과)는 사용자 잘못이 아니므로 보상을 그대로 주고, 보고 중간에 닫은 경우만 막는다 */
   try{await Promise.race([A.prepareRewardVideoAd({adId:AD_UNIT,isTesting:AD_TEST}),new Promise((_,j)=>setTimeout(()=>j(new Error('광고 불러오기 시간 초과')),8000))])}
@@ -503,7 +521,7 @@ function go(s){
   for(const k of ['home','work','explore','dex'])$('nav-'+k).classList.toggle('on',s===k);navLock();
   if(s!=='battle')B.stop=true;music(s==='battle'?'battle':'home');
   if(s==='dex')drawDex();if(s==='work')drawWork();if(s==='home'){drawFree();drawMis()}setTimeout(tryOff,300);if(s==='explore')drawExplore();
-  window.scrollTo(0,0);tutCheck(s);gcCheck();
+  window.scrollTo(0,0);tutCheck(s);gcCheck();bnSync();
 }
 
 /* 확률 안내 (서버 규칙과 같은 값) */
@@ -752,8 +770,8 @@ function drawDex(){
   $('dexBody').innerHTML=dex.length?`<div class="dcount"><b>${dex.length}</b><span>마리</span></div><div class="grid">${dex.map(m=>`<button class="cardm ${m.legend?'lg':''}" onclick="App.open('${m.uid}')">${canEvoOf(m)?'<span class="evo">진화 가능</span>':''}${m.photo?`<img class="p" src="${m.photo}" alt="">`:''}<img class="m" src="${img(m,'idle')}" alt=""><b>${esc(m.name)}</b><small>Lv.${m.lv}</small></button>`).join('')}${Array.from({length:slots},()=>'<div class="cardm lockd" aria-hidden="true"><img class="m" src="m/mouse/idle.webp" alt=""></div>').join('')}</div>`
     :'<div class="empty">아직 몬스터가 없어요.<br>아래 카메라 버튼으로 첫 몬스터를 깨워 보세요.</div>';
 }
-function sheet(h){$('sheetIn').innerHTML=h;$('sheet').classList.add('on')}
-function closeSheet(){$('sheet').classList.remove('on')}
+function sheet(h){$('sheetIn').innerHTML=h;$('sheet').classList.add('on');bnSync()}
+function closeSheet(){$('sheet').classList.remove('on');bnSync()}
 function open(uid){const m=dex.find(x=>x.uid===uid);if(!m)return;
   const canEvo=canEvoOf(m);const fin=m.stage>=(m.max_stage||1);const st=statsOf(m);
   const pct=n=>Math.max(4,Math.min(100,Math.round(n)));
