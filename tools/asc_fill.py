@@ -49,7 +49,7 @@ SUB = re.search(r'\*\*부제[^\n]*:\*\*\s*(.+)', ko).group(1).strip()
 PROMO = field('홍보 문구'); KEYW = field('키워드'); DESC = field('설명:')
 print('이름', len(NAME), '부제', len(SUB), '홍보', len(PROMO), '키워드', len(KEYW), '설명', len(DESC))
 SUPPORT = 'https://monstuff.mrbyun.dev/terms.html'
-MARKETING = 'https://monstuff.mrbyun.dev'
+MARKETING = 'https://mrbyun-bot.github.io'
 
 app = get_all(f'/v1/apps?filter[bundleId]={BUNDLE}')[0]; APP = app['id']
 print('[앱]'); step('콘텐츠 권한 신고', call('PATCH', f'/v1/apps/{APP}', {'data': {'type': 'apps', 'id': APP, 'attributes': {'contentRightsDeclaration': 'DOES_NOT_USE_THIRD_PARTY_CONTENT'}}}))
