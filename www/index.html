@@ -347,7 +347,7 @@ nav{border-radius:22px 22px 0 0;box-shadow:0 -6px 18px rgba(30,50,100,.08);borde
 .dwrap{display:flex;flex-direction:column;max-height:calc(92vh - 36px - env(safe-area-inset-bottom))}.dscroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}.dact{flex:none;background:#fff;padding-top:12px}
 .dact .r1,.dact .r2{display:flex;gap:10px}.dact .r1 .btn{flex:1;min-height:52px}.dact .r2{margin-top:10px}
 .btn.blue{background:var(--ac);color:#fff}.btn.danger{background:var(--red);color:#fff}
-.ghost{flex:1;min-height:44px;border-radius:14px;background:#fff;border:1.5px solid #D9DCE3;color:#3A3F4E;font:inherit;font-weight:700;font-size:14px}.ghost.del{border-color:#F3B7B9;color:#C93339}
+.ghost{flex:1;min-height:44px;border-radius:14px;background:#fff;border:1.5px solid #D9DCE3;color:#3A3F4E;font:inherit;font-weight:700;font-size:14px}.shc{color:#8A6200;font-weight:800;white-space:nowrap}#cardBtn .shc{color:#FFD84D}.ghost{padding:6px 8px}.ghost.del{border-color:#F3B7B9;color:#C93339}
 .orig.meta{margin-top:-6px}
 /* 전투 작은 화면 */
 .arena{height:clamp(230px,40vh,372px)!important}#battle{overflow-y:auto}
@@ -577,7 +577,7 @@ async function awaken0(file,thumb){
   $('vf').classList.remove('shake');$('vf').classList.add('shake2');$('awStatus').textContent='금이 가기 시작했어요!';sfx('scan');await sleep(350);sfx('scan');await sleep(450);$('vf').classList.remove('shake2');
   $('flash').classList.toggle('gold',!!mon.legend);$('flash').classList.add('on');sfx(mon.legend?'legend':'awaken');await sleep(120);
   const entry={uid:Date.now()+'',...mon,photo:thumb,lv:1,exp:0,t:Date.now()};
-  dex.unshift(entry);addNames(entry);save('jjk_dex',dex);App.last=entry;if(!load('jjk_rep',null))save('jjk_rep',entry.uid);
+  dex.unshift(entry);addNames(entry);save('jjk_dex',dex);App.last=entry;updShare();if(!load('jjk_rep',null))save('jjk_rep',entry.uid);
   $('vf').style.display='none';$('awStatus').style.display='none';$('awBar').parentNode.style.display='none';
   $('rvImg').src=img(entry,'idle');$('rvImg').classList.toggle('legendglow',!!entry.legend);$('rvRays').classList.toggle('gold',!!entry.legend);
   navLock();$('rvCard').innerHTML=cardHtml(entry);{const im=$('rvImg');im.classList.remove('rvin');void im.offsetWidth;im.classList.add('rvin');const h=$('rvCard').querySelector('h3');if(h)h.classList.add('rvn')}$('reveal').style.display='flex';$('flash').classList.remove('on');
@@ -785,7 +785,7 @@ function open(uid){const m=dex.find(x=>x.uid===uid);if(!m)return;
    <div class="dst"><div><small>체력</small><b>${st.hp}</b><div class="xp"><i style="width:${pct(st.hp/2.5)}%"></i></div></div><div class="a"><small>공격</small><b>${st.atk}</b><div class="xp"><i style="width:${pct(st.atk*2)}%"></i></div></div></div>
    <div class="dmv"><h4>기술</h4><div class="mvc">${m.moves.map(x=>`<span>${esc(x)}</span>`).join('')}<span class="sp"><small>필살기</small>${esc(m.special)}</span></div></div></div>
    <div class="dact"><div class="r1">${canEvo?`<button class="btn blue" onclick="App.evolve('${m.uid}')">진화시키기</button>`:''}<button class="btn" onclick="App.closeSheet();App.battle(App.byUid('${m.uid}'))">전투</button><button class="btn alt" onclick="App.setRep('${m.uid}')">대표로</button></div>
-   <div class="r2"><button class="ghost" onclick="App.shareCard('${m.uid}')">카드 공유</button>${m.remote?`<button class="ghost" onclick="App.report('${m.uid}')">그림 신고</button>`:''}<button class="ghost del" onclick="App.release('${m.uid}')">놓아주기</button></div></div></div>`);
+   <div class="r2"><button class="ghost" id="dShare" style="flex:1.6" onclick="App.shareCard('${m.uid}')">${shareLab(tr('카드 공유'))}</button>${m.remote?`<button class="ghost" onclick="App.report('${m.uid}')">그림 신고</button>`:''}<button class="ghost del" onclick="App.release('${m.uid}')">놓아주기</button></div></div></div>`);
   if(document.querySelector('.scr.on').id!=='dex')go('dex');
 }
 async function iris(to,ms){const el=$('iris');const from=to===0?75:0;const t0=performance.now();return new Promise(res=>{const f=t=>{const p=Math.min(1,(t-t0)/ms);const r=from+(to-from)*p;el.style.background=`radial-gradient(circle at 50% 50%,transparent ${r}%,#1B1F3B ${r+.5}%)`;p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
@@ -929,10 +929,12 @@ async function shareClip(){const m=App.last;if(!m||clipBusy)return;clipBusy=true
     const file=new File([blob],name,{type:blob.type});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title})}catch(e){}return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('영상을 저장했어요')}
-  catch(e){lg('영상 실패',String(e&&e.message||e));toast(e.message||'영상을 만들지 못했어요')}
+  catch(e){if(shareCancel(e))return;lg('영상 실패',String(e&&e.message||e));toast(e.message||'영상을 만들지 못했어요')}
   finally{clipBusy=false;b.textContent=old;b.disabled=false}}
 
 /* 몬스터 카드 이미지 공유 (원래 물건 사진은 넣지 않음) */
+/* QR: https://monstuff.mrbyun.dev/ (이미 퍼진 카드는 못 바꾸므로 스토어가 아니라 홈페이지로 연결) */
+const CARD_QR='1111111011000100101111111,1000001000000000001000001,1011101010011111001011101,1011101011011110001011101,1011101011110001001011101,1000001001001000101000001,1111111010101010101111111,0000000001001011100000000,1111001010010010110011101,1000110111011000100100010,0110111000010110001110000,1010010110011101011011100,1001101111000111011010111,0111110000101101111110001,0100101000101100011010110,1001000011000011100110001,1101111000110100111111111,0000000011111111100010101,1111111000101010101010111,1000001000011001100010010,1011101001000010111111011,1011101010010101011011111,1011101011010101001010110,1000001011011101000010100,1111111011011100010111111'.split(',');
 async function makeCardImg(m){
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const [mon,logo]=await Promise.all([loadImg(img(m,'idle')),loadImg(LANG==='en'?'logo_en.webp':'logo.webp')]);if(!mon)throw new Error('몬스터 그림을 불러오지 못했어요');
@@ -944,32 +946,42 @@ async function makeCardImg(m){
   x.fillStyle=gold?'#FFF3C9':'#E8EFFF';x.fillRect(0,0,W,H);
   if(logo){const lw=250,lh=logo.height*lw/logo.width;x.drawImage(logo,44,20,lw,lh)}else{x.fillStyle='#FF9A3C';x.font=`80px ${F}`;x.fillText('찍몬',56,130)}
   const lvT='Lv.'+m.lv;x.font=`800 52px ${B}`;const lvW=x.measureText(lvT).width+60;rr(W-56-lvW,64,lvW,88,44);x.fillStyle=gold?GOLD:BLUE;x.fill();x.fillStyle=gold?NAVY:'#fff';x.fillText(lvT,W-56-lvW+30,127);
-  rr(56,208,W-112,512,48);x.fillStyle=gold?'#FFE79A':'#D3DFFB';x.fill();
-  const sc=Math.min((W-200)/mon.width,470/mon.height),mw=mon.width*sc,mh=mon.height*sc;x.drawImage(mon,(W-mw)/2,208+(512-mh)/2,mw,mh);
-  x.fillStyle='#191B22';let fs=96;x.font=`${fs}px ${F}`;while(x.measureText(name).width>W-112&&fs>48){fs-=4;x.font=`${fs}px ${F}`}x.fillText(name,56,830);
-  x.fillStyle='#4A5373';x.font=`600 40px ${B}`;x.fillText(en?`Was a ${String(tr(m.object)).toLowerCase()}`:`원래는 ${m.object}`,56,892);
-  const chip=(a,t)=>{x.font=`800 42px ${B}`;const w=x.measureText(t).width+52;rr(a,930,w,80,40);x.fillStyle='#fff';x.fill();x.fillStyle='#191B22';x.fillText(t,a+26,986);return a+w+18};
+  rr(56,190,W-112,470,48);x.fillStyle=gold?'#FFE79A':'#D3DFFB';x.fill();
+  const sc=Math.min((W-200)/mon.width,430/mon.height),mw=mon.width*sc,mh=mon.height*sc;x.drawImage(mon,(W-mw)/2,190+(470-mh)/2,mw,mh);
+  x.fillStyle='#191B22';let fs=96;x.font=`${fs}px ${F}`;while(x.measureText(name).width>W-112&&fs>48){fs-=4;x.font=`${fs}px ${F}`}x.fillText(name,56,764);
+  x.fillStyle='#4A5373';x.font=`600 40px ${B}`;x.fillText(en?`Was a ${String(tr(m.object)).toLowerCase()}`:`원래는 ${m.object}`,56,824);
+  const chip=(a,t)=>{x.font=`800 42px ${B}`;const w=x.measureText(t).width+52;rr(a,856,w,80,40);x.fillStyle='#fff';x.fill();x.fillStyle='#191B22';x.fillText(t,a+26,912);return a+w+18};
   let cx=56;cx=chip(cx,(en?'HP ':'체력 ')+st.hp);chip(cx,(en?'ATK ':'공격 ')+st.atk);
   const lab=en?'Special':'필살기';x.font=`800 40px ${B}`;const lw2=x.measureText(lab).width+56;
-  x.save();rr(56,1042,W-112,100,30);x.clip();x.fillStyle=NAVY;x.fillRect(56,1042,lw2,100);x.fillStyle='#fff';x.fillRect(56+lw2,1042,W-112-lw2,100);x.restore();
-  x.fillStyle='#FFD84D';x.font=`800 40px ${B}`;x.fillText(lab,56+28,1106);
+  x.save();rr(56,960,W-112,100,30);x.clip();x.fillStyle=NAVY;x.fillRect(56,960,lw2,100);x.fillStyle='#fff';x.fillRect(56+lw2,960,W-112-lw2,100);x.restore();
+  x.fillStyle='#FFD84D';x.font=`800 40px ${B}`;x.fillText(lab,56+28,1024);
   const sn=tr(m.special);let sf=46;x.font=`800 ${sf}px ${B}`;while(x.measureText(sn).width>W-112-lw2-48&&sf>26){sf-=2;x.font=`800 ${sf}px ${B}`}
-  x.fillStyle=gold?'#7A5A00':BLUE;x.fillText(sn,56+lw2+24,1106-(46-sf)/2);
-  x.fillStyle=gold?GOLD:BLUE;x.fillRect(0,1182,W,168);
-  x.fillStyle=gold?NAVY:'#fff';x.font=`800 52px ${B}`;x.fillText(en?'Your stuff can be a monster too':'당신의 물건도 몬스터가 됩니다',56,1262);
-  x.fillStyle=gold?'#4A3600':'#CFDDFB';x.font=`600 38px ${B}`;x.fillText(en?'Wake it up in 찍몬':'찍몬에서 깨워 보세요',56,1318);
-  x.beginPath();x.arc(W-56-52,1266,52,0,Math.PI*2);x.fillStyle=NAVY;x.fill();x.beginPath();x.arc(W-56-52,1266,38,0,Math.PI*2);x.fillStyle='#2F7F9C';x.fill();x.beginPath();x.arc(W-56-52-12,1266-12,10,0,Math.PI*2);x.fillStyle='rgba(255,255,255,.55)';x.fill();
+  x.fillStyle=gold?'#7A5A00':BLUE;x.fillText(sn,56+lw2+24,1024-(46-sf)/2);
+  x.fillStyle=gold?GOLD:BLUE;x.fillRect(0,1088,W,262);
+  x.fillStyle=gold?NAVY:'#fff';x.font=`800 52px ${B}`;x.fillText(en?'Your stuff can be a monster too':'당신의 물건도 몬스터가 됩니다',56,1200);
+  x.fillStyle=gold?'#4A3600':'#CFDDFB';x.font=`600 38px ${B}`;x.fillText(en?'Wake it up in 찍몬':'찍몬에서 깨워 보세요',56,1264);
+  const Q=CARD_QR,qn=Q.length,u=6,qs=qn*u,pd=24,qx=W-56-qs-pd*2,qy=1088+(262-qs-pd*2)/2;rr(qx,qy,qs+pd*2,qs+pd*2,22);x.fillStyle='#fff';x.fill();x.fillStyle='#000';Q.forEach((r,yy)=>{for(let k=0;k<qn;k++)if(r[k]==='1')x.fillRect(qx+pd+k*u,qy+pd+yy*u,u,u)});
   if(gold){x.strokeStyle=GOLD;x.lineWidth=16;x.strokeRect(8,8,W-16,H-16)}
   return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('카드를 만들지 못했어요')),'image/png'))}
 let cardBusy=false;
+/* 하루 첫 카드 공유 보상: 수입 10분치(최소 500). 공유 창을 닫으면 주지 않고, 기기 시계를 되돌려도 다시 주지 않음 */
+const STORE_URL='https://apps.apple.com/kr/app/id6845977043';
+const shareOk=()=>{const r=load('jjk_share',null);return !r||(r.d!==today()&&Date.now()>r.t)};
+const shareGain=()=>Math.max(500,Math.floor(incBase()*600));
+const shareLab=b=>b+(shareOk()?` <span class="shc">+${fmt(shareGain())}${LANG==='en'?' coins':' 코인'}</span>`:'');
+function updShare(){const a=$('cardBtn'),b=$('dShare');if(a)a.innerHTML=shareLab(tr('몬스터 카드 이미지 공유'));if(b)b.innerHTML=shareLab(tr('카드 공유'))}
+function shareReward(){if(!shareOk())return;const g=shareGain();save('jjk_share',{d:today(),t:Date.now()});addCoins(g);idleSave();updIdle();updShare();toast(LANG==='en'?`Shared! +${fmt(g)} coins`:`공유 보상으로 코인 ${fmt(g)} 개를 받았어요`)}
+const josa=(w,a,b)=>{const t=String(w||''),c=(t.charCodeAt(t.length-1)-44032);if(c<0||c>11171)return t+b;const j=c%28;return t+(j===0||(j===8&&b==='로')?b:a)};
+const shareCancel=e=>/cancel|abort/i.test(String(e&&(e.name+' '+e.message)||e));
 async function shareCard(uid){const m=uid?dex.find(x=>x.uid===uid):App.last;if(!m||cardBusy)return;cardBusy=true;toast(tr('카드 만드는 중…'));
   try{const blob=await makeCardImg(m);const name=`jjikmon_card_${Date.now()}.png`;const title=LANG==='en'?'My 찍몬 monster':'내 찍몬 몬스터';
+    const text=(LANG==='en'?`My ${tr(m.object)} became ${tr(m.name)}! `:`${josa(m.object,'이','가')} ${josa(m.name,'으로','로')} 깨어났어요! 찍몬 `)+STORE_URL;
     const P=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins;
-    if(P&&P.Filesystem&&P.Share){const w=await P.Filesystem.writeFile({path:name,data:await b64(blob),directory:'CACHE'});await P.Share.share({title,files:[w.uri]});return}
+    if(P&&P.Filesystem&&P.Share){const w=await P.Filesystem.writeFile({path:name,data:await b64(blob),directory:'CACHE'});await P.Share.share({title,text,files:[w.uri]});shareReward();return}
     const file=new File([blob],name,{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title})}catch(e){}return}
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title,text});shareReward();return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('카드를 저장했어요')}
-  catch(e){lg('오류','카드 공유 '+String(e&&e.message||e));toast(e.message||'카드를 만들지 못했어요')}
+  catch(e){if(shareCancel(e))return;lg('오류','카드 공유 '+String(e&&e.message||e));toast(e.message||'카드를 만들지 못했어요')}
   finally{cardBusy=false}}
 
 /* 소리: 직접 작곡·합성 (파일 없음, 저작권 문제 없음) */
@@ -1066,7 +1078,7 @@ const EN={
 "사진은 몬스터를 만든 뒤 바로 지우고, 광고나 AI 학습 등 다른 목적에 쓰지 않아요. 사람 얼굴이 나오지 않게 물건만 찍어 주세요.":"Your photo is deleted right after the monster is made and is never used for ads, AI training or anything else. Please snap objects only, without people's faces.","개인정보처리방침 보기":"Read the Privacy Policy","동의하고 찍기":"Agree and snap",
 "그림 신고":"Report image","놓아주기":"Release","이상한 그림이 나왔나요? 이유를 골라 주세요. 신고한 그림은 바로 숨기고, 운영자가 24시간 안에 확인해요.":"Got a weird image? Pick a reason. Reported images are hidden right away and reviewed within 24 hours.","불쾌하거나 무서운 그림":"Offensive or scary","사람 얼굴이나 개인정보가 보여요":"Shows a face or personal info","다른 작품이나 캐릭터를 베꼈어요":"Copies another work or character",
 "신고했어요. 그 몬스터는 도감에서 뺐어요":"Reported. That monster was removed from your dex.","도감에서 지워지고 되돌릴 수 없어요.":"It will be removed from your dex. This can't be undone.","몬스터를 놓아줬어요":"Monster released",
-"깨어나는 영상 저장·공유":"Save & share the wake-up video","영상 만드는 중…":"Making video…","영상을 저장했어요":"Video saved","영상을 만들지 못했어요":"Couldn't make the video","이 기기에서는 영상 저장을 지원하지 않아요":"Video saving isn't supported on this device","몬스터 그림을 불러오지 못했어요":"Couldn't load the monster image",
+"몬스터 카드 이미지 공유":"Share monster card","카드 공유":"Share card","깨어나는 영상 저장·공유":"Save & share the wake-up video","영상 만드는 중…":"Making video…","영상을 저장했어요":"Video saved","영상을 만들지 못했어요":"Couldn't make the video","이 기기에서는 영상 저장을 지원하지 않아요":"Video saving isn't supported on this device","몬스터 그림을 불러오지 못했어요":"Couldn't load the monster image",
 "내일 다시 1번 무료로 깨울 수 있어요. 오늘의 미션을 3개 끝내면 1번을 더 받아요. 그동안 탐험으로 몬스터를 키워 보세요.":"You can wake 1 monster free again tomorrow. Finish 3 missions today to get 1 more. Meanwhile, grow your monsters by exploring.","무제한 (심사용)":"Unlimited (review)",
 "오늘 몬스터가 너무 많이 깨어나서 잠시 쉬는 중이에요. 내일 다시 와 주세요":"So many monsters woke up today that we're taking a break. Come back tomorrow!","오늘은 진화를 충분히 했어요. 내일 다시 해 주세요":"That's enough evolving for today. Try again tomorrow.","진화 모습을 만드는 중… 30초쯤 걸려요":"Making the evolved form… about 30 seconds","진화하지 못했어요. 잠시 뒤 다시 해 주세요":"Couldn't evolve. Please try again soon.","진화하지 못했어요":"Couldn't evolve",
 "물건을 찍으면 몬스터가 깨어나요":"Snap anything. Wake a monster.",
