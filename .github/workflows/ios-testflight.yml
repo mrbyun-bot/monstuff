@@ -83,6 +83,13 @@ jobs:
             perl -0pi -e "s#const BN_UNIT='[^']*',#const BN_UNIT='$ADMOB_IOS_BANNER',#" www/index.html
             grep -q "const BN_UNIT=" www/index.html || { echo "::error::배너 설정 치환 실패"; exit 1; }
             if [ -z "$ADMOB_IOS_BANNER" ]; then echo "배너: 꺼짐(비밀 값 없음)"; else echo "배너: 켜짐"; fi
+            # 애드몹 화면의 광고 단위와 맞는지 확인(값은 찍지 않고 맞음/다름만). 보상형과 배너가 서로 바뀐 것도 잡는다
+            PUB="${ADMOB_IOS_APP_ID%%~*}"
+            chk() { if printf '%s' "$2" | grep -Eq "$3"; then echo "광고 확인 $1: 맞음"; else echo "::error::광고 확인 $1: 다름"; exit 1; fi; }
+            chk "앱 ID" "$ADMOB_IOS_APP_ID" '^ca-app-pub-[0-9]{16}~[0-9]{8}55$'
+            chk "보상형" "$ADMOB_IOS_REWARDED" "^$PUB/[0-9]{8}24\$"
+            chk "배너" "$ADMOB_IOS_BANNER" "^$PUB/[0-9]{8}68\$"
+            grep -qF "const AD_UNIT='$ADMOB_IOS_REWARDED',AD_TEST=false" www/index.html && grep -qF "const BN_UNIT='$ADMOB_IOS_BANNER'," www/index.html && echo "광고 확인 앱에 들어간 값: 맞음" || { echo "::error::광고 확인 앱에 들어간 값: 다름"; exit 1; }
             echo "GAD_APP_ID=$ADMOB_IOS_APP_ID" >> "$GITHUB_ENV"
           else
             echo "GAD_APP_ID=ca-app-pub-3940256099942544~1458002511" >> "$GITHUB_ENV"
