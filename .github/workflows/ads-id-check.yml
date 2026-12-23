@@ -1,0 +1,27 @@
+# 애드몹 비밀 값의 모양만 확인한다. 값은 절대 찍지 않는다(공개 저장소라 로그가 공개됨).
+name: ads-id-check
+on: workflow_dispatch
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 모양 확인
+        env:
+          IOS_APP: ${{ secrets.ADMOB_IOS_APP_ID }}
+          IOS_REWARDED: ${{ secrets.ADMOB_IOS_REWARDED }}
+          IOS_BANNER: ${{ secrets.ADMOB_IOS_BANNER }}
+          AND_APP: ${{ secrets.ADMOB_ANDROID_APP_ID }}
+          AND_REWARDED: ${{ secrets.ADMOB_ANDROID_REWARDED }}
+          AND_BANNER: ${{ secrets.ADMOB_ANDROID_BANNER }}
+        run: |
+          python3 - <<'P'
+          import os,re
+          g=os.environ.get; N=['IOS_APP','IOS_REWARDED','IOS_BANNER','AND_APP','AND_REWARDED','AND_BANNER']
+          y=lambda b:'예' if b else '아니오'
+          pub=(g('IOS_APP') or '').strip().split('~')[0]
+          for n in N:
+              v=g(n) or ''; s=v.strip(); app=n.endswith('APP')
+              same=[m for m in N if m!=n and v and (g(m) or '').strip()==s]
+              print(n,'| 있음',y(v),'| 모양 맞음',y(re.fullmatch(r'ca-app-pub-\d{16}'+('~' if app else '/')+r'\d{10}',v)),'| 앞뒤 공백·줄바꿈',y(v!=s),'| 공백 빼면 맞음',y(re.fullmatch(r'ca-app-pub-\d{16}[~/]\d{10}',s)),'| 숫자만',y(s.isdigit()),'| 같은 게시자',y(s.startswith(pub)),'| 구글 시험 ID',y('3940256099942544' in s),'| 다른 칸과 같음',','.join(same) or '없음','| iOS 배너 끝자리',y(s.endswith('68')))
+          P
