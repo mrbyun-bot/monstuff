@@ -33,7 +33,7 @@ for w in ("순위표", "업적", "설정"):
 tap("홈"); print("찍기", tap("새 물건 찍기")); time.sleep(3); shot("찍기")
 for i in range(6):
     print("찍기화면", i, [t for t, *_ in nodes()][:25], adb("shell", "dumpsys", "window").split("mCurrentFocus=")[-1][:110].strip())
-    if not any(tap(w, False) for w in ("동의하고", "While using", "앱 사용 중", "Only this time", "NEXT", "Next", "다음", "Shutter", "Done", "OK")): break
+    if not any(tap(w, False) for w in ("카메라 열기", "동의하고", "While using", "앱 사용 중", "Only this time", "NEXT", "Next", "다음", "Shutter", "Done", "OK")): break
     time.sleep(4); shot(f"찍기{i}")
 time.sleep(5); shot("찍기끝")
 ok = ok and alive(); log = adb("logcat", "-d")
