@@ -27,8 +27,15 @@ for i in range(16):
     ns = nodes(); print("화면", i, [t for t, *_ in ns][:30])
     if not any(tap(w) for w in ("Wait", "대기", "알겠어요", "다음", "시작하기", "시작", "확인", "확인했어요", "건너뛰기", "닫기")): break
     shot(f"안내{i}")
-for s in ("홈", "코인", "탐험", "도감", "홈"):
-    print("메뉴", s, tap(s)); tap("알겠어요"); time.sleep(6); shot("메뉴_" + s); print([t for t, *_ in nodes()][:30])
+for w in ("순위표", "업적", "설정"):
+    print("버튼", w, tap(w)); shot("버튼_" + w); print([t for t, *_ in nodes()][:40]); adb("shell", "input", "keyevent", "4"); time.sleep(2); shot("뒤로"); print("뒤로 뒤 앱:", alive(), adb("shell", "dumpsys", "activity", "activities").split("topResumedActivity=")[-1][:90])
+    if PKG not in adb("shell", "dumpsys", "window").split("mCurrentFocus=")[-1][:200]: adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(6)
+tap("홈"); print("찍기", tap("새 물건 찍기")); time.sleep(3); shot("찍기")
+for i in range(6):
+    print("찍기화면", i, [t for t, *_ in nodes()][:25], adb("shell", "dumpsys", "window").split("mCurrentFocus=")[-1][:110].strip())
+    if not any(tap(w, False) for w in ("동의하고", "While using", "앱 사용 중", "Only this time", "NEXT", "Next", "다음", "Shutter", "Done", "OK")): break
+    time.sleep(4); shot(f"찍기{i}")
+time.sleep(5); shot("찍기끝")
 ok = ok and alive(); log = adb("logcat", "-d")
 open("smoke/log.txt", "w").write("\n".join(l for l in log.splitlines() if re.search(r"FATAL|AndroidRuntime|Capacitor|chromium|Ads ", l))[-200000:])
 bad = [l for l in log.splitlines() if "FATAL EXCEPTION" in l]; print("앱 살아 있음:", ok, "| 비정상 종료:", len(bad)); print("\n".join(l for l in log.splitlines() if "AndroidRuntime" in l)[:3000])
