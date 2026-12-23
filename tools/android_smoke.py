@@ -31,8 +31,13 @@ foc = lambda: adb("shell", "dumpsys", "window").split("mCurrentFocus=")[-1][:110
 tap("시작하기"); adb("shell", "input", "tap", "540", "300"); time.sleep(2)
 adb("shell", "input", "keyevent", "4"); time.sleep(2)
 if PKG not in foc(): adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(6)
-tap("설정"); opened = any("문의하기" in t for t, *_ in nodes()); shot("설정"); adb("shell", "input", "keyevent", "4"); time.sleep(2); shot("설정뒤로")
+opened = False
+for _ in range(4):
+    tap("설정"); opened = any("문의하기" in t for t, *_ in nodes())
+    if opened: break
+shot("설정"); adb("shell", "input", "keyevent", "4"); time.sleep(2); shot("설정뒤로")
 print("설정 열림:", opened, "| 뒤로 가기 뒤 창 닫힘:", not any("문의하기" in t for t, *_ in nodes()), "| 앱에 남음:", PKG in foc())
+if PKG not in foc(): adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(6)
 tap("홈"); print("찍기", tap("새 물건 찍기")); time.sleep(3); shot("찍기")
 for i in range(9):
     print("찍기화면", i, [t for t, *_ in nodes()][:25], adb("shell", "dumpsys", "window").split("mCurrentFocus=")[-1][:110].strip())
