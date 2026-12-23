@@ -27,13 +27,16 @@ for i in range(16):
     ns = nodes(); print("화면", i, [t for t, *_ in ns][:30])
     if not any(tap(w) for w in ("Wait", "대기", "알겠어요", "다음", "시작하기", "시작", "확인", "확인했어요", "건너뛰기", "닫기")): break
     shot(f"안내{i}")
-for w in ("순위표", "업적", "설정"):
-    print("버튼", w, tap(w)); shot("버튼_" + w); print([t for t, *_ in nodes()][:40]); adb("shell", "input", "keyevent", "4"); time.sleep(2); shot("뒤로"); print("뒤로 뒤 앱:", alive(), adb("shell", "dumpsys", "activity", "activities").split("topResumedActivity=")[-1][:90])
-    if PKG not in adb("shell", "dumpsys", "window").split("mCurrentFocus=")[-1][:200]: adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(6)
+foc = lambda: adb("shell", "dumpsys", "window").split("mCurrentFocus=")[-1][:110].strip()
+tap("시작하기"); adb("shell", "input", "tap", "540", "300"); time.sleep(2)
+adb("shell", "input", "keyevent", "4"); time.sleep(2)
+if PKG not in foc(): adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(6)
+tap("설정"); opened = any("문의하기" in t for t, *_ in nodes()); shot("설정"); adb("shell", "input", "keyevent", "4"); time.sleep(2); shot("설정뒤로")
+print("설정 열림:", opened, "| 뒤로 가기 뒤 창 닫힘:", not any("문의하기" in t for t, *_ in nodes()), "| 앱에 남음:", PKG in foc())
 tap("홈"); print("찍기", tap("새 물건 찍기")); time.sleep(3); shot("찍기")
-for i in range(6):
+for i in range(9):
     print("찍기화면", i, [t for t, *_ in nodes()][:25], adb("shell", "dumpsys", "window").split("mCurrentFocus=")[-1][:110].strip())
-    if not any(tap(w, False) for w in ("카메라 열기", "동의하고", "While using", "앱 사용 중", "Only this time", "NEXT", "Next", "다음", "Shutter", "Done", "OK")): break
+    if not any(tap(w, False) for w in ("카메라 열기", "동의하고", "While using", "앱 사용 중", "Only this time", "NEXT", "Next", "다음", "Shutter", "Take photo", "Capture", "Done", "OK")): break
     time.sleep(4); shot(f"찍기{i}")
 time.sleep(5); shot("찍기끝")
 ok = ok and alive(); log = adb("logcat", "-d")

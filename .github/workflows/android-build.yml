@@ -119,6 +119,9 @@ jobs:
           perl -0pi -e 's#(<application\b[^>]*>)#$1\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="$ENV{GAD_APP_ID}"/>#' $M
           grep -q 'gms.ads.APPLICATION_ID' $M || { echo "::error::애드몹 앱 ID 넣기 실패"; exit 1; }
           grep -q 'android.permission.CAMERA' $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n</manifest>#' $M
+          # 안드로이드 11부터는 이 표시가 없으면 카메라 앱을 못 찾아 사진첩이 대신 열린다
+          perl -0pi -e 's#</manifest>#    <queries>\n        <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>\n    </queries>\n</manifest>#' $M
+          grep -q 'IMAGE_CAPTURE' $M || { echo "::error::카메라 표시 넣기 실패"; exit 1; }
           grep -n "permission" $M
           R=android/app/src/main/res
           mkdir -p $R/values-ko
