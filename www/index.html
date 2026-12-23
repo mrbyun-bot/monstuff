@@ -14,6 +14,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans KR',-apple-system,'Apple SD Gothic Neo',Roboto,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
 .link{background:#E4E8F2;border:0;border-radius:10px;padding:8px 12px!important;font:inherit;font-size:14px;color:var(--ink)}
+#awWarn{display:none;margin:4px 0 0;width:min(300px,80vw);box-sizing:border-box;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;font-size:15px;line-height:1.5;text-align:left;word-break:keep-all}body.waking #awWarn{display:block}body.waking nav button{opacity:.35!important}
 #awErr{display:none;flex-direction:column;gap:10px;width:100%;max-width:320px;margin:14px auto 0}
 .ttl{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;letter-spacing:.5px}
 button{font:inherit;cursor:pointer;border:0;color:inherit}
@@ -134,7 +135,8 @@ nav{grid-template-columns:repeat(5,1fr)}
   <div class="vf" id="vf"><div class="scan"></div><img id="awPhoto" alt="찍은 사진"></div>
   <div id="awStatus">물건을 살펴보는 중…</div>
   <div class="bar"><b id="awBar"></b></div>
-  <div id="awErr"><button class="btn" onclick="App.go('home');App.shoot()">다시 찍기</button><button class="btn alt" onclick="App.go('home')">홈으로</button></div>
+  <p id="awWarn"><b>앱을 나가지 마세요</b><br>앱을 나가면 몬스터가 깨어나지 않아요. 다시 들어오면 이어서 깨울 수 있어요.</p>
+  <div id="awErr"><button class="btn" id="awAgain" onclick="App.wakeResume()" hidden>이어서 깨우기</button><button class="btn" id="awRe" onclick="App.go('home');App.shoot()">다시 찍기</button><button class="btn alt" onclick="App.go('home')">홈으로</button></div>
   <div class="reveal" id="reveal">
     <div class="stage"><div class="rays" id="rvRays"></div><img id="rvImg" alt=""></div>
     <div class="mcard" id="rvCard"></div>
@@ -422,6 +424,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 function cleanDex(a){return(Array.isArray(a)?a:[]).filter(m=>m&&typeof m==='object'&&/^[A-Za-z0-9_-]{1,64}$/.test(String(m.uid))&&/^[A-Za-z0-9_-]{1,64}$/.test(String(m.id))).map(m=>{m.uid=String(m.uid);m.id=String(m.id);if(!/^[a-z_]{1,20}$/.test(String(m.room)))m.room='other';return m})}
 let dex=cleanDex(load('jjk_dex',[]));
 for(const m of dex){if(m.max_stage==null){const s=SAMPLES[m.id];m.max_stage=s?s.max_stage:3;m.room=m.room||(s&&s.room)||'other'}}
+for(const m of dex)fixStat(m);
 let dev=load('jjk_dev',null);if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2))).replace(/[^A-Za-z0-9_-]/g,'');save('jjk_dev',dev)}
 let online=false;
 const img=(m,p)=>m.remote?`${API}/files/${encodeURIComponent(m.id)}/${p==='special'?'strike':p}.png`:`m/${encodeURIComponent(m.id)}/${p}.webp`;
@@ -472,14 +475,14 @@ async function bnSync(){const A=adPlugin();if(!A||!bnReady||!BN_UNIT)return;cons
     else if(bnMade&&want&&!bnShown){bnShown=true;await A.resumeBanner()}
     else if(bnMade&&!want&&bnShown){bnShown=false;bnApply();await A.hideBanner()}
     bnApply()}catch(e){lg('배너 오류',String(e&&e.message||e))}}
-async function adShow(){const A=adPlugin();if(!A||adBusy)return false;adBusy=true;
+async function adShow(place){const A=adPlugin();if(!A||adBusy)return false;adBusy=true;
   /* 광고를 불러오지 못한 경우(광고 없음·시간 초과)는 사용자 잘못이 아니므로 보상을 그대로 주고, 보고 중간에 닫은 경우만 막는다 */
   try{await Promise.race([A.prepareRewardVideoAd({adId:AD_UNIT,isTesting:AD_TEST}),new Promise((_,j)=>setTimeout(()=>j(new Error('광고 불러오기 시간 초과')),8000))])}
   catch(e){lg('광고 실패',String(e&&e.message||e));toast('지금은 광고가 없어서 보상을 바로 드려요');adBusy=false;return true}
-  try{const r=await A.showRewardVideoAd();return !!(r&&(r.amount>0||r.type))}catch(e){lg('광고 실패',String(e&&e.message||e));return false}finally{adBusy=false}}
-async function adMore(){closeSheet();const ok=await adShow();if(!ok){toast('광고를 끝까지 보면 받을 수 있어요');return}
+  try{const r=await A.showRewardVideoAd();const ok=!!(r&&(r.amount>0||r.type));if(ok)fetch(API+'/api/adview',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({place})}).catch(()=>{});return ok}catch(e){lg('광고 실패',String(e&&e.message||e));return false}finally{adBusy=false}}
+async function adMore(){closeSheet();const ok=await adShow('shot');if(!ok){toast('광고를 끝까지 보면 받을 수 있어요');return}
   try{const r=await fetch(API+'/api/adbonus',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:'{}'});const j=await r.json();await refreshMe();toast(j&&j.given?'무료 촬영 1번을 받았어요':'오늘은 광고로 더 받을 수 없어요')}catch(e){toast('서버에 연결하지 못했어요')}}
-async function adXp(uid,gain){const b=$('adXpBtn');if(b)b.disabled=true;const ok=await adShow();if(!ok){if(b)b.disabled=false;toast('광고를 끝까지 보면 받을 수 있어요');return}
+async function adXp(uid,gain){const b=$('adXpBtn');if(b)b.disabled=true;const ok=await adShow('xp');if(!ok){if(b)b.disabled=false;toast('광고를 끝까지 보면 받을 수 있어요');return}
   const m=dex.find(x=>x.uid===uid);if(!m)return;const up=giveXp(m,gain);
   if(b){b.textContent='경험치 2배를 받았어요';b.classList.add('alt')}
   const t=$('xpTxt');if(t)t.textContent=m.lv>=MAXLV?'최고 레벨이에요':'경험치 +'+gain*2;
@@ -511,13 +514,14 @@ async function check(){
 /* 서버 확인이 늦거나 실패해도 하루 내내 끊긴 채로 두지 않고 계속 다시 시도 */
 let rcT=0,rcBusy=null;
 function recheck(){if(online)return Promise.resolve(true);if(rcBusy)return rcBusy;
-  rcBusy=(async()=>{const ok=await ping(8000);if(ok&&!online){online=true;showNote();await Promise.all([pullIfEmpty(),refreshMe()]);drawFree();syncNow()}return online})().finally(()=>{rcBusy=null});return rcBusy}
+  rcBusy=(async()=>{const ok=await ping(8000);if(ok&&!online){online=true;showNote();await Promise.all([pullIfEmpty(),refreshMe()]);drawFree();syncNow();wakeBoot()}return online})().finally(()=>{rcBusy=null});return rcBusy}
 function scheduleRecheck(){clearTimeout(rcT);let n=0;const step=()=>{if(online||n++>=30)return;rcT=setTimeout(async()=>{await recheck();step()},5000)};step()}
 addEventListener('online',()=>{recheck()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!online){recheck();scheduleRecheck()}});
 
 function navLock(){for(const k of ['work','explore','dex'])$('nav-'+k).style.opacity=dex.length?'':'.4'}
 function go(s){
+  if(awakening&&s!=='awaken'){toast('몬스터가 깨어날 때까지 기다려 주세요');return}
   if(!dex.length&&(s==='explore'||s==='dex'||s==='work')){toast('먼저 몬스터를 깨워 주세요');return}
   for(const el of document.querySelectorAll('.scr'))el.classList.toggle('on',el.id===s);
   for(const k of ['home','work','explore','dex'])$('nav-'+k).classList.toggle('on',s===k);navLock();
@@ -539,7 +543,8 @@ function odds(){sheet(`<h3 class="ttl" style="margin:0;font-size:26px">확률 �
 const AI_OK_VER=2;
 let awakening=false;
 async function shoot(){
-  if(awakening){toast('지금 몬스터를 깨우는 중이에요');return}
+  if(awakening){toast('몬스터가 깨어날 때까지 기다려 주세요');return}
+  if(wakeGet()){wakeResume();return}
   if(!online){toast('서버에 연결하는 중이에요…');await recheck()}
   if(!online){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px">인터넷에 연결되지 않았어요</h3><p style="color:var(--mut)">몬스터를 깨우려면 인터넷이 필요해요. 연결을 확인하고 다시 시도해 주세요.</p><div style="display:flex;gap:10px"><button class="btn alt" style="flex:1" onclick="App.closeSheet()">닫기</button><button class="btn" style="flex:2" onclick="App.closeSheet();App.shoot()">다시 시도</button></div>`);return}
   if(freeLeft()<=0){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px">오늘 무료 촬영을 다 썼어요</h3><p style="color:var(--mut)">내일 다시 1번 무료로 깨울 수 있어요. 오늘의 미션을 3개 끝내면 1번을 더 받아요. 그동안 탐험으로 몬스터를 키워 보세요.</p>${adOk()&&online&&(!srv||srv.ad_left>0)?`<button class="btn" style="width:100%;margin-bottom:8px" onclick="App.adMore()">광고 보고 1번 더</button>`:''}<button class="btn alt" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
@@ -560,24 +565,33 @@ function shrink(f,max,blob){return new Promise(res=>{const u=URL.createObjectURL
 const STEPS=[[0,'물건을 살펴보는 중…'],[3,'어떤 몬스터가 숨어 있는지 찾는 중…'],[8,'몬스터 모습을 그리는 중…'],[14,'색을 입히고 다듬는 중…'],[20,'능력치와 기술을 정하는 중…'],[26,'거의 다 깨어났어요!'],[36,'조금만 더 기다려 주세요. 곧 깨어나요…']];
 let awObj='';
 async function awaken(file,thumb){
-  if(awakening)return;awakening=true;try{await awaken0(file,thumb)}finally{awakening=false}
+  if(awakening)return;awakening=true;try{await awaken0(file,thumb)}finally{awakening=false;document.body.classList.remove('waking')}
 }
+/* 깨우던 몬스터 이어받기: 서버가 접수한 번호를 저장해 두고, 앱을 껐다 켜도 결과를 받아 온다 */
+const WK='jjk_wake';
+function wakeGet(){const w=load(WK,null);if(w&&/^[a-z0-9_-]{6,64}$/.test(String(w.id))&&!dex.some(m=>m.id===w.id))return w;if(w)wakeClear();return null}
+function wakeClear(){try{localStorage.removeItem(WK)}catch(e){}}
+/* 앱을 켰거나 인터넷이 다시 됐을 때: 홈 화면에 있을 때만 이어받는다(전투나 창을 끊지 않게) */
+function wakeBoot(){if(!online||awakening||!wakeGet())return;const c=document.querySelector('.scr.on');if(!c||!['home','guide'].includes(c.id)||$('sheet').classList.contains('on'))return;wakeResume()}
+async function wakeResume(){const w=wakeGet();if(!w||awakening)return false;await awaken(null,w.thumb||'');return true}
+/* 진화하지 않는 몬스터는 처음부터 2단계만큼 강하다. 예전에 깨운 몬스터도 같은 값으로 맞춘다 */
+function fixStat(m){if(m&&m.max_stage===1&&!m.legend&&(m.stage||1)===1&&m.hp===170&&m.atk===19){m.hp=220;m.atk=24}return m}
 async function awaken0(file,thumb){
-  go('awaken');await ready;$('awErr').style.display='none';
+  go('awaken');document.body.classList.add('waking');await ready;$('awErr').style.display='none';
   $('awPhoto').src=thumb||'';$('reveal').style.display='none';$('vf').style.display='';$('awStatus').style.display='';$('awBar').parentNode.style.display='';$('vf').querySelector('.scan').style.display='';
   $('vf').classList.remove('shake','shake2');$('awBar').style.width='0';
   awObj='';let done=false;const t0=Date.now();(async()=>{let k=0;while(!done){const t=(Date.now()-t0)/1000;if(k%3===0)sfx('scan');k++;
     let txt=STEPS[0][1];for(const [at,w] of STEPS)if(t>=at)txt=w;if(awObj&&t<22)txt='찾은 물건: '+awObj+'. 몬스터로 바꾸는 중…';$('awStatus').textContent=txt;
     $('awBar').style.width=(6+89*(1-Math.exp(-t/15))).toFixed(1)+'%';await sleep(500)}})();
   let mon;
-  try{if(!online)await recheck();if(!online)throw new Error('인터넷에 연결되지 않았어요. 연결을 확인하고 다시 찍어 주세요.');mon=await makeOnline(file)}catch(err){done=true;$('awStatus').textContent=err.message||'몬스터를 깨우지 못했어요. 다시 찍어 주세요.';$('awBar').style.width='0';$('vf').querySelector('.scan').style.display='none';$('awErr').style.display='flex';return}
-  done=true;drawFree();bump('shoot');if(mon.room===ROOM_OF_DAY())bump('room');
+  try{if(!online)await recheck();if(!online)throw new Error(file?'인터넷에 연결되지 않았어요. 연결을 확인하고 다시 찍어 주세요.':'인터넷에 연결되지 않았어요. 연결되면 이어서 깨울 수 있어요.');mon=file?await makeOnline(file):await wakePoll(wakeGet())}catch(err){done=true;document.body.classList.remove('waking');{const w=!!wakeGet();$('awAgain').hidden=!w;$('awRe').hidden=w}$('awStatus').textContent=err.message||'몬스터를 깨우지 못했어요. 다시 찍어 주세요.';$('awBar').style.width='0';$('vf').querySelector('.scan').style.display='none';$('awErr').style.display='flex';return}
+  done=true;document.body.classList.remove('waking');drawFree();bump('shoot');if(mon.room===ROOM_OF_DAY())bump('room');
   $('awStatus').textContent=mon.legend?'…뭔가 심상치 않다!':'깨어난다!';$('awBar').style.width='100%';
   $('vf').classList.add('shake');await sleep(mon.legend?1500:800);
   $('vf').classList.remove('shake');$('vf').classList.add('shake2');$('awStatus').textContent='금이 가기 시작했어요!';sfx('scan');await sleep(350);sfx('scan');await sleep(450);$('vf').classList.remove('shake2');
   $('flash').classList.toggle('gold',!!mon.legend);$('flash').classList.add('on');sfx(mon.legend?'legend':'awaken');await sleep(120);
   const entry={uid:Date.now()+'',...mon,photo:thumb,lv:1,exp:0,t:Date.now()};
-  dex.unshift(entry);addNames(entry);save('jjk_dex',dex);App.last=entry;updShare();if(!load('jjk_rep',null))save('jjk_rep',entry.uid);
+  dex.unshift(entry);addNames(entry);save('jjk_dex',dex);wakeClear();App.last=entry;updShare();if(!load('jjk_rep',null))save('jjk_rep',entry.uid);
   $('vf').style.display='none';$('awStatus').style.display='none';$('awBar').parentNode.style.display='none';
   $('rvImg').src=img(entry,'idle');$('rvImg').classList.toggle('legendglow',!!entry.legend);$('rvRays').classList.toggle('gold',!!entry.legend);
   navLock();$('rvCard').innerHTML=cardHtml(entry);{const im=$('rvImg');im.classList.remove('rvin');void im.offsetWidth;im.classList.add('rvin');const h=$('rvCard').querySelector('h3');if(h)h.classList.add('rvn')}$('reveal').style.display='flex';$('flash').classList.remove('on');
@@ -588,14 +602,21 @@ async function makeOnline(file){
   const j=await r.json().catch(()=>({}));
   if(!r.ok){refreshMe();throw new Error(j.error||'사진을 보내지 못했어요')}
   if(srv&&!srv.unlimited)srv.left_today=j.left_today;
-  try{return await poll(j.id)}finally{refreshMe()}
+  const thumb=$('awPhoto').getAttribute('src')||'';save(WK,{id:j.id,thumb,t:Date.now()});
+  return wakePoll({id:j.id})
 }
+async function wakePoll(w){
+  if(!w)throw new Error('몬스터를 찾지 못했어요. 다시 찍어 주세요.');
+  try{return fixStat(await poll(w.id))}catch(e){if(e.gone)wakeClear();throw e}finally{refreshMe()}
+}
+function goneErr(t){const e=new Error(t);e.gone=1;return e}
 async function poll(id,kind){
   let pe=0;for(let i=0;i<90;i++){await sleep(2000);
-    let j;try{const r=await fetch(`${API}/api/monsters/${encodeURIComponent(id)}`);j=await r.json()}catch(e){if(++pe>=5)throw new Error('인터넷 연결이 끊겼어요. 연결을 확인하고 다시 해 주세요.');continue}
+    let j,st;try{const r=await fetch(`${API}/api/monsters/${encodeURIComponent(id)}`);st=r.status;j=await r.json();pe=0}catch(e){if(++pe>=5)throw new Error('인터넷 연결이 끊겼어요. 연결을 확인하고 다시 해 주세요.');continue}
+    if(st===404)throw goneErr('이 몬스터를 찾지 못했어요. 다시 찍어 주세요.');
     if(j.status==='done'){const m=j.monster;return {id:m.id,name:m.name,object:m.object,special:m.special,stage:m.stage,max_stage:m.max_stage||3,legend:!!m.legend,room:m.room||'other',hp:m.hp,atk:m.atk,moves:(m.moves||[]).map(x=>x.n||x),en:m.en||null,remote:true}}
     if(j.object&&!awObj)awObj=String(j.object).slice(0,20);
-    if(j.status==='failed')throw new Error(/캐릭터|사람/.test(j.error||'')?'사람 얼굴이나 유명 캐릭터는 몬스터로 만들 수 없어요. 다른 물건을 찍어 주세요.':(kind==='evolve'?'진화하지 못했어요. 잠시 뒤 다시 해 주세요.':'몬스터를 깨우지 못했어요. 다른 각도로 다시 찍어 주세요.'));
+    if(j.status==='failed')throw goneErr(/캐릭터|사람/.test(j.error||'')?'사람 얼굴이나 유명 캐릭터는 몬스터로 만들 수 없어요. 다른 물건을 찍어 주세요.':(kind==='evolve'?'진화하지 못했어요. 잠시 뒤 다시 해 주세요.':'몬스터를 깨우지 못했어요. 다른 각도로 다시 찍어 주세요.'));
   }throw new Error('시간이 너무 오래 걸려요. 잠시 뒤 다시 해 주세요.');
 }
 function cardHtml(m){const s=statsOf(m);return `<h3 class="ttl">${esc(m.name)}</h3>
@@ -1044,12 +1065,13 @@ async function backup(){
 async function restore(){const code=($('codeIn').value||'').trim();if(!code)return;
   try{const r=await fetch(API+'/api/dex/restore',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({code})});const j=await r.json();
     if(!r.ok){$('rsMsg').textContent=j.error||'불러오지 못했어요';return}
-    if(!/^[A-Za-z0-9_-]{8,64}$/.test(String(j.device))){$('rsMsg').textContent='불러오지 못했어요';return}dev=j.device;save('jjk_dev',dev);dex=cleanDex(j.dex);save('jjk_dex',dex);save('jjk_explore',j.explore||{});closeSheet();toast(`몬스터 ${dex.length}마리를 불러왔어요`);go('dex')}
+    if(!/^[A-Za-z0-9_-]{8,64}$/.test(String(j.device))){$('rsMsg').textContent='불러오지 못했어요';return}dev=j.device;save('jjk_dev',dev);dex=cleanDex(j.dex).map(fixStat);save('jjk_dex',dex);save('jjk_explore',j.explore||{});closeSheet();toast(`몬스터 ${dex.length}마리를 불러왔어요`);go('dex')}
   catch(e){$('rsMsg').textContent='불러오지 못했어요'}}
-async function pullIfEmpty(){if(!online||dex.length)return;try{const r=await fetch(API+'/api/dex',{headers:{'X-Device-Id':dev}});const j=await r.json();if(j.dex&&j.dex.length){dex=cleanDex(j.dex);save('jjk_dex',dex);if(j.explore)save('jjk_explore',j.explore)}}catch(e){}}
+async function pullIfEmpty(){if(!online||dex.length)return;try{const r=await fetch(API+'/api/dex',{headers:{'X-Device-Id':dev}});const j=await r.json();if(j.dex&&j.dex.length){dex=cleanDex(j.dex).map(fixStat);save('jjk_dex',dex);if(j.explore)save('jjk_explore',j.explore)}}catch(e){}}
 /* 영어판(찍몬): 화면 글자를 통째로 번역. 한국어면 아무것도 하지 않음 */
 let LANG=load('jjk_lang',null)||((navigator.language||'ko').toLowerCase().startsWith('ko')?'ko':'en');
 const EN={
+"앱을 나가지 마세요":"Please stay in the app","앱을 나가면 몬스터가 깨어나지 않아요. 다시 들어오면 이어서 깨울 수 있어요.":"The monster will not wake up if you leave. Come back to pick up where you left off.","이어서 깨우기":"Keep waking","몬스터가 깨어날 때까지 기다려 주세요":"Please wait until the monster wakes up","이 몬스터를 찾지 못했어요. 다시 찍어 주세요.":"We could not find this monster. Please snap again.",
 "처음 깨우는 몬스터 1마리는 항상 처음부터 강한 몬스터(진화 없음)로 나와요":"Your very first monster is always a strong one that does not evolve","적이 필살기를 준비해요! 버티기로 막아 보세요":"The foe is charging its special! Try Brace","적은 보통 공격을 해요":"The foe uses a normal attack","막았다!":"Blocked!","먼저 몬스터를 깨워 주세요":"Wake a monster first","금이 가기 시작했어요!":"It is starting to crack!","이용약관 보기":"View terms of use","새 물건 찍기":"Snap something new","다음 레벨까지":"To next level","최고 레벨":"Max level","친구와 대결":"Friend battle","광고 보고 1번 더":"Watch an ad for 1 more","광고 보고 경험치 2배":"Watch an ad for double XP","경험치 2배를 받았어요":"Double XP received","경험치를 한 번 더 받았어요":"Got the XP again","광고를 끝까지 보면 받을 수 있어요":"Watch the whole ad to get it","무료 촬영 1번을 받았어요":"You got 1 free snap","오늘은 광고로 더 받을 수 없어요":"No more ad rewards today","서버에 연결하지 못했어요":"Could not reach the server","게임 설명서":"Guide","찍몬은 이렇게 놀아요.":"Here is how to play.","시작하기":"Start","몬스터 깨우기":"Waking a monster","무료 촬영":"Free snaps","키우기":"Growing","진화":"Evolving","친구와 대결 방법":"Friend battle","집에 있는 물건을 사진으로 찍으면 AI가 30초쯤 뒤에 몬스터를 깨워요. 사람 얼굴은 빼고 물건만 찍어 주세요.":"Take a photo of an object at home and AI wakes a monster about 30 seconds later. Keep faces out and photograph only the object.","처음 하는 날에는 무료 3번이에요. 둘째 날부터는 하루 1번이에요. 오늘의 미션을 3개 끝내면 그날 1번을 더 받아요.":"You get 3 free snaps on your first day, then 1 a day from the second day. Finish 3 of today's missions to get 1 more that day.","깨운 몬스터는 도감에 모여요. 몬스터를 누르면 능력치와 기술을 볼 수 있어요. 대표 몬스터로 정하면 전투와 탐험에 나가요. 같은 물건도 몬스터는 다르게 깨어나고, 아주 드물게 금빛 전설이 나와요.":"Monsters you wake are collected in the Dex. Tap one to see its stats and moves. Your lead monster goes to battle and exploring. The same object can wake a different monster, and very rarely a golden legend appears.","전투, 탐험, 미션으로 경험치를 얻어요. 레벨이 오를 때마다 체력과 공격이 세져요. 최고 레벨은 30이에요.":"Earn XP from battles, exploring and missions. HP and attack grow with every level. The max level is 30.","진화하는 몬스터는 Lv.10이 되면 한 번 진화해요. 3단계까지 있는 몬스터는 Lv.20에 한 번 더 진화해요. 도감에서 몬스터를 누르고 진화시키기를 누르면 새 모습이 만들어지고 훨씬 강해져요. 처음부터 강하게 깨어나는 몬스터는 진화하지 않아요.":"Monsters that can evolve do so once at Lv.10. Monsters with three stages evolve once more at Lv.20. Tap a monster in the Dex and press Evolve to create its new form, which is much stronger. Monsters that wake up strong from the start do not evolve.","내 차례마다 기술 3개 중 하나를 골라요. 빠른 공격은 치명타가 잘 나와요. 강타는 세게 때리지만 2턴 쉬어요. 버티기는 다음에 맞는 피해를 줄여요. 고르지 않으면 빠른 공격이 나가요. 폭주 게이지가 가득 차면 폭주를 눌러 3턴 동안 더 세게 싸워요. 필살기는 몇 턴마다 저절로 나가요.":"On each turn, pick one of three moves. Quick hit crits more often. Heavy hit is strong but rests 2 turns. Brace cuts the next hit you take. If you do not pick, Quick hit is used. When the rage gauge is full, press Rage to fight harder for 3 turns. Your special move fires on its own every few turns.","집 안에 방이 6개 있어요. 방마다 일반 스테이지 3개를 깨면 보스가 나오고, 보스를 쓰러뜨리면 다음 방이 열려요. 탐험은 하루에 8번 도전할 수 있어요.":"There are 6 rooms in the house. Clear 3 regular stages in a room to face the boss, and beating the boss opens the next room. You can try exploring 8 times a day.","탐험 화면의 친구와 대결을 누르면 내 친구 코드가 보여요. 친구가 그 코드를 넣으면 내 대표 몬스터와 싸울 수 있어요. 친구 코드를 넣으면 친구의 대표 몬스터와 싸워요.":"Tap Friend battle on the Explore screen to see your friend code. A friend who enters it can fight your lead monster. Enter a friend's code to fight their lead monster.","미션 3개를 끝내면 오늘 무료 촬영이 1번 늘어요.":"Finish 3 missions to get 1 more free snap today.","미션 완료! 오늘 무료 촬영을 1번 더 받았어요":"Missions done! You got 1 more free snap today.","빠른 공격":"Quick hit","치명타가 잘 나와요":"Crits more often","강타":"Heavy hit","세게 때려요, 2턴 쉬어요":"Hits hard, rests 2 turns","버티기":"Brace","다음 피해를 줄여요":"Cuts the next hit","보스 등장!":"Boss appears!","오늘 탐험은 여기까지예요":"That is it for today's exploring","인터넷에 연결되지 않았어요. 연결되면 자동으로 다시 확인해요.":"You are offline. We will check again automatically.","인터넷에 연결되지 않았어요":"You are offline","몬스터를 깨우려면 인터넷이 필요해요. 연결을 확인하고 다시 시도해 주세요.":"Waking a monster needs the internet. Check your connection and try again.","다시 시도":"Try again","서버에 연결하는 중이에요…":"Connecting to the server…","인터넷에 연결되지 않았어요. 연결을 확인하고 다시 찍어 주세요.":"You are offline. Check your connection and snap again.","몬스터 모습을 그리는 중…":"Drawing the monster…","색을 입히고 다듬는 중…":"Adding color and polish…","능력치와 기술을 정하는 중…":"Choosing stats and moves…","조금만 더 기다려 주세요. 곧 깨어나요…":"Almost there. Hang on a little longer…","서버에 연결되면 진화 모습을 만들 수 있어요. 인터넷 연결을 확인하고 다시 해 주세요.":"Once you are connected, the evolved form can be made. Check your connection and try again.","서버에 연결되면 도감이 자동으로 저장되고, 복구 코드로 다른 폰에서 불러올 수 있어요. 지금은 연결되지 않아 이 폰에만 저장돼 있어요.":"Once connected, your dex saves automatically and can be moved to another phone with a recovery code. You are offline, so it is only on this phone for now.","친구 목록":"Friends","친구 추가":"Add friend","추가":"Add","대결":"Battle","삭제":"Remove","내 코드":"My code","코드 다시 만들기":"Get a new code","한 번 더 누르면 바뀌고 이전 코드는 쓸 수 없어요":"Tap again to change it. The old code stops working","이미 목록에 있어요":"Already on your list","아직 친구가 없어요. 친구의 코드를 넣어 추가해 보세요":"No friends yet. Enter a friend's code to add them","코드가 바뀌었거나 지워졌어요":"Code changed or removed","친구를 추가했어요":"Friend added","친구를 지웠어요":"Friend removed","새 코드를 만들었어요":"New code created","친구는 30명까지 추가할 수 있어요":"You can add up to 30 friends","친구 코드를 입력하면 친구의 대표 몬스터와 싸워요":"Enter a friend's code to fight their lead monster","친구 대결":"Friend battle","내 코드 만들기":"Get my code","복사":"Copy","친구 코드":"Friend code","대결하기":"Battle","먼저 몬스터를 깨워 주세요.":"Wake a monster first.","대표 몬스터를 바꾸면 자동으로 따라 바뀌어요":"Changing your lead monster updates it automatically","코드는 6자리예요":"Codes have 6 characters","내 코드예요. 친구의 코드를 넣어 주세요":"That is your code. Enter a friend's code","코드를 복사했어요":"Code copied","인터넷에 연결해 주세요":"Connect to the internet","없는 코드예요. 다시 확인해 주세요":"Code not found. Check it again","최고 레벨이에요":"Max level reached","마리":"monsters","찍기":"Snap","언어 (Language)":"Language (한국어)","집 안 물건을 찍으면 몬스터가 깨어나요":"Snap a thing at home, wake a monster","사진 찍어서 몬스터 깨우기":"Snap a photo, wake a monster","확률 안내":"Odds","기록 옮기기":"Move my data","물건을 살펴보는 중…":"Looking at your object…","어떤 몬스터가 숨어 있는지 찾는 중…":"Finding the monster inside…","거의 다 깨어났어요!":"Almost awake!","깨어난다!":"It's waking up!","…뭔가 심상치 않다!":"…Something special is happening!",
 "첫 전투!":"First battle!","도감에 넣기":"Add to Monsterdex","폭주!":"RAGE!","폭주 모드!":"RAGE MODE!","도망":"Run","탐험":"Explore","우리집 탐험":"Home Quest","도감":"Dex","내 도감":"My Monsterdex","퀴즈":"Quiz","원래 뭐였게?":"What was it?","홈":"Home",
 "현관":"Entrance","거실":"Living room","부엌":"Kitchen","욕실":"Bathroom","베란다":"Balcony","내 방":"My room","책상":"Desk","기타":"Other",
@@ -1167,9 +1189,9 @@ function tryOff(){if(!OFF||OFF.shown)return;const s=document.querySelector('.scr
    <div class="wbig">코인 +${fmt(OFF.gain)}</div>
    ${adOk()?`<button class="btn coral" style="width:100%;margin-bottom:10px" onclick="App.adOff()">광고 보고 2배로 받기</button>`:''}
    <button class="btn alt" style="width:100%" onclick="App.closeSheet()">확인</button>`);drawWork()}
-async function adOff(){if(!OFF||OFF.done)return;const ok=await adShow();if(!ok){toast('광고를 끝까지 보면 받을 수 있어요');return}
+async function adOff(){if(!OFF||OFF.done)return;const ok=await adShow('off');if(!ok){toast('광고를 끝까지 보면 받을 수 있어요');return}
   if(OFF.done)return;OFF.done=true;addCoins(OFF.gain);idleSave();closeSheet();toast('코인을 2배로 받았어요');updIdle()}
-async function adIncome(){if(IDLE.adL>0)return;const ok=await adShow();if(!ok){toast('광고를 끝까지 보면 받을 수 있어요');return}
+async function adIncome(){if(IDLE.adL>0)return;const ok=await adShow('income');if(!ok){toast('광고를 끝까지 보면 받을 수 있어요');return}
   IDLE.adL=AD_SEC;idleSave();toast('5분 동안 수입이 2배예요');updIdle()}
 function winCoins(o){if(!dex.length)return 0;const v=inc()*(o&&o.boss?60:30);addCoins(v);idleSave();return v}
 function mmss(s){s=Math.ceil(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -1264,8 +1286,8 @@ setInterval(gcCheck,20000);
 function backKey(P){const sc=document.querySelector('.scr.on'),id=sc&&sc.id;if($('sheet').classList.contains('on')){closeSheet();return}if(awakening||adBusy)return;
   if(id&&id!=='home'&&(dex.length||id==='guide')){if(id==='battle')App.leave();else go('home');return}P.minimizeApp().catch(()=>{})}
 try{const AP=window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='android'&&Capacitor.Plugins&&Capacitor.Plugins.App;if(AP)AP.addListener('backButton',()=>backKey(AP))}catch(e){}
-window.App={shareCard,logView,logCopy,gcBoard,gcAch,gcCheck,tipGo,tutWork,coachOk,enh,buySlot,buyImp,openReg,adIncome,adOff,devSkip,devCoin,devAd,adMore,adXp,guideDone,pickMove,friend,friendOn,friendFight,copyFriend,friendAdd,friendDel,friendRenew,CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,byUid:u=>dex.find(x=>x.uid===u),last:null};
-if(dex.length&&!load('jjk_tut',0))save('jjk_tut',{home:1,tip:1,first:1,exp:1,dex:1});lg('시작',{v:1,native:!!adPlugin(),lang:LANG});setTimeout(gcSignIn,1500);adInit();drawFree();drawMis();drawSnd();idleInit();applyLang();if(!load('jjk_guide',0)&&!dex.length){save('jjk_guide',1);go('guide');$('guideBtn').textContent='시작하기'}const ready=check().then(()=>Promise.all([pullIfEmpty(),refreshMe()]));
+window.App={wakeResume,shareCard,logView,logCopy,gcBoard,gcAch,gcCheck,tipGo,tutWork,coachOk,enh,buySlot,buyImp,openReg,adIncome,adOff,devSkip,devCoin,devAd,adMore,adXp,guideDone,pickMove,friend,friendOn,friendFight,copyFriend,friendAdd,friendDel,friendRenew,CONTACT,settings,doc,coupon,useCoupon,wipe,doWipe,report,sendReport,release,doRelease,agree,shareClip,toggleLang,backup,restore,toggleSnd,go,shoot,battle,leave(){B.stop=true;go(B.opt&&B.opt.room?'explore':'home')},speed,rage,open,closeSheet,evolve,odds,claim,explore,pickRep,setRep,byUid:u=>dex.find(x=>x.uid===u),last:null};
+if(dex.length&&!load('jjk_tut',0))save('jjk_tut',{home:1,tip:1,first:1,exp:1,dex:1});lg('시작',{v:1,native:!!adPlugin(),lang:LANG});setTimeout(gcSignIn,1500);adInit();drawFree();drawMis();drawSnd();idleInit();applyLang();if(!load('jjk_guide',0)&&!dex.length){save('jjk_guide',1);go('guide');$('guideBtn').textContent='시작하기'}const ready=check().then(()=>Promise.all([pullIfEmpty(),refreshMe()]));ready.then(wakeBoot);
 }
 </script>
 </body>
