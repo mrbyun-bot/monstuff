@@ -18,7 +18,8 @@ def tap(want, exact=True):
     for t, x, y, _ in nodes():
         if (t == want) if exact else (want in t): adb("shell", "input", "tap", str(x), str(y)); print("누름:", t); time.sleep(2.5); return True
     return False
-print(adb("install", "-r", "universal.apk"))
+r = subprocess.run(["adb", "install", "-r", "universal.apk"], capture_output=True, text=True); print("설치:", r.stdout[-200:], r.stderr[-500:])
+if r.returncode: sys.exit(1)
 adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "ko-KR")
 adb("logcat", "-c"); adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
 time.sleep(25); shot("시작"); ok = alive(); print("켜짐:", ok)
@@ -31,4 +32,11 @@ for s in ("홈", "코인", "탐험", "도감", "홈"):
 ok = ok and alive(); log = adb("logcat", "-d")
 open("smoke/log.txt", "w").write("\n".join(l for l in log.splitlines() if re.search(r"FATAL|AndroidRuntime|Capacitor|chromium|Ads ", l))[-200000:])
 bad = [l for l in log.splitlines() if "FATAL EXCEPTION" in l]; print("앱 살아 있음:", ok, "| 비정상 종료:", len(bad)); print("\n".join(l for l in log.splitlines() if "AndroidRuntime" in l)[:3000])
+import base64, glob, io
+from PIL import Image
+fs = sorted(glob.glob("smoke/*.png")); W, H, C = 270, 600, 6
+sheet = Image.new("RGB", (C*(W+8), -(-len(fs)//C)*(H+8)), "#888")
+for i, f in enumerate(fs): sheet.paste(Image.open(f).convert("RGB").resize((W, H)), (i % C*(W+8), i//C*(H+8)))
+b = io.BytesIO(); sheet.save(b, "JPEG", quality=72); e = base64.b64encode(b.getvalue()).decode()
+for i in range(0, len(e), 4000): print("IMG:" + e[i:i+4000])
 sys.exit(0 if ok and not bad else 1)
