@@ -348,6 +348,7 @@ nav{border-radius:22px 22px 0 0;box-shadow:0 -6px 18px rgba(30,50,100,.08);borde
 .dst{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.dst>div{background:var(--gr);border-radius:14px;padding:12px 14px}.dst small{font-size:12px;color:var(--mut);font-weight:700}.dst b{display:block;font-size:24px;margin-top:2px}.dst .xp{height:5px;margin-top:8px;background:#E0E3EA}.dst .xp i{background:var(--ink)}.dst .a .xp i{background:var(--red)}
 .mvc{display:flex;flex-wrap:wrap;gap:8px}.mvc span{background:var(--gr);padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}.mvc span.sp{background:#FFE9E7;color:#B23A31}.mvc small{font-size:11px;font-weight:800;margin-right:6px;opacity:.8}
 .dmv{margin-top:12px;padding-bottom:6px}.dmv h4{margin:0 0 4px;font-size:14px}.mvr{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--ln);font-size:15px}.mvr:first-of-type{border-top:0}.mvr.sp b{color:#B23A31}.mvr em{font-style:normal;font-size:12px;font-weight:700;color:#B23A31;background:#FFE9E7;padding:3px 8px;border-radius:6px}
+.dwrap .big.evo{height:158px}.dwrap .big.evo img#bigImg{max-height:146px}
 .dwrap{display:flex;flex-direction:column;max-height:calc(92vh - 36px - env(safe-area-inset-bottom))}.dscroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}.dact{flex:none;background:#fff;padding-top:12px}
 .dact .r1,.dact .r2{display:flex;gap:10px}.dact .r1 .btn{flex:1;min-height:52px}.dact .r2{margin-top:10px}
 .btn.blue{background:var(--ac);color:#fff}.btn.danger{background:var(--red);color:#fff}
@@ -480,7 +481,7 @@ async function bnSync(){const A=adPlugin();if(!A||!bnReady||!BN_UNIT)return;cons
 async function adShow(place){const A=adPlugin();if(!A||adBusy)return false;adBusy=true;
   /* 광고를 불러오지 못한 경우(광고 없음·시간 초과)는 사용자 잘못이 아니므로 보상을 그대로 주고, 보고 중간에 닫은 경우만 막는다 */
   try{await Promise.race([A.prepareRewardVideoAd({adId:AD_UNIT,isTesting:AD_TEST}),new Promise((_,j)=>setTimeout(()=>j(new Error('광고 불러오기 시간 초과')),8000))])}
-  catch(e){lg('광고 실패',String(e&&e.message||e));toast('지금은 광고가 없어서 보상을 바로 드려요');adBusy=false;return true}
+  catch(e){lg('광고 실패',String(e&&e.message||e));toast(place==='evo'?'지금은 광고가 없어서 바로 진화해요':'지금은 광고가 없어서 보상을 바로 드려요');adBusy=false;return true}
   try{const r=await A.showRewardVideoAd();const ok=!!(r&&(r.amount>0||r.type));if(ok)fetch(API+'/api/adview',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({place})}).catch(()=>{});return ok}catch(e){lg('광고 실패',String(e&&e.message||e));return false}finally{adBusy=false}}
 async function adMore(){closeSheet();const ok=await adShow('shot');if(!ok){toast('광고를 끝까지 보면 받을 수 있어요');return}
   try{const r=await fetch(API+'/api/adbonus',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:'{}'});const j=await r.json();await refreshMe();toast(j&&j.given?'무료 촬영 1번을 받았어요':'오늘은 광고로 더 받을 수 없어요')}catch(e){toast('서버에 연결하지 못했어요')}}
@@ -627,7 +628,7 @@ async function poll(id,kind){
     if(j.status==='done'){const m=j.monster;return {id:m.id,name:m.name,object:m.object,special:m.special,stage:m.stage,max_stage:m.max_stage||3,legend:!!m.legend,room:m.room||'other',hp:m.hp,atk:m.atk,moves:(m.moves||[]).map(x=>x.n||x),en:m.en||null,remote:true}}
     if(j.object&&!awObj)awObj=String(j.object).slice(0,20);
     if(j.status==='failed')throw goneErr(/캐릭터|사람/.test(j.error||'')?'사람 얼굴이나 유명 캐릭터는 몬스터로 만들 수 없어요. 다른 물건을 찍어 주세요.':(kind==='evolve'?'진화하지 못했어요. 잠시 뒤 다시 해 주세요.':'몬스터를 깨우지 못했어요. 다른 각도로 다시 찍어 주세요.'));
-  }throw new Error('시간이 너무 오래 걸려요. 잠시 뒤 다시 해 주세요.');
+  }throw new Error(kind==='evolve'?'아직 만드는 중이에요. 조금 뒤 진화시키기를 다시 누르면 이어서 받아요.':'시간이 너무 오래 걸려요. 잠시 뒤 다시 해 주세요.');
 }
 function cardHtml(m){const s=statsOf(m);return `<h3 class="ttl">${esc(m.name)}</h3>
   <div class="orig">${m.photo?`<img src="${m.photo}" alt="원래 물건 사진">`:''}<span>원래는 ${esc(m.object)}</span></div>
@@ -809,36 +810,46 @@ function open(uid){const m=dex.find(x=>x.uid===uid);if(!m)return;
   const canEvo=canEvoOf(m);const fin=m.stage>=(m.max_stage||1);const st=statsOf(m);
   const pct=n=>Math.max(4,Math.min(100,Math.round(n)));
   sheet(`<div class="dwrap"><div class="dscroll"><div class="grab"></div>
-   <div class="big"><img id="bigImg" class="${m.legend?'legendglow':''}" src="${img(m,'idle')}" alt="${esc(m.name)}"><div class="iris" id="iris"></div><div class="was">${m.photo?`<img src="${m.photo}" alt="">`:''}<span>원래는 ${esc(m.object)}</span></div></div>
+   <div class="big${canEvo?' evo':''}"><img id="bigImg" class="${m.legend?'legendglow':''}" src="${img(m,'idle')}" alt="${esc(m.name)}"><div class="iris" id="iris"></div><div class="was">${m.photo?`<img src="${m.photo}" alt="">`:''}<span>원래는 ${esc(m.object)}</span></div></div>
    <div class="dnm"><b>${esc(m.name)}</b><span class="lv">Lv.${m.lv}</span>${lineTag(m)}</div>
    <div class="dsub">${esc(ROOMNAME[m.room]||'기타')}에서 깨어났어요. ${fin?'지금은 최종 단계예요.':`지금은 ${m.stage}단계예요.`}</div>
    <div class="dxp"><div class="r"><span>${m.lv>=MAXLV?'최고 레벨':'다음 레벨까지 '+(need(m.lv)-m.exp)}</span><span>${fin?'최종 단계':`Lv.${evoLv(m)}에 진화`}</span></div><div class="xp"><i style="width:${m.lv>=MAXLV?100:pct(m.exp/need(m.lv)*100)}%"></i></div></div>
    <div class="dst"><div><small>체력</small><b>${st.hp}</b><div class="xp"><i style="width:${pct(st.hp/2.5)}%"></i></div></div><div class="a"><small>공격</small><b>${st.atk}</b><div class="xp"><i style="width:${pct(st.atk*2)}%"></i></div></div></div>
    <div class="dmv"><h4>기술</h4><div class="mvc">${m.moves.map(x=>`<span>${esc(x)}</span>`).join('')}<span class="sp"><small>필살기</small>${esc(m.special)}</span></div></div></div>
-   <div class="dact"><div class="r1">${canEvo?`<button class="btn blue" onclick="App.evolve('${m.uid}')">진화시키기</button>`:''}<button class="btn" onclick="App.closeSheet();App.battle(App.byUid('${m.uid}'))">전투</button><button class="btn alt" onclick="App.setRep('${m.uid}')">대표로</button></div>
+   <div class="dact">${canEvo?`<button class="btn blue evb" style="width:100%;margin-bottom:10px" onclick="App.evolve('${m.uid}')">${evAd(m)?'광고 보고 진화시키기':'진화시키기'}</button>`:''}<div class="r1"><button class="btn" onclick="App.closeSheet();App.battle(App.byUid('${m.uid}'))">전투</button><button class="btn alt" onclick="App.setRep('${m.uid}')">대표로</button></div>
    <div class="r2"><button class="ghost" id="dShare" style="flex:1.6" onclick="App.shareCard('${m.uid}')">${shareLab(tr('카드 공유'))}</button>${m.remote?`<button class="ghost" onclick="App.report('${m.uid}')">그림 신고</button>`:''}<button class="ghost del" onclick="App.release('${m.uid}')">놓아주기</button></div></div></div>`);
   if(document.querySelector('.scr.on').id!=='dex')go('dex');
 }
 async function iris(to,ms){const el=$('iris');const from=to===0?75:0;const t0=performance.now();return new Promise(res=>{const f=t=>{const p=Math.min(1,(t-t0)/ms);const r=from+(to-from)*p;el.style.background=`radial-gradient(circle at 50% 50%,transparent ${r}%,#1B1F3B ${r+.5}%)`;p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
 let evolving=false;
+/* 진화 광고: 한 번 본 광고는 진화가 끝날 때까지 유효하다(만들기에 실패하거나 앱을 껐다 켜도 다시 보지 않는다) */
+const EVK='jjk_evad';const evAd=m=>adOk()&&load(EVK,null)!==m.id;
 async function evolve(uid){
   if(evolving)return;
   if(!online){toast('서버에 연결하는 중이에요…');await recheck()}
   if(!online){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">인터넷에 연결되지 않았어요</h3><p style="color:var(--mut)">진화 모습을 만들려면 인터넷이 필요해요. 연결을 확인하고 다시 눌러 주세요.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
   const m=dex.find(x=>x.uid===uid);if(!m||!canEvoOf(m))return;let next=null;
+  if(evAd(m)){evolving=true;const ok=await adShow('evo');evolving=false;if(!ok){toast('광고를 끝까지 보면 진화할 수 있어요');return}save(EVK,m.id)}
   if(m.remote&&online){evolving=true;let done=false;
-    sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">진화 모습을 만드는 중</h3><p id="evSt" style="font-weight:700;margin:0 0 10px">서버에 요청하는 중…</p><div class="bar" style="margin:0 0 10px"><b id="evBar"></b></div><p style="color:var(--mut);margin:0">30초쯤 걸려요. 이 창을 닫지 말고 기다려 주세요.</p>`);
+    sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">진화 모습을 만드는 중</h3><p id="evSt" style="font-weight:700;margin:0 0 10px">서버에 요청하는 중…</p><div class="xp" style="margin:0 0 10px"><i id="evBar" style="width:6%"></i></div><p style="color:var(--mut);margin:0">30초쯤 걸려요. 이 창을 닫지 말고 기다려 주세요.</p>`);
     const t0=Date.now();(async()=>{while(!done){const t=(Date.now()-t0)/1000;const e=$('evBar'),st=$('evSt');if(e)e.style.width=(6+89*(1-Math.exp(-t/18))).toFixed(1)+'%';if(st)st.textContent=t<4?'서버에 요청하는 중…':t<15?'진화 모습을 그리는 중…':t<30?'색을 입히고 다듬는 중…':'마무리하는 중…조금만 더 기다려 주세요';await sleep(500)}})();
     try{const r=await fetch(`${API}/api/monsters/${encodeURIComponent(m.id)}/evolve`,{method:'POST',headers:{'X-Device-Id':dev}});const j=await r.json();if(!r.ok)throw new Error(j.error||'진화하지 못했어요');next=await poll(j.id,'evolve')}
     catch(e){done=true;evolving=false;sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">진화하지 못했어요</h3><p style="color:var(--mut)">${esc(e.message||'잠시 뒤 다시 해 주세요')}</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
-    done=true;evolving=false;closeSheet()}
+    done=true;evolving=false}
   else if(SAMPLES[m.id]&&SAMPLES[m.id].next)next={...SAMPLES[SAMPLES[m.id].next],remote:false};
   if(!next){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">진화 그림 준비 중</h3><p style="color:var(--mut)">서버에 연결되면 진화 모습을 만들 수 있어요. 인터넷 연결을 확인하고 다시 해 주세요.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
-  const bi=$('bigImg');for(let i=0;i<4;i++){bi.style.filter='brightness(0) invert(1)';await sleep(160-i*25);bi.style.filter='';await sleep(160-i*25)}
-  sfx('evolve');await iris(0,450);await sleep(250);
-  Object.assign(m,{id:next.id,name:next.name,special:next.special,stage:next.stage,hp:next.hp,atk:next.atk,moves:next.moves,en:next.en||null,remote:next.remote});addNames(m);save('jjk_dex',dex);
-  bi.src=img(m,'idle');await iris(75,450);bi.src=img(m,'win');$('flash').classList.add('on');await sleep(100);$('flash').classList.remove('on');
-  await sleep(900);drawDex();open(uid);
+  /* 결과부터 저장하고 나서 연출한다. 연출이 끊겨도 진화는 남는다. 「만드는 중」 창이 몬스터 그림을 지웠으므로 상세 창을 다시 연 뒤에 연출한다 */
+  const show=document.querySelector('.scr.on').id==='dex';evolving=true;
+  try{
+    if(show){open(uid);const a=document.querySelector('.dact');if(a)a.style.visibility='hidden'}
+    Object.assign(m,{id:next.id,name:next.name,special:next.special,stage:next.stage,hp:next.hp,atk:next.atk,moves:next.moves,en:next.en||null,remote:next.remote});addNames(m);save('jjk_dex',dex);try{localStorage.removeItem(EVK)}catch(e){}
+    if(!show){closeSheet();toast('진화했어요! 도감에서 확인해 보세요');return}
+    const bi=$('bigImg');for(let i=0;i<4;i++){bi.style.filter='brightness(0) invert(1)';await sleep(160-i*25);bi.style.filter='';await sleep(160-i*25)}
+    sfx('evolve');await iris(0,450);await sleep(250);
+    bi.src=img(m,'idle');await iris(75,450);bi.src=img(m,'win');$('flash').classList.add('on');await sleep(100);$('flash').classList.remove('on');
+    await sleep(900);
+  }catch(e){lg('진화 연출 오류',String(e&&e.message||e))}finally{evolving=false}
+  drawDex();if($('sheet').classList.contains('on')&&document.querySelector('.scr.on').id==='dex')open(uid);
 }
 
 /* 신고 · 놓아주기 (AI 결과도 사용자 콘텐츠처럼 신고·삭제 가능해야 함) */
@@ -1092,7 +1103,7 @@ const EN={
 "사진으로 몬스터를 깨울 때 진화 라인이 정해집니다.":"Each monster's evolution line is decided when it wakes up.","처음부터 강함":"Strong from the start","금빛, 능력치 크게 높음":"Golden, much higher stats",
 "승리!":"Victory!","졌어요…":"Defeated…","진화!":"Evolve!","한 판 더":"Again","다시 하기":"Retry","다음 스테이지":"Next stage","스테이지 클리어":"Stage clear","대표 몬스터":"Leader","바꾸기":"Change","찍기":"Snap",
 "아직 몬스터가 없어요":"No monsters yet","먼저 사진을 찍어 몬스터를 깨워 주세요":"Snap a photo to wake your first monster","앞 방 보스를 쓰러뜨리면 열려요":"Beat the previous room's boss to unlock","대표 몬스터 고르기":"Choose your leader","대표 몬스터를 바꿨어요":"Leader changed","진화 가능":"Can evolve",
-"아직 몬스터가 없어요.":"No monsters yet.","아래 카메라 버튼으로 첫 몬스터를 깨워 보세요.":"Tap the camera below to wake your first monster.","최종 단계":"Final stage","진화시키기":"Evolve","전투":"Battle","대표로":"Set leader","진화 그림 준비 중":"Evolution art not ready",
+"아직 몬스터가 없어요.":"No monsters yet.","아래 카메라 버튼으로 첫 몬스터를 깨워 보세요.":"Tap the camera below to wake your first monster.","최종 단계":"Final stage","진화시키기":"Evolve","광고 보고 진화시키기":"Watch an ad to evolve","광고를 끝까지 보면 진화할 수 있어요":"Watch the full ad to evolve","지금은 광고가 없어서 바로 진화해요":"No ad right now, evolving right away","진화했어요! 도감에서 확인해 보세요":"Evolved! Check your collection","전투":"Battle","대표로":"Set leader","진화 그림 준비 중":"Evolution art not ready",
 
 "다음 문제":"Next","친구에게 내기":"Quiz a friend","정답!":"Correct!","아쉬워요!":"Not quite!","먼저 몬스터를 깨워 주세요.":"Wake a monster first.",
 
