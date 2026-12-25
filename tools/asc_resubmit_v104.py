@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""심사 대기 중인 1.0.3 제출을 취소하고, 같은 버전 칸을 1.0.4(빌드 155)으로 바꿔 다시 제출한다. 여러 번 실행해도 안전.
+"""심사 대기 중인 1.0.3 제출을 취소하고, 같은 버전 칸을 1.0.4(빌드 156)으로 바꿔 다시 제출한다. 여러 번 실행해도 안전.
 심사가 이미 시작됐거나(IN_REVIEW) 통과했으면 아무것도 바꾸지 않고 멈춘다. 환경변수: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH"""
 import os, json, time, urllib.request, urllib.error
 import jwt
 API = 'https://api.appstoreconnect.apple.com'; BUNDLE = 'com.mrbyun.monstuff'
-OLD = '1.0.3'; NEW = '1.0.4'; BUILD = '155'
+OLD = '1.0.3'; NEW = '1.0.4'; BUILD = '156'
 WHATS = ('진화시키기를 눌러도 진화가 끝나지 않던 문제를 고쳤어요. 전에 멈췄던 몬스터도 다시 누르면 진화해요. 광고를 보면 진화시킬 수 있어요. '
          '도감에 등급과 진화표가 생겼어요. 몬스터를 깨우다가 앱이 꺼져도 다시 켜면 이어서 깨울 수 있어요. '
          '진화하지 않는 몬스터가 처음부터 더 강해졌어요. 몬스터 카드를 친구에게 보내면 하루 한 번 코인을 받아요. 카드의 QR 코드로 친구가 바로 찍몬을 만날 수 있어요.')
@@ -47,7 +47,7 @@ if st == 'WAITING_FOR_REVIEW':
         if st in ('DEVELOPER_REJECTED', 'PREPARE_FOR_SUBMISSION'): break
 if st not in ('DEVELOPER_REJECTED', 'PREPARE_FOR_SUBMISSION', 'REJECTED'): raise SystemExit(f'✗ 지금은 고칠 수 없는 상태: {st}')
 must('버전 번호 1.0.4', call('PATCH', f'/v1/appStoreVersions/{V}', {'data': {'type': 'appStoreVersions', 'id': V, 'attributes': {'versionString': NEW, 'releaseType': 'AFTER_APPROVAL'}}}))
-must('빌드 155 붙이기', call('PATCH', f'/v1/appStoreVersions/{V}/relationships/build', {'data': {'type': 'builds', 'id': bs[0]['id']}}))
+must('빌드 156 붙이기', call('PATCH', f'/v1/appStoreVersions/{V}/relationships/build', {'data': {'type': 'builds', 'id': bs[0]['id']}}))
 ko = [l for l in must('문구 읽기', call('GET', f'/v1/appStoreVersions/{V}/appStoreVersionLocalizations'))['data'] if l['attributes']['locale'] == 'ko'][0]
 must('업데이트 내용', call('PATCH', f'/v1/appStoreVersionLocalizations/{ko["id"]}', {'data': {'type': 'appStoreVersionLocalizations', 'id': ko['id'], 'attributes': {'whatsNew': WHATS}}}))
 subs = must('제출 초안 찾기', call('GET', f'/v1/apps/{APP}/reviewSubmissions?limit=20'))['data']
