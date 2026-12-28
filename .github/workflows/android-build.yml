@@ -124,6 +124,9 @@ jobs:
           grep -q 'IMAGE_CAPTURE' $M || { echo "::error::카메라 표시 넣기 실패"; exit 1; }
           grep -n "permission" $M
           R=android/app/src/main/res
+          # 홈 화면 이름: 한국어 폰은 찍몬, 다른 언어는 Monstuff
+          perl -0pi -e 's#(<string name="(?:app_name|title_activity_main)">)[^<]*#${1}Monstuff#g' $R/values/strings.xml
+          [ "$(grep -c '>Monstuff<' $R/values/strings.xml)" = 2 ] || { echo "::error::영어 앱 이름 넣기 실패"; cat $R/values/strings.xml; exit 1; }
           mkdir -p $R/values-ko
           cat > $R/values-ko/strings.xml <<'X'
           <?xml version="1.0" encoding="utf-8"?>
