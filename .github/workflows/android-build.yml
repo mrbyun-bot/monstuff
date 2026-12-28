@@ -136,6 +136,27 @@ jobs:
           android { buildTypes { release { minifyEnabled false; shrinkResources false } } }
           G
 
+      - name: 나이대 확인 넣기 (플레이스토어 Age Signals)
+        run: |
+          MA=$(find android/app/src/main/java -name MainActivity.java | head -1)
+          grep -q '^package com.mrbyun.monstuff;' "$MA" || { echo "::error::MainActivity 위치가 예상과 다름"; cat "$MA"; exit 1; }
+          cp tools/native/AgeRangePlugin.java "$(dirname "$MA")/"
+          cat > "$MA" <<'J'
+          package com.mrbyun.monstuff;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(AgeRangePlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          J
+          printf "\ndependencies { implementation 'com.google.android.play:age-signals:0.0.6' }\n" >> android/app/build.gradle
+
       - name: 서명 키 풀기
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}

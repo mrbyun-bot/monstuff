@@ -106,8 +106,9 @@ jobs:
           perl -0pi -e 's/(didFinishLaunchingWithOptions[^\{]*\{)/$1\n        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])\n        try? AVAudioSession.sharedInstance().setActive(true)/' "$AD"
           grep -q "AVAudioSession" "$AD" || { echo "::error::AppDelegate 소리 설정 패치 실패"; exit 1; }
           # Game Center: 연결 코드를 AppDelegate.swift 뒤에 붙이고, 첫 화면 컨트롤러를 AppViewController 로 바꾸고, 권한 파일을 만든다
-          perl -0pi -e 's/import UIKit\n/import UIKit\nimport GameKit\n/' "$AD"
-          cat tools/native/GameCenterPlugin.swift >> "$AD"
+          perl -0pi -e 's/import UIKit\n/import UIKit\nimport GameKit\nimport DeclaredAgeRange\n/' "$AD"
+          cat tools/native/GameCenterPlugin.swift tools/native/AgeRangePlugin.swift >> "$AD"
+          grep -q 'import DeclaredAgeRange' "$AD" || { echo "::error::나이대 확인 코드 넣기 실패"; exit 1; }
           CV=ios/App/App/CapacitorView.swift
           perl -0pi -e 's/CAPBridgeViewController\(\)/AppViewController()/' "$CV"
           grep -q 'AppViewController()' "$CV" || { echo "::error::CapacitorView.swift 에서 CAPBridgeViewController() 를 찾지 못했습니다"; cat "$CV"; exit 1; }
@@ -117,6 +118,7 @@ jobs:
           <plist version="1.0">
           <dict>
             <key>com.apple.developer.game-center</key><true/>
+            <key>com.apple.developer.declared-age-range</key><true/>
           </dict>
           </plist>
           ENT
