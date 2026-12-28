@@ -4,35 +4,41 @@ main{max-width:720px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top))
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #E3D9C4;padding:6px 8px;text-align:left;vertical-align:top}th{background:#FFEFD0}
 a.back{display:inline-block;margin-bottom:8px;font-weight:700;color:#1B1F3B}small{color:#6B6F8A}</style><title>Monstuff Privacy Policy</title></head><body><main>
 <a class="back" href="index.html">‹ Back to Monstuff</a>
-<h1>Monstuff Privacy Policy</h1><small>Effective December 15, 2026</small><p><small>From January 5, 2027: section 1 will describe the age range used where the law requires age checks.</small></p>
+<h1>Monstuff Privacy Policy</h1><small>Effective December 17, 2026</small>
+<p><small>Changes from January 5, 2027: sections 1 and 5 now describe the age range used where the law requires age checks. (Posted December 28, 2026)</small></p>
 <p><small>December 22, 2026: corrected to describe the banner ad shown in the App.</small></p>
-<p>Monstuff (the "App", called 찍몬 in Korean) is operated by Mr.Byun. The App has no sign-up and does not collect your name, phone number or email address.</p>
+<p>Monstuff (찍몬 in Korea, the "App") is operated by Mr.Byun. The App has no sign-up and does not collect your name, phone number or email address.</p>
 <h2>1. What we process and why</h2>
 <table><tr><th>Data</th><th>Purpose</th><th>Retention</th></tr>
 <tr><td>Photo of an object you take</td><td>Recognize the object and create your monster</td><td>Deleted from our server right after the monster is made. A small thumbnail stays only on your phone</td></tr>
-<tr><td>Random device ID created by the App</td><td>Daily free limit (including extra snaps earned from ads), saving and restoring your dex</td><td>Until you use "Delete all my data", or 1 year after last use</td></tr>
+<tr><td>Random device ID created by the App</td><td>Daily free limit (including extra snaps earned from ads), saving and restoring your dex, linking your friend code</td><td>Until you use "Delete all my data", or 1 year after last use</td></tr>
 <tr><td>Your monsters' images and info, dex and quest progress, recovery code</td><td>Gameplay, moving data to a new phone</td><td>Same as above</td></tr>
-<tr><td>Reports (monster, reason, time)</td><td>Review and act on inappropriate AI images</td><td>1 year after handling</td></tr>
-<tr><td>App error reports (error text, device ID, time; no photos or monster names)</td><td>Find and fix errors quickly</td><td>Up to 3 months</td></tr>
-<tr><td>Server logs (IP address, time)</td><td>Security and troubleshooting</td><td>Up to 3 months</td></tr><tr><td>Age range (for example 13 to 15), provided by the App Store or Google Play only where the law requires age checks, such as some US states</td><td>Turn off ads and features that do not suit the age group</td><td>Kept only on your phone. The age range is not sent to our server or to the ad provider. Removed by "Delete all my data"</td></tr></table>
-<p>If a photo shows a person's face, no monster is made and the photo is deleted. Please photograph objects only.</p>
+<tr><td>Reports (monster, reason, time, and a one-way scrambled value of the reporting device ID and IP address)</td><td>Review and act on inappropriate AI images, prevent duplicate reports</td><td>1 year after the report</td></tr>
+<tr><td>Friend code and showcase monster (name, object name, moves, special move, level and stats, monster images)</td><td>Friend battles. When you upload a showcase monster you get a 6-character friend code, and <b>anyone who has the code</b> can see that monster</td><td>Until you get a new code or use "Delete all my data", or 1 year after your last upload</td></tr>
+<tr><td>Server logs (IP address, time)</td><td>Security and troubleshooting</td><td>Up to 3 months</td></tr>
+<tr><td>Age range (for example 13 to 15). From January 5, 2027, the App Store or Google Play provides it to the App only where the law requires age checks, such as some US states</td><td>Turn off ads and features that do not suit the age group</td><td>Kept only on your phone and never sent to our server. If you are under 18 or your age is unknown, the ad provider receives only a flag asking for protected treatment of minors. Users under 13 see no ads. Removed by "Delete all my data"</td></tr></table>
+<p>Whether a photo shows a person or a face is decided by the AI services in section 2, so a photo with a face is still sent out once for that check. If a person or face is found, the photo is not passed on to the drawing step and is deleted from our server right away. Please photograph objects only.</p>
 <h2>2. AI service provider (international transfer)</h2>
-<p>To make a monster, your photo is sent to the AI service below. The App asks for your consent before your first photo is sent.</p>
-<table><tr><th>Recipient</th><td>Features &amp; Labels, Inc. (fal.ai), United States</td></tr>
-<tr><th>Data sent</th><td>Your object photo and images made from it</td></tr>
-<tr><th>Purpose</th><td>Recognizing the object (Google Gemini model), drawing the monster (Krea model), removing the background</td></tr>
-<tr><th>When and how</th><td>Each time you take a photo, over an encrypted (HTTPS) connection</td></tr>
-<tr><th>Retention</th><td>Deleted promptly after processing under the provider's policy. Never used for AI training</td></tr></table>
+<p>To make a monster, your photo is sent to the AI services below. The App asks for your consent before your first photo is sent. Our server first shrinks the photo to at most 2048 pixels and removes photo metadata such as location (EXIF).</p>
+<p>The order is: (1) the photo goes to fal.ai, which passes it through OpenRouter to Google's Gemini model to recognize the object and check for people, faces or inappropriate content; (2) only if that check passes, the same photo goes to fal.ai's image model (Krea) to draw the monster, and the background of the result is removed.</p>
+<table><tr><th>Recipient</th><th>Country</th><th>Role</th></tr>
+<tr><td>Features &amp; Labels, Inc. (fal.ai)</td><td>United States</td><td>Receives photos and images and passes them to the models below; draws the monster (Krea model); removes the background</td></tr>
+<tr><td>OpenRouter, Inc.</td><td>United States</td><td>Passes the photo from fal.ai to the Google model (object recognition and person/face check)</td></tr>
+<tr><td>Google LLC (Gemini model)</td><td>United States</td><td>Object recognition, person/face/inappropriate content check, checking the drawn images</td></tr></table>
+<table><tr><th>Data sent</th><td>Your shrunken object photo and images made from it. We do not send your device ID or IP address</td></tr>
+<tr><th>When and how</th><td>Each time you take a photo (for evolution, only the monster images), over an encrypted (HTTPS) connection</td></tr>
+<tr><th>Retention</th><td>Deleted promptly after processing under each provider's policy. We ask fal.ai not to store results. Never used for AI training</td></tr></table>
 <p>If you don't agree, you can't wake monsters from photos, but the rest of the App still works.</p>
 <h2>3. Ads and tracking</h2>
 <p>The App has optional rewarded video ads. They play only when you tap <b>Watch an ad</b> to get one extra free snap or double XP after a win. A small banner ad appears at the bottom of the Home, Coins and Dex screens. There are no interstitial ads, and no ads appear during battles. The game works fully without watching ads.</p>
 <table><tr><th>Ad provider</th><td>Google LLC (Google AdMob), United States</td></tr>
 <tr><th>Data the provider may collect</th><td>Device identifiers, approximate location derived from the IP address, ad interaction records, crash and performance data. We do not send your name, contact details or photos to the ad provider.</td></tr>
 <tr><th>Purpose</th><td>Showing ads, measuring ad performance, preventing fraud</td></tr>
-<tr><th>What our server keeps</th><td>The number of extra snaps earned by finishing ads, attached to your random device ID and stored per day only.</td></tr></table>
+<tr><th>What our server keeps</th><td>The number of extra snaps the App reports as earned from ads, attached to your random device ID and stored per day only. Ad viewing records themselves do not reach our server.</td></tr></table>
 <p>The App does not track you across other companies' apps and websites and does not show an app-tracking permission prompt. Where consent is required (for example in the European Economic Area and the UK), Google's consent message appears first, and without consent only non-personalized ads are shown. You can change ad choices in iPhone Settings → Privacy &amp; Security → Apple Advertising. How Google handles data is described at policies.google.com/privacy.</p>
-<h2>4. Your rights</h2><p>You can delete everything on your phone and our server at any time in <b>Settings → Delete all my data</b>, or remove one monster with <b>Release</b>. For other requests, contact us below.</p>
-<h2>5. Children</h2><p>The App does not collect information that identifies a person. Parents can delete a child's data at any time as described above.</p>
-<h2>6. Security</h2><p>All traffic is encrypted and server access is limited to the operator.</p>
+<h2>4. Your rights</h2><p>You can delete everything on your phone and our server at any time in <b>Settings → Delete all my data</b> (including your friend code), or remove one monster with <b>Release</b>. For other requests, contact us below.</p>
+<p>What remains after deletion: report records only ever hold a scrambled value instead of your device ID, so they stay (1 year after the report). For the rest of the day you delete, the number of snaps you used that day is kept the same way so the free first-day snaps are not granted again; it is removed the next day. Server backups may keep deleted records for up to 14 days before they are removed automatically.</p>
+<h2>5. Children</h2><p>The App has no sign-up, does not check age (except where the law requires it, see section 1) and does not ask for names or contact details. However, the device ID and IP address in section 1 and the advertising identifier in section 3 may identify a person when combined with other information. Children under 14 should read this policy with a parent and use the App with the parent's consent. Parents can delete a child's data at any time as described in section 4, or contact us to see or delete it.</p>
+<h2>6. Security</h2><p>All traffic is encrypted and server access is limited to the operator. Server records are backed up once a day to a restricted folder on the same server and deleted after 14 days.</p>
 <h2>7. Contact</h2><p>Mr.Byun<br>Email: mrbyun11@gmail.com</p>
 <h2>8. Changes</h2><p>We will post changes in the App and on this page at least 7 days before they take effect.</p></main></body></html>

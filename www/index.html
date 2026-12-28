@@ -902,7 +902,7 @@ function settings(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:26px"
 function extDoc(url){try{const B=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Browser;if(B){B.open({url});return}}catch(e){lg('오류','문서 열기 '+e)}
   const o=document.createElement('div');o.id='extDoc';o.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)';
   o.innerHTML='<div style="display:flex;justify-content:flex-end;padding:8px 12px"><button class="btn alt" style="min-height:40px;padding:0 18px" onclick="document.getElementById(\'extDoc\').remove()">닫기</button></div><iframe src="'+url+'" style="flex:1;border:0;width:100%"></iframe>';document.body.appendChild(o)}
-function doc(k){if(k==='privacy'&&LANG!=='en'){extDoc('https://monstuff.mrbyun.dev/privacy.html');return}
+function doc(k){if(k==='privacy'){extDoc('https://monstuff.mrbyun.dev/privacy'+(LANG==='en'?'_en':'')+'.html');return}
   const u=(k==='privacy'?'privacy':'terms')+(LANG==='en'?'_en':'')+'.html';
   if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){location.href=u;return}
   window.open(u,'_blank')||(location.href=u)}
