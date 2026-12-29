@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id: {description: "android-build 실행 ID", type: string, required: true}
+      shoot: {description: "사진을 찍어 몬스터까지 만들기 (서버 생성 비용이 듦)", type: boolean, default: false}
 permissions: {contents: read, actions: read}
 jobs:
   smoke:
@@ -44,6 +45,8 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: python3 tools/android_smoke.py
+        env:
+          SHOOT: ${{ inputs.shoot }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
