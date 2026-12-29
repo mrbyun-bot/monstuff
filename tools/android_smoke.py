@@ -46,6 +46,8 @@ for i in range(9):
 time.sleep(5); shot("찍기끝")
 ok = ok and alive(); log = adb("logcat", "-d")
 open("smoke/log.txt", "w").write("\n".join(l for l in log.splitlines() if re.search(r"FATAL|AndroidRuntime|Capacitor|chromium|Ads ", l))[-200000:])
+mask = lambda l: re.sub(r"ca-app-pub-\d+[~/]\d+", "(광고 번호)", re.sub(r"\b[A-F0-9]{32}\b", "(기기)", l))
+for l in [l for l in log.splitlines() if re.search(r"\bAds\b|AdMob|AgeRange|나이 확인|배너|UserMessagingPlatform", l)][:70]: print("광고기록:", mask(l)[:260])
 bad = [l for l in log.splitlines() if "FATAL EXCEPTION" in l]; print("앱 살아 있음:", ok, "| 비정상 종료:", len(bad)); print("\n".join(l for l in log.splitlines() if "AndroidRuntime" in l)[:3000])
 import base64, glob, io
 from PIL import Image

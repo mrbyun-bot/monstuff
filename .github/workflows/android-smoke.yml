@@ -20,6 +20,10 @@ jobs:
           name: monstuff-aab
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
+      - name: 실제 광고 빌드는 거부 (가상 폰이 진짜 광고를 부르지 않게)
+        run: |
+          unzip -p app-release.aab base/assets/public/index.html > /tmp/i.html
+          grep -q "AD_TEST=true" /tmp/i.html || { echo "::error::실제 광고로 만든 빌드입니다. real_ads 를 끈 빌드로 시험하세요."; exit 1; }
       - name: 설치 파일(apk)로 바꾸기
         run: |
           gh release download 1.18.1 -R google/bundletool -p 'bundletool-all-*.jar' -O bundletool.jar
