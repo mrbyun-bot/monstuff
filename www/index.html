@@ -528,7 +528,7 @@ async function check(){
 /* 서버 확인이 늦거나 실패해도 하루 내내 끊긴 채로 두지 않고 계속 다시 시도 */
 let rcT=0,rcBusy=null;
 function recheck(){if(online)return Promise.resolve(true);if(rcBusy)return rcBusy;
-  rcBusy=(async()=>{const ok=await ping(8000);if(ok&&!online){online=true;showNote();await Promise.all([pullIfEmpty(),refreshMe()]);drawFree();syncNow();wakeBoot()}return online})().finally(()=>{rcBusy=null});return rcBusy}
+  rcBusy=(async()=>{const ok=await ping(8000);if(ok&&!online){online=true;showNote();await Promise.all([pullIfEmpty(),refreshMe()]);drawFree();syncHold=0;flushSync();wakeBoot()}return online})().finally(()=>{rcBusy=null});return rcBusy}
 function scheduleRecheck(){clearTimeout(rcT);let n=0;const step=()=>{if(online||n++>=30)return;rcT=setTimeout(async()=>{await recheck();step()},5000)};step()}
 addEventListener('online',()=>{recheck()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!online){recheck();scheduleRecheck()}});
@@ -758,8 +758,13 @@ function pickRep(){if(!dex.length)return;sheet(`<h3 class="ttl" style="margin:0 
 /* 친구 대결: 친구의 대표 몬스터를 서버에서 받아 자동 전투 */
 const FR_KEY='jjk_friend';const EXP_DAILY=8;
 function friendMon(m){return {id:m.id,remote:!!m.remote,name:m.name,object:m.object,special:m.special,moves:m.moves,stage:m.stage,max_stage:m.max_stage||1,lv:m.lv,hp:m.hp,atk:m.atk,legend:!!m.legend,room:m.room||'other',en:m.en||null}}
-async function pushFriend(renew){if(AGE==='child')return null;const f=load(FR_KEY,{});if(!f.on||!online)return null;const r=repMon();if(!r)return null;
-  try{const res=await fetch(API+'/api/friend',{method:'PUT',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify(renew?{mon:friendMon(r),renew:true}:{mon:friendMon(r)})});const j=await res.json();if(res.ok&&j.code){f.code=j.code;save(FR_KEY,f);return j.code}}catch(e){}return null}
+let friendSent='';/* 켤 때마다 한 번은 다시 올려 서버 기록이 사라졌어도 되살아나게 메모리에만 둔다 */
+async function sendFriend(renew,keep){if(AGE==='child')return 'skip';const f=load(FR_KEY,{});if(!f.on||!online)return 'skip';const r=repMon();if(!r)return 'skip';
+  const mon=JSON.stringify(friendMon(r)),sig=dev+mon;if(!renew&&f.code&&friendSent===sig)return 'skip';
+  try{const res=await fetch(API+'/api/friend',{method:'PUT',keepalive:!!keep,headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:renew?'{"mon":'+mon+',"renew":true}':'{"mon":'+mon+'}'});
+    if(!res.ok)return res.status===429||res.status>=500?'retry':'drop';
+    const j=await res.json();if(!j.code)return 'retry';const g=load(FR_KEY,{});g.code=j.code;save(FR_KEY,g);friendSent=sig;return 'ok'}catch(e){return 'retry'}}
+async function pushFriend(renew){const st=await sendFriend(renew);if(st!=='ok'&&(renew||st!=='skip'))return null;return AGE!=='child'&&online&&load(FR_KEY,{}).code||null}
 const FRL='jjk_friends';
 function frRow(x){return `<div class="frrow" id="fr_${x.code}"><img src="${x.id?img({id:x.id,remote:!!x.remote},'idle'):''}" alt="" onerror="this.style.visibility='hidden'"><div class="frt"><b>${esc(x.name)} Lv.${x.lv}</b><small>${x.note||'&nbsp;'}</small></div><button class="btn blue" onclick="App.friendFight('${x.code}')">대결</button><button class="frdel" onclick="App.friendDel('${x.code}')">삭제</button></div>`}
 function friend(){
@@ -807,7 +812,7 @@ async function friendFight(code){
   const mon=g.j.mon;if(!mon||!mon.name){toast('불러오지 못했어요');return}
   addNames(mon);const rec=load(FRL,[]),k=rec.find(x=>x.code===code);if(k){k.name=mon.name;k.lv=mon.lv;k.id=mon.id;k.remote=!!mon.remote;save(FRL,rec)}
   closeSheet();battle(m,{foe:{...mon,remote:!!mon.remote},mult:1,friend:true,code,label:'친구 대결'})}
-function setRep(u){save('jjk_rep',u);closeSheet();drawExplore();toast('대표 몬스터를 바꿨어요');pushFriend()}
+function setRep(u){save('jjk_rep',u);closeSheet();drawExplore();toast('대표 몬스터를 바꿨어요');queueSync()}
 
 /* 도감 */
 function drawDex(){
@@ -917,8 +922,9 @@ async function useCoupon(){const code=($('cpIn').value||'').trim();if(!code)retu
 function wipe(){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">모든 기록을 지울까요?</h3><p style="color:var(--mut)">이 폰과 서버에 있는 도감, 몬스터 그림, 탐험 기록, 복구 코드를 모두 지워요. 되돌릴 수 없어요.</p>
   <div style="display:flex;gap:10px"><button class="btn alt" style="flex:1" onclick="App.closeSheet()">취소</button><button class="btn coral" style="flex:1" onclick="App.doWipe()">모두 지우기</button></div>`)}
 async function doWipe(){
-  if(online){try{const r=await fetch(API+'/api/dex',{method:'DELETE',headers:{'X-Device-Id':dev}});if(!r.ok)throw 0}catch(e){toast('서버 기록을 지우지 못했어요. 인터넷 연결을 확인해 주세요');return}}
-  clearTimeout(syncT);try{Object.keys(localStorage).filter(k=>k.startsWith('jjk_')&&k!=='jjk_lang2'&&k!=='jjk_snd').forEach(k=>localStorage.removeItem(k))}catch(e){}
+  syncOff=true;clearTimeout(syncT);syncT=0;if(syncBusy)await syncBusy;
+  if(online){try{const r=await fetch(API+'/api/dex',{method:'DELETE',headers:{'X-Device-Id':dev}});if(!r.ok)throw 0}catch(e){toast('서버 기록을 지우지 못했어요. 인터넷 연결을 확인해 주세요');syncOff=false;if(isDirty())syncPlan(SYNC_GAP);return}}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('jjk_')&&k!=='jjk_lang2'&&k!=='jjk_snd').forEach(k=>localStorage.removeItem(k))}catch(e){}
   location.reload()}
 
 /* 깨어나는 장면 영상 (세로 720×1280, 약 5초, 효과음 포함) */
@@ -1083,9 +1089,32 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sndUnlock(
 document.addEventListener('pointerdown',()=>{if(SND.on&&!SND.timer){const s=document.querySelector('.scr.on');music(s&&s.id==='battle'?'battle':'home')}},{passive:true});
 
 /* 도감 서버 저장 · 복구 코드 */
-let syncT=null;
-function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncNow,1500)}
-async function syncNow(){if(!online)return;try{await fetch(API+'/api/dex',{method:'PUT',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({dex,explore:load('jjk_explore',{})})})}catch(e){}pushFriend()}
+/* 바뀐 것이 있을 때만 3분에 한 번 모아서 보낸다. 앱이 뒤로 가거나 닫힐 때 한 번 더 보내고, 거절(429)·실패는 1분부터 두 배씩(최대 15분) 기다렸다가 다시 보낸다.
+   아직 못 보낸 변경은 jjk_dirty에 남겨 다음에 켰을 때 보낸다. 코인(jjk_idle)은 여기에 들어가지 않는다 */
+const SYNC_GAP=180000,SYNC_BACK=60000,SYNC_BACK_MAX=900000;
+let syncT=0,syncRev=0,syncWait=0,syncHold=0,syncBusy=null,syncOff=false,syncSent='';
+const isDirty=()=>load('jjk_dirty',dex.length?1:0);
+function syncPlan(ms){if(syncT||syncOff)return;syncT=setTimeout(()=>{syncT=0;flushSync()},ms)}
+function queueSync(){syncRev++;save('jjk_dirty',1);syncPlan(Math.max(SYNC_GAP,syncHold-Date.now()))}
+async function flushSync(keep,force){
+  while(syncBusy)await syncBusy;
+  if(syncOff)return false;
+  if(!force&&!isDirty())return true;
+  if(!online){syncPlan(SYNC_GAP);return false}
+  if(!force&&Date.now()<syncHold){syncPlan(syncHold-Date.now());return false}
+  clearTimeout(syncT);syncT=0;
+  syncBusy=(async()=>{const rev=syncRev,body=JSON.stringify({dex,explore:load('jjk_explore',{})}),sig=dev+body;
+    /* 뒤로 갈 때 보내는 요청은 앱이 멈춰도 끝나도록 keepalive를 쓴다. 브라우저 한도(64KB)를 넘는 큰 도감은 그냥 보내고, 실패하면 다음에 다시 보낸다 */
+    const alive=!!keep&&new Blob([body]).size<60000;let st='ok',saved=sig===syncSent;
+    if(sig!==syncSent){try{const r=await fetch(API+'/api/dex',{method:'PUT',keepalive:alive,headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body});
+        st=r.ok?'ok':r.status===429||r.status>=500?'retry':'drop';if(st==='ok'){syncSent=sig;saved=true}}catch(e){st='retry'}}
+    if(st!=='retry'){const f=await sendFriend(false,!!keep&&!alive);if(f==='retry')st='retry'}
+    if(st==='retry'){syncWait=Math.min(syncWait?syncWait*2:SYNC_BACK,SYNC_BACK_MAX);syncHold=Date.now()+syncWait;clearTimeout(syncT);syncT=0;syncPlan(syncWait);return force?saved:false}
+    syncWait=0;syncHold=0;if(rev===syncRev)save('jjk_dirty',0);else syncPlan(SYNC_GAP);return force?saved:true})();
+  try{return await syncBusy}finally{syncBusy=null}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSync(true)});
+addEventListener('pagehide',()=>flushSync(true));
+if(isDirty())syncPlan(15000);
 async function backup(){
   if(!online){sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">기록 옮기기</h3><p style="color:var(--mut)">서버에 연결되면 도감이 자동으로 저장되고, 복구 코드로 다른 폰에서 불러올 수 있어요. 지금은 연결되지 않아 이 폰에만 저장돼 있어요.</p><button class="btn" style="width:100%" onclick="App.closeSheet()">확인</button>`);return}
   sheet(`<h3 class="ttl" style="margin:0 0 8px;font-size:24px">기록 옮기기</h3><p style="color:var(--mut);margin:0 0 10px">도감은 서버에 자동 저장됩니다. 원래 물건 사진은 이 폰에만 남고 서버에는 저장하지 않아요.</p>
@@ -1093,7 +1122,7 @@ async function backup(){
    <label for="codeIn" style="font-weight:900">다른 폰의 기록 불러오기</label>
    <div style="display:flex;gap:8px;margin-top:6px"><input id="codeIn" autocomplete="off" placeholder="복구 코드 12자리" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #D5DCE8;padding:0 12px;font-size:16px;text-transform:uppercase"><button class="btn" onclick="App.restore()">불러오기</button></div>
    <p id="rsMsg" style="color:var(--c);font-weight:700;min-height:22px"></p>`);
-  try{await syncNow();const r=await fetch(API+'/api/dex/code',{method:'POST',headers:{'X-Device-Id':dev}});const j=await r.json();$('myCode').textContent=j.code||'발급 실패'}catch(e){$('myCode').textContent='발급 실패'}
+  try{if(!await flushSync(false,true))throw 0;const r=await fetch(API+'/api/dex/code',{method:'POST',headers:{'X-Device-Id':dev}});const j=await r.json();$('myCode').textContent=j.code||'발급 실패'}catch(e){$('myCode').textContent='발급 실패'}
 }
 async function restore(){const code=($('codeIn').value||'').trim();if(!code)return;
   try{const r=await fetch(API+'/api/dex/restore',{method:'POST',headers:{'X-Device-Id':dev,'Content-Type':'application/json'},body:JSON.stringify({code})});const j=await r.json();
